@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. NodeMCU 활용 · 3학년 2학기 시험 정리</title>
+<meta name="description" content="강의 자료 기반 시험 대비 요약 노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <button class="menu-btn" aria-label="메뉴" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html">3학년 2학기 시험 정리</a>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="검색 ( / )" aria-label="검색" autocomplete="off">
+  <button class="theme-btn" aria-label="테마 전환" title="테마 전환">&#9681;</button>
+</header>
+<div class="search-results" id="search-results" hidden></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="nav">
+<a class="nav-home" href="../index.html">홈</a>
+<div class="nav-section">
+<a class="nav-section-title" href="index.html">임베디드 IoT 프로그래밍</a>
+<ul>
+<li><a href="01-iot-opensource.html">1. IoT와 오픈소스</a></li>
+<li><a href="02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="03-linux.html">3. 리눅스 기초</a></li>
+<li><a href="04-circuit.html">4. 전자회로 기초</a></li>
+<li><a href="05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
+<li><a href="06-flask.html">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="07-external-led.html">7. 외부에서 LED 제어</a></li>
+<li><a href="08-nodemcu.html" class="active">8. NodeMCU 활용</a></li>
+<li><a href="98-code.html">코드 모음</a></li>
+<li><a href="99-cheatsheet.html">실기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../hpc/index.html">고성능 컴퓨팅</a>
+<ul>
+<li><a href="../hpc/01-hpc-overview.html">1. HPC 개요</a></li>
+<li><a href="../hpc/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../hpc/03-gpgpu-parallel.html">3. GPGPU 및 병렬처리</a></li>
+<li><a href="../hpc/04-cuda-intro.html">4. CUDA 개요</a></li>
+<li><a href="../hpc/05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
+<li><a href="../hpc/06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
+<li><a href="../hpc/07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="../hpc/98-code.html">코드 모음</a></li>
+<li><a href="../hpc/99-cheatsheet.html">CUDA 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../isw/index.html">지능형 소프트웨어</a>
+<ul>
+<li><a href="../isw/00-math-basics.html">0. 수학·용어 기초 (먼저 읽기)</a></li>
+<li><a href="../isw/00-glossary.html">📖 쉬운 용어사전 (173개)</a></li>
+<li><a href="../isw/01-course-overview.html">1. 과목 개요와 AI Agent 역사</a></li>
+<li><a href="../isw/02-embedding.html">2. 자연어 임베딩</a></li>
+<li><a href="../isw/03-transformer.html">3. Seq2Seq와 Transformer</a></li>
+<li><a href="../isw/04-llm-gpt.html">4. LLM과 GPT 시리즈</a></li>
+<li><a href="../isw/05-adaptation-tuning.html">5. Adaptation Tuning</a></li>
+<li><a href="../isw/06-prompt-engineering.html">6. Prompt Engineering</a></li>
+<li><a href="../isw/07-ai-agent.html">7. AI Agent의 개념과 분류</a></li>
+<li><a href="../isw/08-react-tool.html">8. ReAct와 Tool Use</a></li>
+<li><a href="../isw/09-agent-structure.html">9. LLM 기반 Agent의 구조</a></li>
+<li><a href="../isw/10-agent-practice.html">10. Agent의 실제 활용</a></li>
+<li><a href="../isw/11-cognitive-architecture.html">11. Cognitive Architecture와 CoALA</a></li>
+<li><a href="../isw/12-agent-architectures.html">12. AI Agent 아키텍처 분류</a></li>
+<li><a href="../isw/97-compare.html">헷갈리는 개념 총정리</a></li>
+<li><a href="../isw/98-exam-questions.html">예상 문제 (객관식·빈칸·서술 166문항)</a></li>
+<li><a href="../isw/99-cheatsheet.html">핵심 암기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../deep/index.html">심층학습</a>
+<ul>
+<li><a href="../deep/00-basics.html">0. 수학·기호부터 아주 쉽게</a></li>
+<li><a href="../deep/01-learning.html">1. AI·데이터·머신러닝의 기본</a></li>
+<li><a href="../deep/02-neural-network.html">2. 신경망과 행렬 계산</a></li>
+<li><a href="../deep/03-training.html">3. 손실 함수와 학습 방법</a></li>
+<li><a href="../deep/04-backprop.html">4. 오류 역전파를 한 줄씩</a></li>
+<li><a href="../deep/05-seq2seq-attention.html">5. Seq2Seq와 Attention</a></li>
+<li><a href="../deep/06-self-attention.html">6. Self-Attention과 Multi-head</a></li>
+<li><a href="../deep/07-transformer.html">7. Transformer 구조와 마스킹</a></li>
+<li><a href="../deep/97-compare.html">헷갈리는 개념과 함정 선지</a></li>
+<li><a href="../deep/98-exam.html">모의시험 (객관식 15·서술형 2)</a></li>
+<li><a href="../deep/99-cheatsheet.html">시험 직전 핵심 암기</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../lang/index.html">언어와 사회</a>
+<ul>
+<li><a href="../lang/01-sociolinguistics.html">1. 사회언어학과 지금 시대의 대화</a></li>
+<li><a href="../lang/02-language-user.html">2. 언어 능력과 세대</a></li>
+<li><a href="../lang/03-language-instinct.html">3. 언어 본능 vs 언어 게임</a></li>
+<li><a href="../lang/04-social-change.html">4. 사회변화와 언어변화</a></li>
+<li><a href="../lang/05-language-culture.html">5. 언어와 문화, 언어와 사고</a></li>
+<li><a href="../lang/99-cheatsheet.html">핵심 암기 치트시트 + 연습문제</a></li>
+</ul>
+</div>
+</nav></aside>
+  <main id="main" class="content">
+<h1 id="8-nodemcu-활용">8. NodeMCU 활용<a class="headerlink" href="#8-nodemcu-활용" title="Permanent link">#</a></h1>
+<p>WiFi 내장 보드 NodeMCU(ESP8266)를 아두이노 IDE로 프로그래밍하고, 라즈베리파이를 MQTT broker 로 삼아 NodeMCU · RPi · 스마트폰 · Flask 가 메시지를 주고받는다.</p>
+<h2 id="nodemcu">NodeMCU<a class="headerlink" href="#nodemcu" title="Permanent link">#</a></h2>
+<p><strong>NodeMCU</strong>: 라즈베리파이나 아두이노 같은 <strong>오픈소스 개발 보드</strong>. <strong>WiFi 기능이 구현</strong>되어 있어 사물인터넷(IoT)용으로 사용하기 좋은 <strong>MCU</strong>.</p>
+<dl>
+<dt>MCU (micro controller unit)</dt>
+<dd>임베디드 시스템을 위해 고안됨. <strong>CPU, RAM, 입출력 모듈을 하나의 칩에 구현</strong>한 것(<strong>SoC</strong>, System on Chip)으로 정해진 기능을 수행. PC보다 낮은 성능, <strong>프로그래밍된 기능만 수행</strong> (코드를 갱신할 필요가 거의 없는 장치에 사용)</dd>
+</dl>
+<ul>
+<li>NodeMCU 의 <strong>ESP-12E 모듈</strong>은 <strong>ESP8266</strong> 을 내장</li>
+<li>SoC 칩 ESP8266 = <strong>CPU + RAM + WiFi (2.4GHz)</strong> 가 하나의 칩에</li>
+</ul>
+<h3 id="nodemcu-핀맵">NodeMCU 핀맵<a class="headerlink" href="#nodemcu-핀맵" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>핀</th>
+<th>용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>D0 ~ D8</strong></td>
+<td>GPIO 용 <strong>디지털 핀 9개</strong></td>
+</tr>
+<tr>
+<td><strong>A0</strong></td>
+<td><strong>아날로그 입력</strong> 핀</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>실제 내부 ESP8266 의 핀 번호와 보드에 적힌 핀 번호가 <strong>다르다</strong>. 아두이노 IDE로 프로그래밍할 때는 <strong>보드에 적힌 번호(A0, D0~D8)</strong> 를 사용한다.</p>
+</div>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>라즈베리파이는 ADC가 없어 MCP3008 이 필요했지만, <strong>NodeMCU 는 A0 아날로그 입력 핀</strong>이 있다. (<code>analogRead(A0)</code> → 0 ~ 1023)</p>
+</div>
+<hr />
+<h2 id="nodemcu-개발환경-설정">NodeMCU 개발환경 설정<a class="headerlink" href="#nodemcu-개발환경-설정" title="Permanent link">#</a></h2>
+<h3 id="1-pc-와-연결">1. PC 와 연결<a class="headerlink" href="#1-pc-와-연결" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>데이터 전송이 가능한 Micro USB B(5핀) 케이블</strong> → NodeMCU 전원 공급 + PC에서 빌드한 프로그램 업로드</li>
+<li>Windows: 장치 관리자 &gt; 포트 에서 <strong>"USB-SERIAL CH340 (COM#)"</strong> 확인 (COM 번호는 PC마다 다름)</li>
+<li>안 보이면 <strong>CH340 드라이버</strong> 설치 (<code>https://sparks.gogo.co.nz/ch340.html</code>), MacOS 도 동일 사이트에서 설치</li>
+</ul>
+<h3 id="2-아두이노-ide-설치-및-esp8266-보드-추가">2. 아두이노 IDE 설치 및 ESP8266 보드 추가<a class="headerlink" href="#2-아두이노-ide-설치-및-esp8266-보드-추가" title="Permanent link">#</a></h3>
+<p>아두이노 IDE는 원래 아두이노 보드용이므로 <strong>ESP8266 보드는 수동으로 추가</strong>해야 함.</p>
+<ol>
+<li><code>https://www.arduino.cc/en/software</code> 에서 아두이노 IDE 설치</li>
+<li><strong>File &gt; Preferences</strong> (Mac: Arduino IDE &gt; Preferences) → <strong>"Additional boards manager URLs"</strong> 에 <strong>ESP8266 Community 의 URL</strong> 붙여넣기
+   ("Click for a list of unofficial board support URLs" 에서 찾아서 복사)</li>
+<li><strong>Tools &gt; Board &gt; Boards manager</strong> → <code>esp8266</code> 검색 → <strong>esp8266 by ESP8266 Community</strong> 설치</li>
+<li><strong>Tools &gt; Board &gt; esp8266 &gt; NodeMCU 1.0 (ESP-12E Module)</strong> 선택</li>
+<li><strong>Tools &gt; Port</strong> 에서 NodeMCU 의 COM 포트 설정 (Mac: 터미널에서 <code>ls -al /dev/cu*</code> 로 확인)</li>
+</ol>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>아두이노 IDE를 <strong>재시작하면</strong> 4번(보드 선택)과 5번(포트 설정)을 <strong>다시</strong> 해야 한다.</p>
+</div>
+<hr />
+<h2 id="아두이노-프로그래밍">아두이노 프로그래밍<a class="headerlink" href="#아두이노-프로그래밍" title="Permanent link">#</a></h2>
+<h3 id="아두이노-ide-기능">아두이노 IDE 기능<a class="headerlink" href="#아두이노-ide-기능" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>기능</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>확인</strong> (✓)</td>
+<td>NodeMCU에서 실행될 프로그램의 소스코드 <strong>컴파일</strong></td>
+</tr>
+<tr>
+<td><strong>업로드</strong> (→)</td>
+<td>컴파일된 실행 파일을 NodeMCU에 <strong>업로드</strong>. 완료되면 NodeMCU가 <strong>리셋</strong>되고 프로그램 실행</td>
+</tr>
+<tr>
+<td><strong>시리얼 모니터</strong></td>
+<td>시리얼 통신으로 NodeMCU 의 상태를 터미널로 확인</td>
+</tr>
+<tr>
+<td>코딩창 / 컴파일창</td>
+<td>소스코드 작성 / 컴파일 메시지 출력</td>
+</tr>
+</tbody>
+</table>
+<h3 id="코드-구조">코드 구조<a class="headerlink" href="#코드-구조" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>부분</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>변수 선언</td>
+<td>사용할 변수 선언</td>
+</tr>
+<tr>
+<td><strong><code>void setup()</code></strong></td>
+<td>프로그램 실행 시 <strong>한 번만</strong> 실행. 보통 <strong>초기 설정</strong></td>
+</tr>
+<tr>
+<td><strong><code>void loop()</code></strong></td>
+<td>실제로 실행되어야 할 내용. <strong>계속 반복</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>예제: <strong>File &gt; Examples &gt; 01.Basics &gt; Blink</strong></li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>파이썬과 비교: <code>setup()</code> = 파일 위쪽의 <code>GPIO.setup(...)</code> 부분, <code>loop()</code> = <code>while True:</code> 안쪽</p>
+</div>
+<h2 id="실습-1-nodemcu-led-깜빡이기">[실습 1] NodeMCU LED 깜빡이기<a class="headerlink" href="#실습-1-nodemcu-led-깜빡이기" title="Permanent link">#</a></h2>
+<h3 id="배선">배선<a class="headerlink" href="#배선" title="Permanent link">#</a></h3>
+<p>준비물: <strong>220Ω 저항, LED</strong></p>
+<table>
+<thead>
+<tr>
+<th>NodeMCU</th>
+<th>LED</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>D0</strong></td>
+<td><strong>+ 극</strong></td>
+</tr>
+<tr>
+<td><strong>GND</strong></td>
+<td><strong>− 극</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="코드-blink-수정">코드 (Blink 수정)<a class="headerlink" href="#코드-blink-수정" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">led_pin</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">D0</span><span class="p">;</span><span class="w">                 </span><span class="c1">// NodeMCU 의 디지털 입출력 핀 D0 에 LED 연결</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">setup</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">pinMode</span><span class="p">(</span><span class="n">led_pin</span><span class="p">,</span><span class="w"> </span><span class="n">OUTPUT</span><span class="p">);</span><span class="w">       </span><span class="c1">// led_pin(D0)을 출력으로 설정</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">loop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">digitalWrite</span><span class="p">(</span><span class="n">led_pin</span><span class="p">,</span><span class="w"> </span><span class="n">HIGH</span><span class="p">);</span><span class="w">    </span><span class="c1">// led_pin(D0)을 HIGH 로 출력</span>
+<span class="w">  </span><span class="n">delay</span><span class="p">(</span><span class="mi">2000</span><span class="p">);</span><span class="w">                    </span><span class="c1">// 2000ms(2초)간 대기</span>
+<span class="w">  </span><span class="n">digitalWrite</span><span class="p">(</span><span class="n">led_pin</span><span class="p">,</span><span class="w"> </span><span class="n">LOW</span><span class="p">);</span><span class="w">     </span><span class="c1">// led_pin(D0)을 LOW 로 출력</span>
+<span class="w">  </span><span class="n">delay</span><span class="p">(</span><span class="mi">1000</span><span class="p">);</span><span class="w">                    </span><span class="c1">// 1000ms(1초)간 대기</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>확인(컴파일) → 업로드</strong> → NodeMCU 가 리셋되고 LED가 깜빡임</p>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p><code>delay()</code> 는 <strong>ms 단위</strong> (파이썬 <code>time.sleep()</code> 은 초 단위). <code>delay(2000)</code> = 2초.</p>
+</div>
+<table>
+<thead>
+<tr>
+<th>파이썬 (RPi)</th>
+<th>아두이노 (NodeMCU)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GPIO.setup(pin, GPIO.OUT)</code></td>
+<td><code>pinMode(pin, OUTPUT)</code></td>
+</tr>
+<tr>
+<td><code>GPIO.output(pin, GPIO.HIGH)</code></td>
+<td><code>digitalWrite(pin, HIGH)</code></td>
+</tr>
+<tr>
+<td><code>GPIO.input(pin)</code></td>
+<td><code>digitalRead(pin)</code></td>
+</tr>
+<tr>
+<td><code>readadc(0)</code> (MCP3008)</td>
+<td><code>analogRead(A0)</code></td>
+</tr>
+<tr>
+<td><code>time.sleep(1)</code></td>
+<td><code>delay(1000)</code></td>
+</tr>
+<tr>
+<td><code>print(x)</code></td>
+<td><code>Serial.println(x)</code> (<code>setup</code> 에 <code>Serial.begin(115200)</code>)</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/07_arduino/01_blink/01_blink.ino</code>. 버튼(<code>03_button_led</code>), A0 아날로그(<code>04_analog_a0</code>) 변형도 같은 폴더에 있다.</p>
+</div>
+<hr />
+<h2 id="mqtt">MQTT<a class="headerlink" href="#mqtt" title="Permanent link">#</a></h2>
+<dl>
+<dt><strong>MQTT</strong> (Message Queuing Telemetry Transport)</dt>
+<dd><strong>IoT를 위한 저전력의 경량 메시징 프로토콜</strong>. 무선으로 인터넷에 연결된 임베디드 기기들의 통신을 목적으로 만들어짐. 리소스를 매우 적게 요구해 <strong>사물인터넷에 최적화</strong>.</dd>
+</dl>
+<h3 id="mqtt-통신-방법">MQTT 통신 방법<a class="headerlink" href="#mqtt-통신-방법" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>broker</strong> 라고 불리는 <strong>server</strong> 가 중계</li>
+<li><strong>client</strong> 들은 임의의 <strong>topic</strong> 을 <strong>subscribe(구독)</strong> 하거나, topic 에 메시지를 <strong>publish(게시)</strong></li>
+<li>한 client 가 topic 에 publish 하면 → broker 는 그 topic 을 <strong>구독 중인 client 들에게</strong> 메시지를 보냄 (<strong>RSS 피드, 트위터</strong>와 비슷)</li>
+</ul>
+<dl>
+<dt>RSS (rich site summary)</dt>
+<dd>여러 사이트를 방문할 필요 없이 각 사이트의 최신 정보만 골라 한자리에서 보게 하는 콘텐츠 표현 방식</dd>
+</dl>
+<ul>
+<li>예) 온도 센서가 topic <strong>"temperature"</strong> 에 28도를 publish → 이 topic 을 subscribe 하는 client 들이 온도 데이터를 얻음</li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong>broker(server)</strong> = 중계자 (실습에서는 <strong>라즈베리파이의 Mosquitto</strong>), <strong>publish</strong> = 게시(보내기), <strong>subscribe</strong> = 구독(받기), <strong>topic</strong> = 메시지 주제(채널). MQTT 기본 포트 = <strong>1883</strong>.</p>
+</div>
+<h3 id="실습-환경">실습 환경<a class="headerlink" href="#실습-환경" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>            ┌────────── IP 공유기 / 핫스팟 (WiFi) ──────────┐
+ NodeMCU (client) ── publish/subscribe ── 라즈베리파이 (MQTT server + client)
+ 스마트폰 (client) ─────────────────────────┘
+</code></pre></div>
+
+<h3 id="pc노트북-핫스팟-설정">PC/노트북 핫스팟 설정<a class="headerlink" href="#pc노트북-핫스팟-설정" title="Permanent link">#</a></h3>
+<ul>
+<li>NodeMCU(ESP8266)의 WiFi 는 <strong>2.4GHz</strong> → 핫스팟 네트워크 속성에서 "편집" → 네트워크 대역을 <strong>"2.4GHz"</strong> 로 설정 → 저장</li>
+</ul>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>핫스팟이 5GHz 면 NodeMCU 가 <strong>WiFi 에 연결되지 않는다</strong>.</p>
+</div>
+<hr />
+<h2 id="라즈베리파이를-mqtt-serverclient-로-사용">라즈베리파이를 MQTT server/client 로 사용<a class="headerlink" href="#라즈베리파이를-mqtt-serverclient-로-사용" title="Permanent link">#</a></h2>
+<p><strong>Mosquitto</strong>: MQTT 프로토콜 버전 3.1을 구현하는 <strong>오픈소스 메시지 브로커(MQTT server)</strong>. 가볍고 저전력이라 IoT 기기에 적합.</p>
+<h3 id="mosquitto-mqtt-server-설치">Mosquitto (MQTT server) 설치<a class="headerlink" href="#mosquitto-mqtt-server-설치" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>update
+$<span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>mosquitto
+$<span class="w"> </span>sudo<span class="w"> </span>service<span class="w"> </span>mosquitto<span class="w"> </span>status<span class="w">           </span><span class="c1"># active (running) 확인</span>
+$<span class="w"> </span>sudo<span class="w"> </span>service<span class="w"> </span>mosquitto<span class="w"> </span>restart<span class="w">          </span><span class="c1"># daemon(background)으로 재시작</span>
+</code></pre></div>
+
+<ul>
+<li>정상 설치되면 Mosquitto 는 이미 <strong>daemon 으로 background 실행 중</strong></li>
+</ul>
+<h3 id="외부-기기-접속-허용-설정">외부 기기 접속 허용 설정<a class="headerlink" href="#외부-기기-접속-허용-설정" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>vi<span class="w"> </span>/etc/mosquitto/mosquitto.conf
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>pid_file /run/mosquitto/mosquitto.pid
+persistence true
+persistence_location /var/lib/mosquitto/
+log_dest file /var/log/mosquitto/mosquitto.log
+include_dir /etc/mosquitto/conf.d
+bind_address 0.0.0.0          # 추가: 모든 IP 주소 허용
+allow_anonymous true          # 추가: 인터넷을 통한 외부 기기의 Mosquitto 접속 허용
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>ufw
+$<span class="w"> </span>sudo<span class="w"> </span>ufw<span class="w"> </span>allow<span class="w"> </span><span class="m">1883</span><span class="w">                     </span><span class="c1"># Mosquitto 포트(1883) 열기</span>
+$<span class="w"> </span>sudo<span class="w"> </span>service<span class="w"> </span>mosquitto<span class="w"> </span>restart<span class="w">          </span><span class="c1"># 설정 적용</span>
+</code></pre></div>
+
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>외부 접속 허용 2줄: <strong><code>bind_address 0.0.0.0</code></strong>, <strong><code>allow_anonymous true</code></strong> + 포트 열기 <strong><code>sudo ufw allow 1883</code></strong></p>
+</div>
+<h3 id="mosquitto-client-mqtt-client-테스트">Mosquitto client (MQTT client) 테스트<a class="headerlink" href="#mosquitto-client-mqtt-client-테스트" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>mosquitto-clients
+
+<span class="c1"># 터미널 1: testTopic 구독 (-d = debug message 출력)</span>
+$<span class="w"> </span>mosquitto_sub<span class="w"> </span>-d<span class="w"> </span>-t<span class="w"> </span>testTopic
+
+<span class="c1"># 터미널 2: testTopic 에 게시</span>
+$<span class="w"> </span>mosquitto_pub<span class="w"> </span>-d<span class="w"> </span>-t<span class="w"> </span>testTopic<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Hello world!"</span>
+</code></pre></div>
+
+<p>→ 터미널 1 에 <code>Hello world!</code> 출력</p>
+<table>
+<thead>
+<tr>
+<th>옵션</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-t</code></td>
+<td><strong>topic</strong></td>
+</tr>
+<tr>
+<td><code>-m</code></td>
+<td><strong>message</strong></td>
+</tr>
+<tr>
+<td><code>-d</code></td>
+<td>debug message 출력</td>
+</tr>
+<tr>
+<td><code>-h</code></td>
+<td>broker 주소 (생략하면 localhost)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="실습-2-nodemcu-를-mqtt-client-로-사용">[실습 2] NodeMCU 를 MQTT client 로 사용<a class="headerlink" href="#실습-2-nodemcu-를-mqtt-client-로-사용" title="Permanent link">#</a></h2>
+<h3 id="준비">준비<a class="headerlink" href="#준비" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>Sketch &gt; Include Library &gt; Manage Libraries</strong> → <code>pubsubclient</code> 검색 → <strong>PubSubClient</strong> 설치</li>
+<li><strong>File &gt; Examples &gt; PubSubClient &gt; mqtt_esp8266</strong> 예제 열기</li>
+<li>ssid / password / mqtt_server 수정</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">ssid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"100685_HOTSPOT"</span><span class="p">;</span><span class="w">         </span><span class="c1">// WiFi 이름</span>
+<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ad123456789!"</span><span class="p">;</span><span class="w">       </span><span class="c1">// WiFi 암호</span>
+<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">mqtt_server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"192.168.137.76"</span><span class="p">;</span><span class="w">  </span><span class="c1">// MQTT server(broker)의 IP 주소 또는 도메인명 (= 라즈베리파이)</span>
+</code></pre></div>
+
+<h3 id="코드-mqtt-esp8266">코드 (mqtt_esp8266)<a class="headerlink" href="#코드-mqtt-esp8266" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;ESP8266WiFi.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;PubSubClient.h&gt;</span>
+
+<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">ssid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"100685_HOTSPOT"</span><span class="p">;</span>
+<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">password</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ad123456789!"</span><span class="p">;</span>
+<span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">mqtt_server</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"192.168.137.76"</span><span class="p">;</span>
+
+<span class="n">WiFiClient</span><span class="w"> </span><span class="n">espClient</span><span class="p">;</span>
+<span class="n">PubSubClient</span><span class="w"> </span><span class="nf">client</span><span class="p">(</span><span class="n">espClient</span><span class="p">);</span>
+<span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">lastMsg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="cp">#define MSG_BUFFER_SIZE (50)</span>
+<span class="kt">char</span><span class="w"> </span><span class="n">msg</span><span class="p">[</span><span class="n">MSG_BUFFER_SIZE</span><span class="p">];</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">setup_wifi</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">delay</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">();</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"Connecting to "</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="n">ssid</span><span class="p">);</span>
+<span class="w">  </span><span class="n">WiFi</span><span class="p">.</span><span class="n">mode</span><span class="p">(</span><span class="n">WIFI_STA</span><span class="p">);</span>
+<span class="w">  </span><span class="n">WiFi</span><span class="p">.</span><span class="n">begin</span><span class="p">(</span><span class="n">ssid</span><span class="p">,</span><span class="w"> </span><span class="n">password</span><span class="p">);</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">WiFi</span><span class="p">.</span><span class="n">status</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">WL_CONNECTED</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">delay</span><span class="p">(</span><span class="mi">500</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"."</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">randomSeed</span><span class="p">(</span><span class="n">micros</span><span class="p">());</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="s">""</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="s">"WiFi connected"</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="s">"IP address: "</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="n">WiFi</span><span class="p">.</span><span class="n">localIP</span><span class="p">());</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">callback</span><span class="p">(</span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">topic</span><span class="p">,</span><span class="w"> </span><span class="kt">byte</span><span class="o">*</span><span class="w"> </span><span class="n">payload</span><span class="p">,</span><span class="w"> </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">length</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"Message arrived ["</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="n">topic</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"] "</span><span class="p">);</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">length</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">((</span><span class="kt">char</span><span class="p">)</span><span class="n">payload</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">();</span>
+<span class="w">  </span><span class="c1">// 구독 중인 토픽에서 메시지로 온 문자가 '1' 이면 LED ON</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="kt">char</span><span class="p">)</span><span class="n">payload</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="sc">'1'</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">digitalWrite</span><span class="p">(</span><span class="n">BUILTIN_LED</span><span class="p">,</span><span class="w"> </span><span class="n">LOW</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="c1">// 구독 중인 토픽에서 메시지로 온 문자가 '0' 이면 LED OFF</span>
+<span class="w">  </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">digitalWrite</span><span class="p">(</span><span class="n">BUILTIN_LED</span><span class="p">,</span><span class="w"> </span><span class="n">HIGH</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">reconnect</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">client</span><span class="p">.</span><span class="n">connected</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"Attempting MQTT connection..."</span><span class="p">);</span>
+<span class="w">    </span><span class="n">String</span><span class="w"> </span><span class="n">clientId</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"ESP8266Client-"</span><span class="p">;</span>
+<span class="w">    </span><span class="n">clientId</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">String</span><span class="p">(</span><span class="n">random</span><span class="p">(</span><span class="mh">0xffff</span><span class="p">),</span><span class="w"> </span><span class="n">HEX</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">client</span><span class="p">.</span><span class="n">connect</span><span class="p">(</span><span class="n">clientId</span><span class="p">.</span><span class="n">c_str</span><span class="p">()))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="s">"connected"</span><span class="p">);</span>
+<span class="w">      </span><span class="n">client</span><span class="p">.</span><span class="n">publish</span><span class="p">(</span><span class="s">"outTopic"</span><span class="p">,</span><span class="w"> </span><span class="s">"hello world"</span><span class="p">);</span>
+<span class="w">      </span><span class="n">client</span><span class="p">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s">"inTopic"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"failed, rc="</span><span class="p">);</span>
+<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="n">client</span><span class="p">.</span><span class="n">state</span><span class="p">());</span>
+<span class="w">      </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="s">" try again in 5 seconds"</span><span class="p">);</span>
+<span class="w">      </span><span class="n">delay</span><span class="p">(</span><span class="mi">5000</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">setup</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">pinMode</span><span class="p">(</span><span class="n">BUILTIN_LED</span><span class="p">,</span><span class="w"> </span><span class="n">OUTPUT</span><span class="p">);</span>
+<span class="w">  </span><span class="n">Serial</span><span class="p">.</span><span class="n">begin</span><span class="p">(</span><span class="mi">115200</span><span class="p">);</span>
+<span class="w">  </span><span class="n">setup_wifi</span><span class="p">();</span>
+<span class="w">  </span><span class="n">client</span><span class="p">.</span><span class="n">setServer</span><span class="p">(</span><span class="n">mqtt_server</span><span class="p">,</span><span class="w"> </span><span class="mi">1883</span><span class="p">);</span>
+<span class="w">  </span><span class="n">client</span><span class="p">.</span><span class="n">setCallback</span><span class="p">(</span><span class="n">callback</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">loop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">client</span><span class="p">.</span><span class="n">connected</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">reconnect</span><span class="p">();</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">client</span><span class="p">.</span><span class="n">loop</span><span class="p">();</span>
+
+<span class="w">  </span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">now</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">millis</span><span class="p">();</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">now</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">lastMsg</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">2000</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">lastMsg</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">now</span><span class="p">;</span>
+<span class="w">    </span><span class="o">++</span><span class="n">value</span><span class="p">;</span>
+<span class="w">    </span><span class="n">snprintf</span><span class="w"> </span><span class="p">(</span><span class="n">msg</span><span class="p">,</span><span class="w"> </span><span class="n">MSG_BUFFER_SIZE</span><span class="p">,</span><span class="w"> </span><span class="s">"hello world #%ld"</span><span class="p">,</span><span class="w"> </span><span class="n">value</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Serial</span><span class="p">.</span><span class="n">print</span><span class="p">(</span><span class="s">"Publish message: "</span><span class="p">);</span>
+<span class="w">    </span><span class="n">Serial</span><span class="p">.</span><span class="n">println</span><span class="p">(</span><span class="n">msg</span><span class="p">);</span>
+<span class="w">    </span><span class="n">client</span><span class="p">.</span><span class="n">publish</span><span class="p">(</span><span class="s">"outTopic"</span><span class="p">,</span><span class="w"> </span><span class="n">msg</span><span class="p">);</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="동작">동작<a class="headerlink" href="#동작" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>방향</th>
+<th>토픽</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NodeMCU <strong>구독</strong></td>
+<td><strong>inTopic</strong></td>
+<td>메시지 첫 글자가 <strong>'1' → 파란색 LED ON</strong>, <strong>'0' → OFF</strong></td>
+</tr>
+<tr>
+<td>NodeMCU <strong>게시</strong></td>
+<td><strong>outTopic</strong></td>
+<td><strong>2초마다</strong> <code>hello world #value</code> (value 는 1씩 증가)</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<ul>
+<li>NodeMCU 내장 LED(<strong>BUILTIN_LED</strong>)는 <strong>active LOW</strong> → <strong><code>LOW</code> 가 켜짐</strong>, <code>HIGH</code> 가 꺼짐. (외부 LED 를 D0 에 달면 반대로 HIGH 가 켜짐)</li>
+<li><code>callback</code> = 구독한 토픽에 메시지가 오면 <strong>자동 호출</strong> (파이썬 GPIO 이벤트 callback 과 같은 개념)</li>
+<li><code>client.loop()</code> 를 <strong>loop() 에서 계속 호출</strong>해야 수신 메시지가 처리됨</li>
+<li><code>millis()</code> = 부팅 후 경과 ms. <code>now - lastMsg &gt; 2000</code> 으로 <strong>delay 없이 2초 주기</strong></li>
+</ul>
+</div>
+<h3 id="확인-라즈베리파이에서">확인 (라즈베리파이에서)<a class="headerlink" href="#확인-라즈베리파이에서" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>service<span class="w"> </span>mosquitto<span class="w"> </span>restart
+
+<span class="c1"># NodeMCU 가 게시하는 메시지 받기</span>
+$<span class="w"> </span>mosquitto_sub<span class="w"> </span>-d<span class="w"> </span>-t<span class="w"> </span>outTopic
+hello<span class="w"> </span>world<span class="w"> </span><span class="c1">#172</span>
+hello<span class="w"> </span>world<span class="w"> </span><span class="c1">#173</span>
+hello<span class="w"> </span>world<span class="w"> </span><span class="c1">#174</span>
+
+<span class="c1"># 새 터미널: NodeMCU LED 제어</span>
+$<span class="w"> </span>mosquitto_pub<span class="w"> </span>-d<span class="w"> </span>-t<span class="w"> </span>inTopic<span class="w"> </span>-m<span class="w"> </span><span class="s2">"0"</span><span class="w">      </span><span class="c1"># LED OFF</span>
+$<span class="w"> </span>mosquitto_pub<span class="w"> </span>-d<span class="w"> </span>-t<span class="w"> </span>inTopic<span class="w"> </span>-m<span class="w"> </span><span class="s2">"1"</span><span class="w">      </span><span class="c1"># LED ON</span>
+</code></pre></div>
+
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/07_arduino/02_mqtt_esp8266/02_mqtt_esp8266.ino</code>.
+변형: A0 값 게시(<code>05_mqtt_a0_publish</code>), 버튼 누르면 게시(<code>06_mqtt_button_publish</code>), "on"/"off" 문자열로 외부 LED 제어(<code>07_mqtt_led_onoff</code>)</p>
+</div>
+<hr />
+<h2 id="스마트폰을-mqtt-client-로-사용">스마트폰을 MQTT client 로 사용<a class="headerlink" href="#스마트폰을-mqtt-client-로-사용" title="Permanent link">#</a></h2>
+<ul>
+<li>아이폰: App Store 에서 <strong>MQTTool</strong> 다운로드 (안드로이드: MQTT client 앱)</li>
+<li><strong>Host</strong> = MQTT server 의 IP 주소 또는 도메인명, <strong>Port</strong> = <strong>1883</strong> → Connect</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>스마트폰 동작</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>outTopic</strong> subscribe</td>
+<td>NodeMCU 가 2초마다 게시하는 <code>hello world #value</code> 확인</td>
+</tr>
+<tr>
+<td><strong>inTopic</strong> 에 "0" publish</td>
+<td>NodeMCU 파란색 LED <strong>OFF</strong></td>
+</tr>
+<tr>
+<td><strong>inTopic</strong> 에 "1" publish</td>
+<td>NodeMCU 파란색 LED <strong>ON</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="파이썬에서-mqtt-client-구현">파이썬에서 MQTT client 구현<a class="headerlink" href="#파이썬에서-mqtt-client-구현" title="Permanent link">#</a></h2>
+<p><strong>실습 내용</strong>: 라즈베리파이의 <strong>Flask 웹서버</strong>를 통해 NodeMCU 에 MQTT 메시지를 게시하여 NodeMCU 의 LED 를 켬</p>
+<div class="codehilite"><pre><span></span><code>웹브라우저 ─Request→ Flask 웹서버 + MQTT client (RPi) ─publish→ MQTT server (RPi) ─→ NodeMCU (subscribe)
+</code></pre></div>
+
+<h3 id="paho-mqtt-설치-가상환경">Paho-MQTT 설치 (가상환경)<a class="headerlink" href="#paho-mqtt-설치-가상환경" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>mkdir<span class="w"> </span>py_mqtt_client
+$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>py_mqtt_client
+$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>paho-mqtt
+$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>flask
+$<span class="w"> </span>deactivate
+
+$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>py_mqtt_client
+$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+$<span class="w"> </span>python<span class="w"> </span>py_mqtt_client.py
+$<span class="w"> </span>deactivate
+</code></pre></div>
+
+<h2 id="실습-3-flask-웹페이지로-nodemcu-led-제어">[실습 3] Flask 웹페이지로 NodeMCU LED 제어<a class="headerlink" href="#실습-3-flask-웹페이지로-nodemcu-led-제어" title="Permanent link">#</a></h2>
+<h3 id="디렉토리-구성">디렉토리 구성<a class="headerlink" href="#디렉토리-구성" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>py_mqtt_client/
+├── py_mqtt_client.py
+└── templates/
+    └── main.html
+</code></pre></div>
+
+<h3 id="코드-py-mqtt-clientpy">코드 (py_mqtt_client.py)<a class="headerlink" href="#코드-py-mqtt-clientpy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1">#-*-coding:utf-8-*-</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">paho.mqtt.client</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mqtt</span>                       <span class="c1"># Paho-MQTT 패키지 불러오기</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">render_template</span><span class="p">,</span> <span class="n">request</span>    <span class="c1"># Flask 패키지 불러오기</span>
+
+<span class="n">mqttc</span> <span class="o">=</span> <span class="n">mqtt</span><span class="o">.</span><span class="n">Client</span><span class="p">()</span>                                 <span class="c1"># MQTT client 객체 생성</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>                                 <span class="c1"># Flask 웹서버 객체 생성</span>
+
+<span class="n">message</span> <span class="o">=</span> <span class="s1">'NodeMCU LED on'</span>
+<span class="n">led</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'name'</span><span class="p">:</span> <span class="s1">'NodeMCU LED pin'</span><span class="p">,</span> <span class="s1">'state'</span><span class="p">:</span> <span class="s1">'ON'</span><span class="p">}</span>
+
+<span class="c1"># Flask 웹서버의 URL 주소로 접근하면 main() 함수 실행</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">mqttc</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="s1">'inTopic'</span><span class="p">,</span> <span class="s1">'1'</span><span class="p">)</span>    <span class="c1"># 토픽 "inTopic" 에 "1" 게시 → NodeMCU LED ON</span>
+    <span class="n">templateData</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'message'</span><span class="p">:</span> <span class="n">message</span><span class="p">,</span> <span class="s1">'led'</span><span class="p">:</span> <span class="n">led</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">render_template</span><span class="p">(</span><span class="s1">'main.html'</span><span class="p">,</span> <span class="o">**</span><span class="n">templateData</span><span class="p">)</span>
+
+<span class="c1"># URL 끝에 '/LED/&lt;action&gt;' 을 붙여서 접근하면 action 값에 따라 동작</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s1">'/LED/&lt;action&gt;'</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">action</span><span class="p">(</span><span class="n">action</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">action</span> <span class="o">==</span> <span class="s1">'on'</span><span class="p">:</span>
+        <span class="n">mqttc</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="s1">'inTopic'</span><span class="p">,</span> <span class="s1">'1'</span><span class="p">)</span>
+        <span class="n">led</span><span class="p">[</span><span class="s1">'state'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'ON'</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="s1">'NodeMCU LED on'</span>
+    <span class="k">if</span> <span class="n">action</span> <span class="o">==</span> <span class="s1">'off'</span><span class="p">:</span>
+        <span class="n">mqttc</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="s1">'inTopic'</span><span class="p">,</span> <span class="s1">'0'</span><span class="p">)</span>  <span class="c1"># 토픽 "inTopic" 에 "0" 게시 → NodeMCU LED OFF</span>
+        <span class="n">led</span><span class="p">[</span><span class="s1">'state'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'OFF'</span>
+        <span class="n">message</span> <span class="o">=</span> <span class="s1">'NodeMCU LED off'</span>
+    <span class="n">templateData</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'message'</span><span class="p">:</span> <span class="n">message</span><span class="p">,</span> <span class="s1">'led'</span><span class="p">:</span> <span class="n">led</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">render_template</span><span class="p">(</span><span class="s1">'main.html'</span><span class="p">,</span> <span class="o">**</span><span class="n">templateData</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">mqttc</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s1">'localhost'</span><span class="p">,</span> <span class="mi">1883</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>   <span class="c1"># MQTT client 를 MQTT server 에 연결</span>
+    <span class="n">mqttc</span><span class="o">.</span><span class="n">loop_start</span><span class="p">()</span>                     <span class="c1"># MQTT client 실행</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s1">'0.0.0.0'</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>   <span class="c1"># Flask 웹서버 실행</span>
+</code></pre></div>
+
+<h3 id="mqttcconnectlocalhost-1883-60-인자"><code>mqttc.connect('localhost', 1883, 60)</code> 인자<a class="headerlink" href="#mqttcconnectlocalhost-1883-60-인자" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>인자</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>첫 번째</td>
+<td>MQTT server 의 <strong>IP 주소 또는 도메인명</strong></td>
+</tr>
+<tr>
+<td>두 번째</td>
+<td>MQTT server 의 <strong>포트 번호</strong> (1883)</td>
+</tr>
+<tr>
+<td>세 번째</td>
+<td><strong>keepalive</strong>: 허용된 최대 통신 시간(초). 이 시간 동안 메시지를 보내지 않으면 ping 메시지 송신률이 조정됨</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>순서: <strong><code>connect</code> → <code>loop_start</code> → <code>app.run</code></strong>. <code>app.run</code> 은 그 자리에서 멈춰 있으므로 <strong>맨 마지막</strong>에 둔다.
+<code>loop_start()</code> = MQTT 처리를 <strong>백그라운드 스레드</strong>로 실행 (Flask 와 같이 쓸 때), <code>loop_forever()</code> = 그 자리에서 <strong>계속 대기</strong> (MQTT 만 쓸 때)</p>
+</div>
+<h3 id="코드-templatesmainhtml">코드 (templates/main.html)<a class="headerlink" href="#코드-templatesmainhtml" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">"ko"</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>MQTT TEST<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>MQTT 메세지로 NodeMCU LED 제어<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+    {% if led.state == "ON" %}
+    {{led.name}} is currently on (<span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/LED/off"</span><span class="p">&gt;</span>LED 끄기<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>)
+    {% else %}
+    {{led.name}} is currently off (<span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/LED/on"</span><span class="p">&gt;</span>LED 켜기<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>)
+    {% endif %}
+    <span class="p">&lt;</span><span class="nt">br</span><span class="p">&gt;</span>
+    {% if message %}
+    <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>{{ message }}<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+    {% endif %}
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+
+<h3 id="실행">실행<a class="headerlink" href="#실행" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>service<span class="w"> </span>mosquitto<span class="w"> </span>restart
+$<span class="w"> </span>python<span class="w"> </span>py_mqtt_client.py
+</code></pre></div>
+
+<ul>
+<li>스마트폰 웹브라우저에서 접속 → <strong>"LED 끄기"</strong> → inTopic 에 "0" → NodeMCU LED OFF / <strong>"LED 켜기"</strong> → "1" → LED ON</li>
+</ul>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<ul>
+<li>paho-mqtt <strong>2.x</strong> 에서 <code>mqtt.Client()</code> 가 에러/경고를 내면 → <strong><code>mqtt.Client(mqtt.CallbackAPIVersion.VERSION1)</code></strong></li>
+<li><code>/LED/abc</code> 처럼 on/off 외의 값이 오면 지역 변수 <code>message</code> 가 정의되지 않아 에러 (강의 코드 그대로의 한계)</li>
+</ul>
+</div>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/04_mqtt/01_flask_mqtt.py</code> (+ <code>templates/main.html</code>)</p>
+</div>
+<hr />
+<h2 id="응용-파이썬으로-구독subscribe-하기">[응용] 파이썬으로 구독(subscribe) 하기<a class="headerlink" href="#응용-파이썬으로-구독subscribe-하기" title="Permanent link">#</a></h2>
+<p>강의에서는 <code>mosquitto_sub</code> 로 받았지만, 파이썬으로 받아서 <strong>LED 를 켜거나 값을 저장</strong>하려면 <code>on_message</code> 콜백을 쓴다.</p>
+<div class="codehilite"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">paho.mqtt.client</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mqtt</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">on_connect</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="n">userdata</span><span class="p">,</span> <span class="n">flags</span><span class="p">,</span> <span class="n">rc</span><span class="p">):</span>      <span class="c1"># broker 에 연결되면 호출</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"connected, rc ="</span><span class="p">,</span> <span class="n">rc</span><span class="p">)</span>
+    <span class="n">client</span><span class="o">.</span><span class="n">subscribe</span><span class="p">(</span><span class="s2">"outTopic"</span><span class="p">)</span>                  <span class="c1"># 구독은 여기서</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">on_message</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="n">userdata</span><span class="p">,</span> <span class="n">msg</span><span class="p">):</span>            <span class="c1"># 구독한 토픽에 메시지가 오면 호출</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="o">.</span><span class="n">topic</span><span class="p">,</span> <span class="n">msg</span><span class="o">.</span><span class="n">payload</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>        <span class="c1"># payload 는 bytes → decode() 로 문자열</span>
+
+<span class="n">mqttc</span> <span class="o">=</span> <span class="n">mqtt</span><span class="o">.</span><span class="n">Client</span><span class="p">()</span>
+<span class="n">mqttc</span><span class="o">.</span><span class="n">on_connect</span> <span class="o">=</span> <span class="n">on_connect</span>
+<span class="n">mqttc</span><span class="o">.</span><span class="n">on_message</span> <span class="o">=</span> <span class="n">on_message</span>
+<span class="n">mqttc</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s1">'localhost'</span><span class="p">,</span> <span class="mi">1883</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+<span class="n">mqttc</span><span class="o">.</span><span class="n">loop_forever</span><span class="p">()</span>                              <span class="c1"># 계속 대기하며 메시지 처리</span>
+</code></pre></div>
+
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<ul>
+<li><code>msg.payload</code> 는 <strong>bytes</strong> → 문자열 비교 전에 <strong><code>.decode()</code></strong></li>
+<li>콜백 안에서 바깥 변수를 바꾸려면 <strong><code>global</code></strong> (GPIO callback 과 동일)</li>
+</ul>
+</div>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: 구독 출력 <code>~/final/04_mqtt/02_mqtt_sub.py</code>, 게시 한 번 <code>03_mqtt_pub.py</code>, RPi 버튼 → NodeMCU <code>04_button_to_nodemcu.py</code>,
+받은 값을 웹에 표시 <code>05_mqtt_sub_web.py</code>, NodeMCU 버튼 → RPi LED <code>06_mqtt_sub_led.py</code></p>
+</div>
+  <footer class="page-footer"><code>content/embedded/08-nodemcu.md</code> 에서 생성됨</footer>
+  </main>
+  <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
+<ul>
+<li><a href="#nodemcu">NodeMCU</a><ul>
+<li><a href="#nodemcu-핀맵">NodeMCU 핀맵</a></li>
+</ul>
+</li>
+<li><a href="#nodemcu-개발환경-설정">NodeMCU 개발환경 설정</a><ul>
+<li><a href="#1-pc-와-연결">1. PC 와 연결</a></li>
+<li><a href="#2-아두이노-ide-설치-및-esp8266-보드-추가">2. 아두이노 IDE 설치 및 ESP8266 보드 추가</a></li>
+</ul>
+</li>
+<li><a href="#아두이노-프로그래밍">아두이노 프로그래밍</a><ul>
+<li><a href="#아두이노-ide-기능">아두이노 IDE 기능</a></li>
+<li><a href="#코드-구조">코드 구조</a></li>
+</ul>
+</li>
+<li><a href="#실습-1-nodemcu-led-깜빡이기">[실습 1] NodeMCU LED 깜빡이기</a><ul>
+<li><a href="#배선">배선</a></li>
+<li><a href="#코드-blink-수정">코드 (Blink 수정)</a></li>
+</ul>
+</li>
+<li><a href="#mqtt">MQTT</a><ul>
+<li><a href="#mqtt-통신-방법">MQTT 통신 방법</a></li>
+<li><a href="#실습-환경">실습 환경</a></li>
+<li><a href="#pc노트북-핫스팟-설정">PC/노트북 핫스팟 설정</a></li>
+</ul>
+</li>
+<li><a href="#라즈베리파이를-mqtt-serverclient-로-사용">라즈베리파이를 MQTT server/client 로 사용</a><ul>
+<li><a href="#mosquitto-mqtt-server-설치">Mosquitto (MQTT server) 설치</a></li>
+<li><a href="#외부-기기-접속-허용-설정">외부 기기 접속 허용 설정</a></li>
+<li><a href="#mosquitto-client-mqtt-client-테스트">Mosquitto client (MQTT client) 테스트</a></li>
+</ul>
+</li>
+<li><a href="#실습-2-nodemcu-를-mqtt-client-로-사용">[실습 2] NodeMCU 를 MQTT client 로 사용</a><ul>
+<li><a href="#준비">준비</a></li>
+<li><a href="#코드-mqtt-esp8266">코드 (mqtt_esp8266)</a></li>
+<li><a href="#동작">동작</a></li>
+<li><a href="#확인-라즈베리파이에서">확인 (라즈베리파이에서)</a></li>
+</ul>
+</li>
+<li><a href="#스마트폰을-mqtt-client-로-사용">스마트폰을 MQTT client 로 사용</a></li>
+<li><a href="#파이썬에서-mqtt-client-구현">파이썬에서 MQTT client 구현</a><ul>
+<li><a href="#paho-mqtt-설치-가상환경">Paho-MQTT 설치 (가상환경)</a></li>
+</ul>
+</li>
+<li><a href="#실습-3-flask-웹페이지로-nodemcu-led-제어">[실습 3] Flask 웹페이지로 NodeMCU LED 제어</a><ul>
+<li><a href="#디렉토리-구성">디렉토리 구성</a></li>
+<li><a href="#코드-py-mqtt-clientpy">코드 (py_mqtt_client.py)</a></li>
+<li><a href="#mqttcconnectlocalhost-1883-60-인자">mqttc.connect('localhost', 1883, 60) 인자</a></li>
+<li><a href="#코드-templatesmainhtml">코드 (templates/main.html)</a></li>
+<li><a href="#실행">실행</a></li>
+</ul>
+</li>
+<li><a href="#응용-파이썬으로-구독subscribe-하기">[응용] 파이썬으로 구독(subscribe) 하기</a></li>
+</ul>
+</div>
+</aside>
+</div>
+<script>window.SEARCH_INDEX_URL = "../search-index.json";</script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

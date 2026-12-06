@@ -1,0 +1,1559 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Flask를 활용한 센서 제어 · 3학년 2학기 시험 정리</title>
+<meta name="description" content="강의 자료 기반 시험 대비 요약 노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <button class="menu-btn" aria-label="메뉴" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html">3학년 2학기 시험 정리</a>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="검색 ( / )" aria-label="검색" autocomplete="off">
+  <button class="theme-btn" aria-label="테마 전환" title="테마 전환">&#9681;</button>
+</header>
+<div class="search-results" id="search-results" hidden></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="nav">
+<a class="nav-home" href="../index.html">홈</a>
+<div class="nav-section">
+<a class="nav-section-title" href="index.html">임베디드 IoT 프로그래밍</a>
+<ul>
+<li><a href="01-iot-opensource.html">1. IoT와 오픈소스</a></li>
+<li><a href="02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="03-linux.html">3. 리눅스 기초</a></li>
+<li><a href="04-circuit.html">4. 전자회로 기초</a></li>
+<li><a href="05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
+<li><a href="06-flask.html" class="active">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="07-external-led.html">7. 외부에서 LED 제어</a></li>
+<li><a href="08-nodemcu.html">8. NodeMCU 활용</a></li>
+<li><a href="98-code.html">코드 모음</a></li>
+<li><a href="99-cheatsheet.html">실기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../hpc/index.html">고성능 컴퓨팅</a>
+<ul>
+<li><a href="../hpc/01-hpc-overview.html">1. HPC 개요</a></li>
+<li><a href="../hpc/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../hpc/03-gpgpu-parallel.html">3. GPGPU 및 병렬처리</a></li>
+<li><a href="../hpc/04-cuda-intro.html">4. CUDA 개요</a></li>
+<li><a href="../hpc/05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
+<li><a href="../hpc/06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
+<li><a href="../hpc/07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="../hpc/98-code.html">코드 모음</a></li>
+<li><a href="../hpc/99-cheatsheet.html">CUDA 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../isw/index.html">지능형 소프트웨어</a>
+<ul>
+<li><a href="../isw/00-math-basics.html">0. 수학·용어 기초 (먼저 읽기)</a></li>
+<li><a href="../isw/00-glossary.html">📖 쉬운 용어사전 (173개)</a></li>
+<li><a href="../isw/01-course-overview.html">1. 과목 개요와 AI Agent 역사</a></li>
+<li><a href="../isw/02-embedding.html">2. 자연어 임베딩</a></li>
+<li><a href="../isw/03-transformer.html">3. Seq2Seq와 Transformer</a></li>
+<li><a href="../isw/04-llm-gpt.html">4. LLM과 GPT 시리즈</a></li>
+<li><a href="../isw/05-adaptation-tuning.html">5. Adaptation Tuning</a></li>
+<li><a href="../isw/06-prompt-engineering.html">6. Prompt Engineering</a></li>
+<li><a href="../isw/07-ai-agent.html">7. AI Agent의 개념과 분류</a></li>
+<li><a href="../isw/08-react-tool.html">8. ReAct와 Tool Use</a></li>
+<li><a href="../isw/09-agent-structure.html">9. LLM 기반 Agent의 구조</a></li>
+<li><a href="../isw/10-agent-practice.html">10. Agent의 실제 활용</a></li>
+<li><a href="../isw/11-cognitive-architecture.html">11. Cognitive Architecture와 CoALA</a></li>
+<li><a href="../isw/12-agent-architectures.html">12. AI Agent 아키텍처 분류</a></li>
+<li><a href="../isw/97-compare.html">헷갈리는 개념 총정리</a></li>
+<li><a href="../isw/98-exam-questions.html">예상 문제 (객관식·빈칸·서술 166문항)</a></li>
+<li><a href="../isw/99-cheatsheet.html">핵심 암기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../deep/index.html">심층학습</a>
+<ul>
+<li><a href="../deep/00-basics.html">0. 수학·기호부터 아주 쉽게</a></li>
+<li><a href="../deep/01-learning.html">1. AI·데이터·머신러닝의 기본</a></li>
+<li><a href="../deep/02-neural-network.html">2. 신경망과 행렬 계산</a></li>
+<li><a href="../deep/03-training.html">3. 손실 함수와 학습 방법</a></li>
+<li><a href="../deep/04-backprop.html">4. 오류 역전파를 한 줄씩</a></li>
+<li><a href="../deep/05-seq2seq-attention.html">5. Seq2Seq와 Attention</a></li>
+<li><a href="../deep/06-self-attention.html">6. Self-Attention과 Multi-head</a></li>
+<li><a href="../deep/07-transformer.html">7. Transformer 구조와 마스킹</a></li>
+<li><a href="../deep/97-compare.html">헷갈리는 개념과 함정 선지</a></li>
+<li><a href="../deep/98-exam.html">모의시험 (객관식 15·서술형 2)</a></li>
+<li><a href="../deep/99-cheatsheet.html">시험 직전 핵심 암기</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../lang/index.html">언어와 사회</a>
+<ul>
+<li><a href="../lang/01-sociolinguistics.html">1. 사회언어학과 지금 시대의 대화</a></li>
+<li><a href="../lang/02-language-user.html">2. 언어 능력과 세대</a></li>
+<li><a href="../lang/03-language-instinct.html">3. 언어 본능 vs 언어 게임</a></li>
+<li><a href="../lang/04-social-change.html">4. 사회변화와 언어변화</a></li>
+<li><a href="../lang/05-language-culture.html">5. 언어와 문화, 언어와 사고</a></li>
+<li><a href="../lang/99-cheatsheet.html">핵심 암기 치트시트 + 연습문제</a></li>
+</ul>
+</div>
+</nav></aside>
+  <main id="main" class="content">
+<h1 id="6-flask를-활용한-센서-제어">6. Flask를 활용한 센서 제어<a class="headerlink" href="#6-flask를-활용한-센서-제어" title="Permanent link">#</a></h1>
+<p>Flask 웹서버로 LED를 제어하고(라우팅 · 쿼리스트링 · HTML/JS), 프로세스 · cron · daemon으로 프로그램을 관리하고, 공공데이터 API로 날씨를 받아온다.</p>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>이 강의의 실습 코드는 전부 라즈베리파이 <code>~/final</code> 에 들어 있다. 각 실습 끝에 <strong>Pi 에서 볼 파일</strong>을 적어 두었다.
+실행은 <code>~/final/py 파일.py</code> (모든 모듈이 깔린 파이썬).</p>
+</div>
+<h2 id="flask-웹-프레임워크">Flask 웹 프레임워크<a class="headerlink" href="#flask-웹-프레임워크" title="Permanent link">#</a></h2>
+<p>파이썬에서 웹서버를 구축할 때 사용하는 대표적인 웹 프레임워크: <strong>장고(Django)</strong> 와 <strong>플라스크(Flask)</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Django</th>
+<th>Flask</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>종류</td>
+<td><strong>풀스택</strong> 웹 프레임워크</td>
+<td><strong>경량</strong> 웹 프레임워크</td>
+</tr>
+<tr>
+<td>특징</td>
+<td>웹 프로그래밍에 필요한 모든 것이 종합적으로 갖춰짐</td>
+<td>꼭 필요한 핵심 요소 외에는 필요할 때마다 직접 개발하거나 라이브러리를 찾아 추가</td>
+</tr>
+<tr>
+<td>제공</td>
+<td>인증과 권한, <strong>ORM</strong>, 템플릿 라이브러리, 로그 처리, 보안, 관리자 기능</td>
+<td><strong>WSGI 코어 + URL 라우팅 → werkzeug(벡자이그)</strong>, <strong>템플릿 출력 → jinja2</strong></td>
+</tr>
+</tbody>
+</table>
+<dl>
+<dt>ORM (Object-relational mapping)</dt>
+<dd>객체를 통해 간접적으로 데이터베이스 데이터를 다루게 함</dd>
+<dt>WSGI (Web Server Gateway Interface)</dt>
+<dd><strong>웹서버와 웹 어플리케이션 간의 인터페이스</strong>를 제공하는 파이썬 프레임워크</dd>
+</dl>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>Flask = <strong>werkzeug</strong> (WSGI 코어 + URL 라우팅) + <strong>jinja2</strong> (템플릿 엔진, Flask에 포함)</p>
+</div>
+<h3 id="flask-설치-가상환경">Flask 설치 (가상환경)<a class="headerlink" href="#flask-설치-가상환경" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>mkdir<span class="w"> </span>Flask
+$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>Flask
+$<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w">            </span><span class="c1"># 가상환경 생성</span>
+$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate<span class="w">       </span><span class="c1"># 가상환경 활성화</span>
+$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>paho-mqtt<span class="w">           </span><span class="c1"># 가상환경에 paho-mqtt 설치</span>
+$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>RPi.GPIO<span class="w">            </span><span class="c1"># 가상환경에 RPi.GPIO 설치</span>
+$<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>flask<span class="w">               </span><span class="c1"># 가상환경에 Flask 설치</span>
+$<span class="w"> </span>deactivate<span class="w">                      </span><span class="c1"># 가상환경 비활성화</span>
+
+$<span class="w"> </span><span class="nb">cd</span><span class="w"> </span>Flask
+$<span class="w"> </span><span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+$<span class="w"> </span>python<span class="w"> </span>app_start.py<span class="w">             </span><span class="c1"># 가상환경에서 실행</span>
+$<span class="w"> </span>deactivate
+</code></pre></div>
+
+<hr />
+<h2 id="실습-1-hello-world-웹서버">[실습 1] Hello World 웹서버<a class="headerlink" href="#실습-1-hello-world-웹서버" title="Permanent link">#</a></h2>
+<h3 id="코드-app-startpy">코드 (app_start.py)<a class="headerlink" href="#코드-app-startpy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span>                  <span class="c1"># flask 모듈에서 Flask 클래스를 가져옴</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>                    <span class="c1"># flask 웹서버 객체 생성</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>                          <span class="c1"># route 데코레이터: "/" 요청 → 아래 뷰함수 호출</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">helloworld</span><span class="p">():</span>                        <span class="c1"># 뷰함수</span>
+    <span class="k">return</span> <span class="s2">"Hello World"</span>                 <span class="c1"># 웹브라우저 &lt;body&gt;와 &lt;/body&gt; 사이에 삽입됨</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">)</span>              <span class="c1"># flask 웹서버 실행</span>
+</code></pre></div>
+
+<h3 id="코드-리뷰">코드 리뷰<a class="headerlink" href="#코드-리뷰" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>코드</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app = Flask(__name__)</code></td>
+<td>Flask 클래스 생성자는 인자 <code>__name__</code> 을 사용</td>
+</tr>
+<tr>
+<td><code>@app.route("/")</code></td>
+<td><strong>route 데코레이터</strong>. 클라이언트가 URL로 <code>/</code> 를 요청하면(<code>http://localhost:5000/</code>) 뷰함수 <code>helloworld</code> 호출</td>
+</tr>
+<tr>
+<td><code>return "Hello World"</code></td>
+<td>뷰함수는 클라이언트에게 response 해야 하므로 <strong>return 문이 필수</strong>. 문자열뿐 아니라 <strong>JSON, HTML</strong> 도 리턴 가능</td>
+</tr>
+<tr>
+<td><code>app.run(host="0.0.0.0")</code></td>
+<td>웹서버 실행. <code>0.0.0.0</code> 은 <strong>라즈베리파이 자신의 IP 주소를 모를 때</strong> 사용 (알면 실제 IP 입력 가능)</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong><code>__name__</code> 의 의미</strong></p>
+<ul>
+<li><code>app_start.py</code> 가 <strong>다른 파일에서 import</strong> 되어 사용되면 → <code>__name__</code> 은 <strong>파일명(모듈명)</strong></li>
+<li><code>app_start.py</code> 가 <strong>직접 실행</strong>되면 → <code>__name__</code> 은 <strong><code>"__main__"</code></strong></li>
+</ul>
+</div>
+<ul>
+<li><code>@app.route("/helloworld")</code> 라면 → <code>http://localhost:5000/helloworld</code> 로 접속했을 때 <code>helloworld</code> 호출</li>
+</ul>
+<h3 id="실행-접속">실행 / 접속<a class="headerlink" href="#실행-접속" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>python<span class="w"> </span>app_start.py
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>접속 위치</th>
+<th>주소</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>라즈베리파이 내부 (Chromium)</td>
+<td><code>http://localhost:5000/</code> 또는 <code>http://127.0.0.1:5000/</code> 또는 <code>http://RPi_IP:5000/</code></td>
+</tr>
+<tr>
+<td>외부 컴퓨터 (같은 네트워크)</td>
+<td><code>http://RPi_IP:5000/</code> (예: <code>http://192.168.137.243:5000/</code>)</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p><strong>Flask 웹서버의 기본 포트 번호 = 5000</strong>. <code>localhost</code> / <code>127.0.0.1</code> 은 <strong>컴퓨터 자신의 IP 주소</strong>를 의미한다.</p>
+</div>
+<p><strong>RPi IP 확인</strong>: <code>ifconfig</code> → 유선이면 <strong>eth0</strong> 의 inet, WiFi면 <strong>wlan0</strong> 의 inet</p>
+<hr />
+<h2 id="flask-라우팅-routing">Flask 라우팅 (routing)<a class="headerlink" href="#flask-라우팅-routing" title="Permanent link">#</a></h2>
+<p><strong>Flask routing</strong>: Flask에서 URL을 처리하는 방법으로 <strong>URL 디스패치</strong>라고 함. 사용자가 입력한 URL을 분석하여 <strong>올바른 길로 안내(routing)</strong>.</p>
+<ul>
+<li>가장 간단한 방법은 <strong>route 데코레이터</strong>를 사용하는 것 → 데코레이터를 통해 뷰함수의 동작을 다른 형태로 수정하여 안내</li>
+</ul>
+<h2 id="실습-2-여러-url-라우팅">[실습 2] 여러 URL 라우팅<a class="headerlink" href="#실습-2-여러-url-라우팅" title="Permanent link">#</a></h2>
+<h3 id="코드-app-starypy">코드 (app_stary.py)<a class="headerlink" href="#코드-app-starypy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">helloworld</span><span class="p">():</span>
+    <span class="k">return</span> <span class="s2">"Hello World"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/led/on"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">led_on</span><span class="p">():</span>
+    <span class="k">return</span> <span class="s2">"LED ON"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/led/off"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">led_off</span><span class="p">():</span>
+    <span class="k">return</span> <span class="s2">"LED OFF"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s1">'/user/&lt;name&gt;'</span><span class="p">)</span>               <span class="c1"># route 데코레이터</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">index</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>                         <span class="c1"># 뷰함수</span>
+    <span class="k">return</span> <span class="s2">"&lt;h1&gt;Hello World, </span><span class="si">{}</span><span class="s2">!&lt;/h1&gt;"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/01_flask_basic/01_hello.py</code></p>
+</div>
+<hr />
+<h2 id="실습-3-flask로-led-제어하기">[실습 3] Flask로 LED 제어하기<a class="headerlink" href="#실습-3-flask로-led-제어하기" title="Permanent link">#</a></h2>
+<h3 id="배선">배선<a class="headerlink" href="#배선" title="Permanent link">#</a></h3>
+<p>준비물: <strong>220Ω 저항, LED</strong></p>
+<table>
+<thead>
+<tr>
+<th>라즈베리파이</th>
+<th>LED</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GPIO 4</strong></td>
+<td><strong>+ 극</strong></td>
+</tr>
+<tr>
+<td><strong>GND</strong></td>
+<td><strong>− 극</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="코드-app-stary-ledpy">코드 (app_stary_led.py)<a class="headerlink" href="#코드-app-stary-ledpy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">RPi.GPIO</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GPIO</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">LED</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setmode</span><span class="p">(</span><span class="n">GPIO</span><span class="o">.</span><span class="n">BCM</span><span class="p">)</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">helloworld</span><span class="p">():</span>
+    <span class="k">return</span> <span class="s2">"Hello World"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/led/on"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">led_on</span><span class="p">():</span>
+    <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">HIGH</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">"LED ON"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/led/off"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">led_off</span><span class="p">():</span>
+    <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+    <span class="k">return</span> <span class="s2">"LED OFF"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/gpio/cleanup"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">gpio_cleanup</span><span class="p">():</span>
+    <span class="n">GPIO</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+    <span class="k">return</span> <span class="s2">"GPIO CLEANUP"</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>접속: <code>/led/on</code>, <code>/led/off</code>, <code>/gpio/cleanup</code></p>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/01_flask_basic/02_led_fixed.py</code></p>
+</div>
+<hr />
+<h2 id="동적-라우팅-1-산형괄호">동적 라우팅 ① 산형괄호 <code>&lt; &gt;</code><a class="headerlink" href="#동적-라우팅-1-산형괄호" title="Permanent link">#</a></h2>
+<p>동적으로 변경되는 URL의 뷰함수를 사용하려면 <strong>산형괄호 <code>&lt;&gt;</code> 를 이용해서 변수를 뷰함수로 전달</strong>.</p>
+<ul>
+<li>해당 변수가 URL로 전달되면 <strong>뷰함수의 매개변수로 받아줘야</strong> 함</li>
+</ul>
+<h2 id="실습-4-산형괄호로-led-제어">[실습 4] 산형괄호로 LED 제어<a class="headerlink" href="#실습-4-산형괄호로-led-제어" title="Permanent link">#</a></h2>
+<h3 id="배선_1">배선<a class="headerlink" href="#배선_1" title="Permanent link">#</a></h3>
+<p>[실습 3]과 동일 (<strong>GPIO 4</strong>, 220Ω, LED)</p>
+<h3 id="코드-app-start-bracketpy">코드 (app_start_bracket.py)<a class="headerlink" href="#코드-app-start-bracketpy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">RPi.GPIO</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GPIO</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">LED</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setmode</span><span class="p">(</span><span class="n">GPIO</span><span class="o">.</span><span class="n">BCM</span><span class="p">)</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">helloworld</span><span class="p">():</span>
+    <span class="k">return</span> <span class="s2">"Hello World"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/led/&lt;state&gt;"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">led</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">state</span> <span class="o">==</span> <span class="s2">"on"</span><span class="p">:</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">HIGH</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"LED ON"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"LED OFF"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/gpio/cleanup"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">gpio_cleanup</span><span class="p">():</span>
+    <span class="n">GPIO</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+    <span class="k">return</span> <span class="s2">"GPIO CLEANUP"</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p><code>@app.route("/led/&lt;state&gt;")</code> 의 <code>state</code> 와 <code>def led(state):</code> 의 <strong>매개변수 이름이 같아야</strong> 한다.</p>
+</div>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/01_flask_basic/03_led_dynamic.py</code></p>
+</div>
+<hr />
+<h2 id="동적-라우팅-2-쿼리스트링-query-string">동적 라우팅 ② 쿼리스트링 (query string)<a class="headerlink" href="#동적-라우팅-2-쿼리스트링-query-string" title="Permanent link">#</a></h2>
+<p><code>http://localhost:5000/led?state=on</code> 처럼 <strong><code>?</code> 뒤에 오는 것을 쿼리스트링</strong>이라고 함.</p>
+<ul>
+<li><strong>GET 방식</strong>은 클라이언트 → 서버 요청 시 URL 내의 <code>?</code> 뒤 쿼리스트링으로 데이터 전송</li>
+<li><code>파라미터=값</code> 형태, 파라미터가 여러 개면 <strong><code>&amp;</code></strong> 로 연결</li>
+</ul>
+<div class="codehilite"><pre><span></span><code>엔드포인트주소?파라미터=값&amp;파라미터=값
+</code></pre></div>
+
+<ul>
+<li>서버로 전달되는 데이터는 flask의 <strong><code>request</code> 클래스의 <code>args</code> 객체</strong>로 확인</li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong>GET 과 POST</strong> — HTTP로 클라이언트에서 서버로 요청하는 방법</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>요청 정보 위치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GET</strong></td>
+<td>URL 내의 <strong><code>?</code> 뒤 쿼리스트링</strong></td>
+</tr>
+<tr>
+<td><strong>POST</strong></td>
+<td><strong>HTTP body</strong> 에 포함</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2 id="실습-5-쿼리스트링으로-led-제어">[실습 5] 쿼리스트링으로 LED 제어<a class="headerlink" href="#실습-5-쿼리스트링으로-led-제어" title="Permanent link">#</a></h2>
+<h3 id="배선_2">배선<a class="headerlink" href="#배선_2" title="Permanent link">#</a></h3>
+<p>[실습 3]과 동일 (<strong>GPIO 4</strong>, 220Ω, LED)</p>
+<h3 id="코드-app-start-query-stringpy">코드 (app_start_query_string.py)<a class="headerlink" href="#코드-app-start-query-stringpy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">RPi.GPIO</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GPIO</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">LED</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setmode</span><span class="p">(</span><span class="n">GPIO</span><span class="o">.</span><span class="n">BCM</span><span class="p">)</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">helloworld</span><span class="p">():</span>
+    <span class="k">return</span> <span class="s2">"Hello World"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/led"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">led</span><span class="p">():</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"state"</span><span class="p">)</span>    <span class="c1"># URL 쿼리스트링으로 전달된 내용 확인</span>
+    <span class="k">if</span> <span class="n">state</span> <span class="o">==</span> <span class="s2">"on"</span><span class="p">:</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">HIGH</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"LED ON"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"LED OFF"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/gpio/cleanup"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">gpio_cleanup</span><span class="p">():</span>
+    <span class="n">GPIO</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+    <span class="k">return</span> <span class="s2">"GPIO CLEANUP"</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>접속: <code>http://localhost:5000/led?state=on</code>, <code>http://localhost:5000/led?state=off</code></p>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p><code>request</code> 를 쓰려면 <strong><code>from flask import Flask, request</code></strong> — import 빠뜨리기 쉽다.</p>
+</div>
+<h2 id="실습-6-쿼리스트링-에러-처리">[실습 6] 쿼리스트링 에러 처리<a class="headerlink" href="#실습-6-쿼리스트링-에러-처리" title="Permanent link">#</a></h2>
+<h3 id="코드-app-start-query-string-errorpy">코드 (app_start_query_string_error.py)<a class="headerlink" href="#코드-app-start-query-string-errorpy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">RPi.GPIO</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GPIO</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">LED</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setmode</span><span class="p">(</span><span class="n">GPIO</span><span class="o">.</span><span class="n">BCM</span><span class="p">)</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">helloworld</span><span class="p">():</span>
+    <span class="k">return</span> <span class="s2">"Hello World"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/led"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">led</span><span class="p">():</span>
+    <span class="n">state</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"state"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">)</span>   <span class="c1"># (파라미터명, 파라미터가 없을 때 초기값)</span>
+    <span class="k">if</span> <span class="n">state</span> <span class="o">==</span> <span class="s2">"on"</span><span class="p">:</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">HIGH</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">state</span> <span class="o">==</span> <span class="s2">"off"</span><span class="p">:</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">state</span> <span class="o">==</span> <span class="s2">"error"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"Query string 'state' is not sent"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"Wrong query string is sent"</span>
+    <span class="k">return</span> <span class="s2">"LED "</span> <span class="o">+</span> <span class="n">state</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/gpio/cleanup"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">gpio_cleanup</span><span class="p">():</span>
+    <span class="n">GPIO</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+    <span class="k">return</span> <span class="s2">"GPIO CLEANUP"</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong><code>request.args.get("state", "error")</code></strong> — 첫 번째 인자는 <strong>요청 파라미터명</strong>, 두 번째 인자는 <strong>요청 파라미터가 없을 시 초기값</strong></p>
+<table>
+<thead>
+<tr>
+<th>접속</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/led</code> (쿼리스트링 없음)</td>
+<td><code>Query string 'state' is not sent</code></td>
+</tr>
+<tr>
+<td><code>/led?abc=on</code> (state 없음)</td>
+<td><code>Query string 'state' is not sent</code></td>
+</tr>
+<tr>
+<td><code>/led?state=</code> (값 없음)</td>
+<td><code>Wrong query string is sent</code> (빈 문자열)</td>
+</tr>
+<tr>
+<td><code>/led?state=abc</code> (잘못된 값)</td>
+<td><code>Wrong query string is sent</code></td>
+</tr>
+<tr>
+<td><code>/led?state=on</code></td>
+<td><code>LED on</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/01_flask_basic/04_led_query.py</code>, 파라미터 2개(<code>?pin=23&amp;state=on</code>)는 <code>05_query_two.py</code></p>
+</div>
+<hr />
+<h2 id="flask-html-css-javascript-웹페이지">Flask + HTML · CSS · JavaScript 웹페이지<a class="headerlink" href="#flask-html-css-javascript-웹페이지" title="Permanent link">#</a></h2>
+<h3 id="디렉토리-구성">디렉토리 구성<a class="headerlink" href="#디렉토리-구성" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>home/
+├── index.py
+├── static/          ← 리소스(자원) 디렉토리: css, image, media 등
+│   └── style.css
+└── templates/       ← html 파일. view 렌더링 시 Flask가 여기서 html 호출
+    └── index.html
+</code></pre></div>
+
+<dl>
+<dt>view</dt>
+<dd>화면에 출력되는 내용</dd>
+<dt>렌더링</dt>
+<dd>완성된 영상 및 화면을 만드는 과정</dd>
+</dl>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p><strong><code>render_template()</code> 함수</strong></p>
+<ul>
+<li><strong>templates 디렉토리 내에 있는 html 문서</strong>를 참조함</li>
+<li><strong>Jinja2 템플릿 엔진</strong>을 사용하여 html 문서 내에 코드 조각을 삽입해 웹페이지를 <strong>동적으로</strong> 생성</li>
+</ul>
+</div>
+<h2 id="실습-7-버튼으로-led-제어하는-웹페이지">[실습 7] 버튼으로 LED 제어하는 웹페이지<a class="headerlink" href="#실습-7-버튼으로-led-제어하는-웹페이지" title="Permanent link">#</a></h2>
+<h3 id="배선_3">배선<a class="headerlink" href="#배선_3" title="Permanent link">#</a></h3>
+<p>[실습 3]과 동일 (<strong>GPIO 4</strong>, 220Ω, LED)</p>
+<h3 id="코드-indexpy">코드 (index.py)<a class="headerlink" href="#코드-indexpy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">request</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">render_template</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">RPi.GPIO</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GPIO</span>
+
+<span class="n">LED</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setmode</span><span class="p">(</span><span class="n">GPIO</span><span class="o">.</span><span class="n">BCM</span><span class="p">)</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">home</span><span class="p">():</span>
+    <span class="k">return</span> <span class="n">render_template</span><span class="p">(</span><span class="s2">"index.html"</span><span class="p">)</span>    <span class="c1"># index.html 은 templates 디렉토리 내에 있어야 함</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/led/on"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">led_on</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">HIGH</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"ok"</span>
+    <span class="k">except</span> <span class="n">expression</span> <span class="k">as</span> <span class="n">identifier</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"fail"</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/led/off"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">led_off</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"ok"</span>
+    <span class="k">except</span> <span class="n">expression</span> <span class="k">as</span> <span class="n">identifier</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"fail"</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>강의 코드의 <code>except expression as identifier:</code> 는 VSCode 자동완성 틀 그대로라 <strong>실제 예외가 나면 NameError</strong> 가 난다. 직접 칠 때는 <strong><code>except Exception:</code></strong> 으로 쓰자.</p>
+</div>
+<h3 id="코드-templatesindexhtml">코드 (templates/index.html)<a class="headerlink" href="#코드-templatesindexhtml" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>HOME NETWORK<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"{{ url_for('static', filename='style.css') }}"</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"container"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"header"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>HOME IoT<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>   <span class="cm">&lt;!-- div 태그는 웹페이지의 레이아웃(전체적인 틀)을 만들 때 사용 --&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"main"</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">button</span> <span class="na">onclick</span><span class="o">=</span><span class="s">"led_on()"</span><span class="p">&gt;</span>LED ON<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+            <span class="p">&lt;</span><span class="nt">div</span><span class="p">&gt;</span>
+                <span class="p">&lt;</span><span class="nt">button</span> <span class="na">onclick</span><span class="o">=</span><span class="s">"led_off()"</span><span class="p">&gt;</span>LED OFF<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+            <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"result"</span><span class="p">&gt;</span>
+        <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="kd">function</span><span class="w"> </span><span class="nx">led_on</span><span class="p">(){</span>
+<span class="w">            </span><span class="nx">fetch</span><span class="p">(</span><span class="s2">"/led/on"</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="nx">then</span><span class="p">(</span><span class="nx">response</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">text</span><span class="p">())</span>
+<span class="w">            </span><span class="p">.</span><span class="nx">then</span><span class="p">(</span><span class="nx">data</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"#result"</span><span class="p">);</span>
+<span class="w">                </span><span class="k">if</span><span class="p">(</span><span class="nx">data</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">){</span>
+<span class="w">                    </span><span class="nx">result</span><span class="p">.</span><span class="nx">innerHTML</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;h1&gt;LED is running&lt;/h1&gt;"</span><span class="p">;</span>
+<span class="w">                </span><span class="p">}</span><span class="k">else</span><span class="p">{</span>
+<span class="w">                    </span><span class="nx">result</span><span class="p">.</span><span class="nx">innerHTML</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;h1&gt;error&lt;/h1&gt;"</span><span class="p">;</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">            </span><span class="p">});</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="kd">function</span><span class="w"> </span><span class="nx">led_off</span><span class="p">(){</span>
+<span class="w">            </span><span class="nx">fetch</span><span class="p">(</span><span class="s2">"/led/off"</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="nx">then</span><span class="p">(</span><span class="nx">response</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">text</span><span class="p">())</span>
+<span class="w">            </span><span class="p">.</span><span class="nx">then</span><span class="p">(</span><span class="nx">data</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<span class="w">                </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"#result"</span><span class="p">);</span>
+<span class="w">                </span><span class="k">if</span><span class="p">(</span><span class="nx">data</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">){</span>
+<span class="w">                    </span><span class="nx">result</span><span class="p">.</span><span class="nx">innerHTML</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;h1&gt;LED is stopping&lt;/h1&gt;"</span><span class="p">;</span>
+<span class="w">                </span><span class="p">}</span><span class="k">else</span><span class="p">{</span>
+<span class="w">                    </span><span class="nx">result</span><span class="p">.</span><span class="nx">innerHTML</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;h1&gt;error&lt;/h1&gt;"</span><span class="p">;</span>
+<span class="w">                </span><span class="p">}</span>
+<span class="w">            </span><span class="p">});</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+
+<h3 id="코드-staticstylecss">코드 (static/style.css)<a class="headerlink" href="#코드-staticstylecss" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="nt">body</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="kc">antiquewhite</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="p">.</span><span class="nc">container</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">700</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">    </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span><span class="w">              </span><span class="c">/* 상하 여백: 0, 좌우 여백: auto → 가운데 정렬 */</span>
+<span class="w">    </span><span class="k">text-align</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="p">.</span><span class="nc">main</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span><span class="w">               </span><span class="c">/* CSS의 새로운 레이아웃 방식인 flexbox 사용 */</span>
+<span class="p">}</span>
+<span class="p">.</span><span class="nc">main</span><span class="w"> </span><span class="nt">div</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">flex</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="p">}</span>
+<span class="p">.</span><span class="nc">main</span><span class="w"> </span><span class="nt">div</span><span class="w"> </span><span class="nt">button</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="nb">rgb</span><span class="p">(</span><span class="mi">192</span><span class="p">,</span><span class="w"> </span><span class="mi">114</span><span class="p">,</span><span class="w"> </span><span class="mi">114</span><span class="p">);</span>
+<span class="w">    </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">    </span><span class="k">height</span><span class="p">:</span><span class="w"> </span><span class="mi">80</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">    </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="kt">px</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/02_flask_html/01_index_fetch.py</code> (+ <code>templates/index.html</code>, <code>static/style.css</code>)</p>
+</div>
+<h3 id="url-for-와-link">url_for 와 link<a class="headerlink" href="#url-for-와-link" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="p">&lt;</span><span class="nt">link</span> <span class="na">rel</span><span class="o">=</span><span class="s">"stylesheet"</span> <span class="na">href</span><span class="o">=</span><span class="s">"{{ url_for('static', filename='style.css') }}"</span><span class="p">&gt;</span>
+</code></pre></div>
+
+<ul>
+<li>Jinja2 템플릿 엔진이 <code>{{ }}</code> 부분을 flask의 <strong><code>url_for</code> 함수</strong>로 처리하고 반환</li>
+<li><code>url_for</code> 는 flask에서 <strong>내부 링크를 만들 때</strong> 사용 → 위의 경우 <strong><code>웹서버주소/static/style.css</code></strong> 와 같음</li>
+<li><code>link rel</code> 은 현재 문서와 연결되는 아이템의 <strong>관계</strong>, <code>href</code> (hypertext reference) 는 연결되는 아이템의 <strong>경로</strong></li>
+</ul>
+<h3 id="ajax-와-fetch">AJAX 와 fetch<a class="headerlink" href="#ajax-와-fetch" title="Permanent link">#</a></h3>
+<dl>
+<dt>AJAX (asynchronous Javascript and XML)</dt>
+<dd>웹 클라이언트가 웹서버에게 요청을 보내서 <strong>비동기적으로</strong> 새로운 정보를 가져올 수 있도록 하는 기술</dd>
+<dt>fetch 함수</dt>
+<dd>AJAX의 일종으로 웹 클라이언트와 웹서버 간의 <strong>비동기 통신</strong> 시 사용하는 API</dd>
+</dl>
+<div class="codehilite"><pre><span></span><code><span class="nx">fetch</span><span class="p">(</span><span class="nx">url</span><span class="p">,</span><span class="w"> </span><span class="p">[</span><span class="nx">options</span><span class="p">])</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>인자</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>url</code></td>
+<td>접근하고자 하는 url</td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td>Method(POST, GET), header 등 선택 매개변수. <strong>options를 쓰지 않으면 GET 방식</strong>으로 요청</td>
+</tr>
+</tbody>
+</table>
+<h3 id="동작-순서">동작 순서<a class="headerlink" href="#동작-순서" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="nx">fetch</span><span class="p">(</span><span class="s2">"/led/on"</span><span class="p">)</span><span class="w">                              </span><span class="c1">// ① 서버의 led_on() 호출</span>
+<span class="p">.</span><span class="nx">then</span><span class="p">(</span><span class="nx">response</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">response</span><span class="p">.</span><span class="nx">text</span><span class="p">())</span><span class="w">            </span><span class="c1">// ② 반환값을 Response 객체 response 로 받음 → 문자열로</span>
+<span class="p">.</span><span class="nx">then</span><span class="p">(</span><span class="nx">data</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="w">                               </span><span class="c1">// ③ response.text() 의 값("ok")을 data 로 받음</span>
+<span class="w">    </span><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">data</span><span class="p">);</span>
+<span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nx">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">querySelector</span><span class="p">(</span><span class="s2">"#result"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="p">(</span><span class="nx">data</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s2">"ok"</span><span class="p">){</span>
+<span class="w">        </span><span class="nx">result</span><span class="p">.</span><span class="nx">innerHTML</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;h1&gt;LED is running&lt;/h1&gt;"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="k">else</span><span class="p">{</span>
+<span class="w">        </span><span class="nx">result</span><span class="p">.</span><span class="nx">innerHTML</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&lt;h1&gt;error&lt;/h1&gt;"</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">});</span>
+</code></pre></div>
+
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<ul>
+<li>fetch 함수는 <strong>promise</strong> 기술에 의해 별도의 콜백 함수 구현 없이, 요청 시 <strong>pending(대기)</strong> 하고 있다가 요청이 완료되면 <strong>첫 번째 then</strong> 을 통해 Response 객체인 <code>response</code> 로 받음</li>
+<li>서버에서 반환되는 값이 <strong>문자열이면 <code>text()</code></strong>, <strong>JSON이면 <code>json()</code></strong> 함수로 받음</li>
+<li><strong>두 번째 then</strong> 에서는 <code>response.text()</code> 의 반환값(즉, <code>"ok"</code>)을 <code>data</code> 로 받음</li>
+</ul>
+</div>
+<h3 id="화살표-함수">화살표 함수 (=&gt;)<a class="headerlink" href="#화살표-함수" title="Permanent link">#</a></h3>
+<p>함수 이름이 없는 <strong>익명 함수</strong>로써 화살표(<code>=&gt;</code>)를 사용하여 간단하게 함수 정의</p>
+<table>
+<thead>
+<tr>
+<th>형태</th>
+<th>코드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>매개변수 없음</td>
+<td><code>() =&gt; {statement}</code></td>
+</tr>
+<tr>
+<td>매개변수 1개</td>
+<td><code>(x) =&gt; {statement}</code> 또는 <code>x =&gt; {statement}</code></td>
+</tr>
+<tr>
+<td>매개변수 여러 개</td>
+<td><code>(x,y,z) =&gt; {statement}</code></td>
+</tr>
+<tr>
+<td>중괄호 없음 (실행문 한 줄)</td>
+<td><code>x =&gt; statement</code></td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="nx">x</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="nx">statement</span>
+<span class="c1">// 위와 동일</span>
+<span class="nx">x</span><span class="w"> </span><span class="p">=&gt;</span><span class="w"> </span><span class="p">{</span><span class="k">return</span><span class="w"> </span><span class="nx">statement</span><span class="p">};</span>
+<span class="c1">// 위와 동일</span>
+<span class="kd">function</span><span class="p">(</span><span class="nx">x</span><span class="p">){</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="nx">statement</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="css-문법">CSS 문법<a class="headerlink" href="#css-문법" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="nt">selector</span><span class="w"> </span><span class="p">{</span><span class="n">property1</span><span class="p">:</span><span class="w"> </span><span class="n">value1</span><span class="p">;</span><span class="w"> </span><span class="n">property2</span><span class="p">:</span><span class="w"> </span><span class="n">value2</span><span class="p">;}</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>용어</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>선택자</strong> (selector)</td>
+<td><strong>Tag, #id, .class</strong> 로 객체를 특정</td>
+</tr>
+<tr>
+<td><strong>선언</strong></td>
+<td>선택자의 속성을 선언 (<code>속성: 속성값;</code>)</td>
+</tr>
+<tr>
+<td>속성 / 속성값</td>
+<td>선언 속성 이름 / 선언 속성 값</td>
+</tr>
+</tbody>
+</table>
+<h3 id="flexbox">flexbox<a class="headerlink" href="#flexbox" title="Permanent link">#</a></h3>
+<p>효율적으로 요소를 <strong>배치, 정렬, 분산</strong>할 수 있는 방법을 제공하는 <strong>CSS3의 새로운 레이아웃 방식</strong></p>
+<ul>
+<li>구성: 부모 요소인 <strong>flex container</strong> + 복수의 자식 요소인 <strong>flex item</strong></li>
+<li>구현: 정렬하려는 <strong>부모 요소에 <code>display: flex</code></strong> 선언</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>속성</th>
+<th>0</th>
+<th>1 / auto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>flex-grow</strong></td>
+<td>container가 커져도 item 크기 유지</td>
+<td><strong>1</strong>: container가 커지면 item도 커짐</td>
+</tr>
+<tr>
+<td><strong>flex-shrink</strong></td>
+<td>container가 작아져도 item 크기 유지</td>
+<td><strong>1</strong>: container가 작아지면 item도 작아짐</td>
+</tr>
+<tr>
+<td><strong>flex-basis</strong></td>
+<td><strong>0</strong>: 절대적 item → container 기준으로 크기 결정</td>
+<td><strong>auto</strong>: 상대적 item → 콘텐츠 크기 기준</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code><span class="p">.</span><span class="nc">flex-item</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">flex</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">          </span><span class="c">/* = flex: 1 1 0  (grow shrink basis) */</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<hr />
+<h2 id="process">Process<a class="headerlink" href="#process" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>프로그램</strong> (program)</td>
+<td>보조기억장치(HDD, SSD)에 존재하며 실행되기를 기다리는 <strong>명령어(소스코드)와 정적인 데이터의 묶음</strong></td>
+</tr>
+<tr>
+<td><strong>프로세스</strong> (process)</td>
+<td>프로그램이 <strong>CPU와 메모리를 사용하여 실행</strong>되면 프로세스가 됨 (메모리에 적재되어 CPU를 통해 처리될 때)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="실습-8-프로세스-확인과-종료">[실습 8] 프로세스 확인과 종료<a class="headerlink" href="#실습-8-프로세스-확인과-종료" title="Permanent link">#</a></h2>
+<h3 id="배선_4">배선<a class="headerlink" href="#배선_4" title="Permanent link">#</a></h3>
+<p>[실습 3]과 동일 (<strong>GPIO 4</strong>, 220Ω, LED)</p>
+<h3 id="코드-processpy">코드 (process.py)<a class="headerlink" href="#코드-processpy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">request</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">RPi.GPIO</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GPIO</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="n">LED</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setmode</span><span class="p">(</span><span class="n">GPIO</span><span class="o">.</span><span class="n">BCM</span><span class="p">)</span>                   <span class="c1"># BOARD는 커넥터 pin 번호 사용</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/led/&lt;state&gt;"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">led</span><span class="p">(</span><span class="n">state</span><span class="p">):</span>
+    <span class="k">if</span><span class="p">(</span><span class="n">state</span> <span class="o">==</span> <span class="s2">"on"</span><span class="p">):</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">HIGH</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"LED ON"</span>
+    <span class="k">elif</span><span class="p">(</span><span class="n">state</span> <span class="o">==</span> <span class="s2">"off"</span><span class="p">):</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"LED OFF"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"error"</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/06_process_cron/01_process.py</code></p>
+</div>
+<h3 id="foreground-와-background-process">Foreground 와 Background process<a class="headerlink" href="#foreground-와-background-process" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>설명</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Foreground</strong></td>
+<td>터미널에서 <strong>키보드로 표준입력</strong>을 받아들여 <strong>한 번에 하나씩</strong> 실행되는 프로세스</td>
+<td>로그인 직후의 쉘(bash). 쉘에서 vi를 실행하면 <strong>vi가 foreground</strong>, 쉘은 background</td>
+</tr>
+<tr>
+<td><strong>Background</strong></td>
+<td>한 프로세스가 실행되는 동안 <strong>뒤에서</strong> 실행되는 프로세스 (리눅스는 multi-process 지원)</td>
+<td>오래 걸리는 파일 찾기를 background로 돌리고 다른 작업</td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span><span class="nb">command</span><span class="w"> </span><span class="p">&amp;</span><span class="w">              </span><span class="c1"># background 로 실행</span>
+$<span class="w"> </span>nohup<span class="w"> </span><span class="nb">command</span><span class="w"> </span><span class="p">&amp;</span><span class="w">        </span><span class="c1"># 터미널이 종료되어도 background 로 계속 실행</span>
+</code></pre></div>
+
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<ul>
+<li>키보드로 표준입력을 받는 프로세스는 <strong>한 순간에 하나밖에 없음</strong></li>
+<li>어느 한 터미널의 foreground 프로세스는 <strong>다른 터미널에서는 background 프로세스</strong>로 보임</li>
+<li>백그라운드 실행 = 명령어 끝에 <strong><code>&amp;</code></strong>, 터미널 종료 후에도 유지 = <strong><code>nohup ... &amp;</code></strong></li>
+</ul>
+</div>
+<h3 id="ps-실행-중인-프로세스-확인">ps — 실행 중인 프로세스 확인<a class="headerlink" href="#ps-실행-중인-프로세스-확인" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>명령</th>
+<th>확인 대상</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ps -f</code></td>
+<td><strong>foreground</strong> 프로세스만</td>
+</tr>
+<tr>
+<td><code>ps -ef</code></td>
+<td><strong>foreground + background</strong> 모두</td>
+</tr>
+<tr>
+<td><code>ps -ef</code> + <code>grep process.py</code> (파이프로 연결)</td>
+<td>process.py 의 프로세스만 → <strong>PID 확인</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>ps<span class="w"> </span>-ef<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>process.py
+pi<span class="w">   </span><span class="m">1833</span><span class="w">  </span><span class="m">1531</span><span class="w">  </span><span class="m">7</span><span class="w"> </span><span class="m">12</span>:16<span class="w"> </span>pts/0<span class="w">  </span><span class="m">00</span>:00:00<span class="w"> </span>python<span class="w"> </span>process.py
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>UID</strong></td>
+<td>User ID. 프로세스를 실행시킨 <strong>소유자</strong></td>
+</tr>
+<tr>
+<td><strong>PID</strong></td>
+<td>Process ID. 실행된 프로세스에 부여된 <strong>숫자</strong></td>
+</tr>
+<tr>
+<td><strong>PPID</strong></td>
+<td>Parent Process ID. 프로세스를 생성한 <strong>부모 프로세스의 PID</strong></td>
+</tr>
+<tr>
+<td>C</td>
+<td>CPU 사용량 (현재는 사용되지 않는 필드)</td>
+</tr>
+<tr>
+<td>STIME</td>
+<td>프로세스 <strong>시작 시간</strong></td>
+</tr>
+<tr>
+<td>TTY</td>
+<td>연결된 단말(터미널). <strong><code>?</code> 는 단말에 연결되어 있지 않음</strong></td>
+</tr>
+<tr>
+<td>TIME</td>
+<td>사용된 <strong>CPU 사용 시간</strong></td>
+</tr>
+<tr>
+<td>CMD</td>
+<td>프로세스를 실행시키기 위해 사용된 <strong>명령어</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="netstat-네트워크-상태-포트로-pid-찾기">netstat — 네트워크 상태 (포트로 PID 찾기)<a class="headerlink" href="#netstat-네트워크-상태-포트로-pid-찾기" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>netstat<span class="w"> </span>-nlpt
+Proto<span class="w"> </span>Recv-Q<span class="w"> </span>Send-Q<span class="w"> </span>Local<span class="w"> </span>Address<span class="w">    </span>Foreign<span class="w"> </span>Address<span class="w">  </span>State<span class="w">   </span>PID/Program<span class="w"> </span>name
+tcp<span class="w">        </span><span class="m">0</span><span class="w">      </span><span class="m">0</span><span class="w"> </span><span class="m">0</span>.0.0.0:5000<span class="w">     </span><span class="m">0</span>.0.0.0:*<span class="w">        </span>LISTEN<span class="w">  </span><span class="m">1833</span>/python
+</code></pre></div>
+
+<h3 id="kill-프로세스-종료">kill — 프로세스 종료<a class="headerlink" href="#kill-프로세스-종료" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span><span class="nb">kill</span><span class="w"> </span><span class="m">1833</span><span class="w">              </span><span class="c1"># PID 로 종료</span>
+$<span class="w"> </span><span class="nb">kill</span><span class="w"> </span>-9<span class="w"> </span><span class="m">1833</span><span class="w">           </span><span class="c1"># 강제 종료</span>
+</code></pre></div>
+
+<ul>
+<li>프로세스를 실행시킨 터미널에서는 <strong>Ctrl+c</strong> 로도 종료 가능</li>
+</ul>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>Flask 를 다시 실행했는데 <strong><code>Address already in use</code></strong> 가 나오면 → 이전 웹서버가 5000 포트를 잡고 있는 것.
+<code>netstat -nlpt</code> 또는 <code>ps -ef | grep 파일명</code> 으로 PID 찾아서 <code>kill</code>.</p>
+</div>
+<hr />
+<h2 id="cron">cron<a class="headerlink" href="#cron" title="Permanent link">#</a></h2>
+<p><strong>cron</strong>: 원하는 작업을 <strong>주기적으로</strong> 실행할 때 사용하는 유틸리티 (예: 매일 자정 백업, 매일 아침 7시 LED 작동). <strong>crontab</strong> 으로 스케줄 설정.</p>
+<table>
+<thead>
+<tr>
+<th>명령</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>crontab -e</code></td>
+<td>예약된 작업 <strong>편집</strong></td>
+</tr>
+<tr>
+<td><code>crontab -l</code></td>
+<td>예약된 작업 <strong>리스트 출력</strong></td>
+</tr>
+<tr>
+<td><code>crontab -r</code></td>
+<td>예약된 작업 <strong>삭제</strong></td>
+</tr>
+<tr>
+<td><code>crontab -u 사용자명 -e/-l/-r</code></td>
+<td>관리자가 해당 사용자의 작업을 편집/출력/삭제</td>
+</tr>
+</tbody>
+</table>
+<h3 id="crontab-형식">crontab 형식<a class="headerlink" href="#crontab-형식" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>* * * * *  수행할명령어
+┬ ┬ ┬ ┬ ┬
+│ │ │ │ └─ 요일 (0 - 6)  0:일요일, 1:월요일, …, 6:토요일
+│ │ │ └─── 월 (1 - 12)
+│ │ └───── 일 (1 - 31)
+│ └─────── 시 (0 - 23)
+└───────── 분 (0 - 59)
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>설정</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>* * * * *</code></td>
+<td><strong>1분마다</strong></td>
+</tr>
+<tr>
+<td><code>15,45 * * * *</code></td>
+<td>매시 <strong>15분, 45분</strong></td>
+</tr>
+<tr>
+<td><code>*/10 * * * *</code></td>
+<td><strong>10분마다</strong></td>
+</tr>
+<tr>
+<td><code>0 2 * * *</code></td>
+<td>매일 <strong>02:00</strong></td>
+</tr>
+<tr>
+<td><code>30 */6 * * *</code></td>
+<td>매일 6시간마다 (00:30, 06:30, 12:30, 18:30)</td>
+</tr>
+<tr>
+<td><code>30 1-23/6 * * *</code></td>
+<td>매일 1시부터 6시간마다 (01:30, 07:30, 13:30, 19:30)</td>
+</tr>
+<tr>
+<td><code>0 8 * * 1-5</code></td>
+<td><strong>평일</strong>(월~금) 08:00</td>
+</tr>
+<tr>
+<td><code>0 8 * * 0,6</code></td>
+<td><strong>주말</strong>(일, 토) 08:00</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>순서는 <strong>분 시 일 월 요일</strong>. 요일 <strong>0 = 일요일</strong>. <code>,</code> = 나열, <code>-</code> = 범위, <code>*/n</code> = n마다.</p>
+</div>
+<h2 id="실습-9-cron으로-led-1분마다-실행">[실습 9] cron으로 LED 1분마다 실행<a class="headerlink" href="#실습-9-cron으로-led-1분마다-실행" title="Permanent link">#</a></h2>
+<h3 id="배선_5">배선<a class="headerlink" href="#배선_5" title="Permanent link">#</a></h3>
+<p>[실습 3]과 동일 (<strong>GPIO 4</strong>, 220Ω, LED)</p>
+<h3 id="코드-ledpy-1초-간격으로-5번-깜빡이고-종료">코드 (led.py) — 1초 간격으로 5번 깜빡이고 종료<a class="headerlink" href="#코드-ledpy-1초-간격으로-5번-깜빡이고-종료" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># -*- encoding: utf-8 -*-</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">RPi.GPIO</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GPIO</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">LED</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setmode</span><span class="p">(</span><span class="n">GPIO</span><span class="o">.</span><span class="n">BCM</span><span class="p">)</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">num</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span><span class="p">(</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">HIGH</span><span class="p">)</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+        <span class="n">num</span> <span class="o">=</span> <span class="n">num</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">num</span> <span class="o">==</span> <span class="mi">5</span><span class="p">):</span>
+            <span class="n">GPIO</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+            <span class="k">break</span>
+<span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+    <span class="n">GPIO</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+</code></pre></div>
+
+<h3 id="crontab-등록">crontab 등록<a class="headerlink" href="#crontab-등록" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>crontab<span class="w"> </span>-e
+<span class="c1"># 처음 실행하면 editor 선택 → 1. /bin/nano (easiest)</span>
+
+*<span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>*<span class="w"> </span>python<span class="w"> </span>/home/pi/webapps/ch06/cron/led.py
+</code></pre></div>
+
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>cron 에는 <strong>절대 경로</strong>로 적는다. 가상환경 파이썬을 쓰려면 <code>python</code> 대신 <code>/home/사용자/Flask/.venv/bin/python</code> 처럼 그 경로를 쓴다.</p>
+</div>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/06_process_cron/02_cron_led.py</code></p>
+</div>
+<hr />
+<h2 id="daemon">daemon<a class="headerlink" href="#daemon" title="Permanent link">#</a></h2>
+<p><strong>Daemon</strong>: <strong>부팅이 끝나면 백그라운드 프로세스로 시작되어 계속 실행</strong>되는 프로그램 (네트워크 요청, 하드웨어 동작, 다른 프로그램에 반응하는 기능 담당)</p>
+<h2 id="실습-10-부팅-시-led-실행-daemon">[실습 10] 부팅 시 LED 실행 (daemon)<a class="headerlink" href="#실습-10-부팅-시-led-실행-daemon" title="Permanent link">#</a></h2>
+<h3 id="코드-led2py">코드 (led2.py)<a class="headerlink" href="#코드-led2py" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="ch">#!/usr/bin/env python</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">RPi.GPIO</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GPIO</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">LED</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setmode</span><span class="p">(</span><span class="n">GPIO</span><span class="o">.</span><span class="n">BCM</span><span class="p">)</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">initial</span><span class="o">=</span><span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">num</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span><span class="p">(</span><span class="kc">True</span><span class="p">):</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">HIGH</span><span class="p">)</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">LED</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+        <span class="n">num</span> <span class="o">=</span> <span class="n">num</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">if</span><span class="p">(</span><span class="n">num</span> <span class="o">==</span> <span class="mi">5</span><span class="p">):</span>
+            <span class="n">GPIO</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+            <span class="k">break</span>
+<span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
+    <span class="n">GPIO</span><span class="o">.</span><span class="n">cleanup</span><span class="p">()</span>
+</code></pre></div>
+
+<p>led.py 와 같고 <strong>첫 줄에 shebang</strong> 만 추가됨.</p>
+<h3 id="shebang">shebang (#!)<a class="headerlink" href="#shebang" title="Permanent link">#</a></h3>
+<p><strong>sharp(#) + bang(!)</strong> 의 합성어, <strong>셔뱅</strong>.</p>
+<ul>
+<li><code>python led2.py</code> 가 아니라 <strong><code>./led2.py</code> 또는 <code>led2.py</code></strong> 처럼 프로그램 없이 스크립트를 실행하기 위해, 스크립트 <strong>첫 번째 줄</strong>에 실행할 프로그램의 경로를 설정</li>
+<li><code>#!/usr/bin/python</code> 처럼 쓰면 경로가 시스템마다 다를 수 있음 → <strong><code>#!/usr/bin/env python</code></strong> 으로 쓰면 env 명령어가 <strong>환경변수 <code>$PATH</code></strong> 에서 프로그램 경로를 찾아 실행</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="ch">#!/usr/bin/env python        # 파이썬 스크립트</span>
+<span class="c1">#!/usr/bin/env bash          # bash 스크립트</span>
+
+$<span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>led2.py<span class="w">           </span><span class="c1"># 실행 권한 부여</span>
+$<span class="w"> </span>chmod<span class="w"> </span><span class="m">755</span><span class="w"> </span>led2.py<span class="w">          </span><span class="c1"># (같은 것)</span>
+</code></pre></div>
+
+<h3 id="etcrclocal-에-등록">/etc/rc.local 에 등록<a class="headerlink" href="#etcrclocal-에-등록" title="Permanent link">#</a></h3>
+<ol>
+<li>충돌을 피하기 위해 crontab 에 등록한 led 작업을 <strong>삭제</strong> (<code>crontab -e</code>)</li>
+<li><code>/etc/rc.local</code> 의 <strong><code>fi</code> 와 <code>exit 0</code> 사이</strong>에 실행 명령어를 넣고, background 로 실행되도록 <strong>끝에 <code>&amp;</code></strong></li>
+</ol>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/rc.local
+
+<span class="c1">#!/bin/bash</span>
+...
+<span class="k">fi</span>
+python<span class="w"> </span>/home/kjsung/iot/lec07/daemon/led2.py<span class="w"> </span><span class="p">&amp;</span><span class="w">      </span><span class="c1"># python 으로 실행</span>
+<span class="nb">exit</span><span class="w"> </span><span class="m">0</span>
+</code></pre></div>
+
+<p>shebang 이 있으므로 <code>python</code> 없이도 가능:</p>
+<div class="codehilite"><pre><span></span><code>/home/kjsung/iot/lec07/daemon/led2.py<span class="w"> </span><span class="p">&amp;</span>
+<span class="nb">exit</span><span class="w"> </span><span class="m">0</span>
+</code></pre></div>
+
+<ol start="3">
+<li>rc.local 에 실행 권한 부여 후 재부팅</li>
+</ol>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>chmod<span class="w"> </span>+x<span class="w"> </span>/etc/rc.local
+$<span class="w"> </span>sudo<span class="w"> </span>reboot
+</code></pre></div>
+
+<p>→ 부팅이 끝난 다음 LED가 5번 깜빡임. (부팅 도중 LED가 켜지는 것은 GPIO 포트 테스트라 신경 쓰지 않아도 됨)</p>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>rc.local 3종 세트: <strong><code>fi</code> 와 <code>exit 0</code> 사이</strong> / 명령어 끝에 <strong><code>&amp;</code></strong> / <strong><code>sudo chmod +x /etc/rc.local</code></strong>
+shebang 으로 <code>python</code> 없이 실행하려면 스크립트에도 <strong><code>chmod +x</code></strong></p>
+</div>
+<h3 id="참고-daemon-과-시작-프로그램-설정-파일">[참고] daemon 과 시작 프로그램 설정 파일<a class="headerlink" href="#참고-daemon-과-시작-프로그램-설정-파일" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>파일</th>
+<th>대상</th>
+<th>시점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>/etc/rc.local</strong></td>
+<td>—</td>
+<td><strong>부팅이 끝난 시점</strong>에 daemon으로 실행될 프로그램</td>
+</tr>
+<tr>
+<td>/etc/profile</td>
+<td><strong>전체</strong> 사용자</td>
+<td>로그인 시</td>
+</tr>
+<tr>
+<td>~/.profile</td>
+<td><strong>개별</strong> 사용자</td>
+<td>로그인 시</td>
+</tr>
+<tr>
+<td>/etc/bash.bashrc</td>
+<td><strong>전체</strong> 사용자</td>
+<td>로그인 시 또는 새 터미널을 열 때</td>
+</tr>
+<tr>
+<td>~/.bashrc</td>
+<td><strong>개별</strong> 사용자</td>
+<td>로그인 시 또는 새 터미널을 열 때</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<ul>
+<li><strong>로그인 시</strong>: <code>/etc/profile</code> → <code>/etc/bash.bashrc</code> → <code>~/.profile</code> → <code>~/.bashrc</code></li>
+<li><strong>새 터미널을 열 때</strong>: <code>/etc/bash.bashrc</code> → <code>~/.bashrc</code></li>
+</ul>
+</div>
+<hr />
+<h2 id="공공데이터-활용">공공데이터 활용<a class="headerlink" href="#공공데이터-활용" title="Permanent link">#</a></h2>
+<p><strong>공공데이터포털</strong> (https://www.data.go.kr/): 공공기관이 생성 또는 취득하여 관리하는 공공데이터를 <strong>한 곳에서 제공하는 통합창구</strong>. 파일 데이터, <strong>오픈 API</strong>, 시각화 등으로 제공.</p>
+<h3 id="날씨-데이터-신청-순서">날씨 데이터 신청 순서<a class="headerlink" href="#날씨-데이터-신청-순서" title="Permanent link">#</a></h3>
+<ol>
+<li>공공데이터포털 회원가입 → 로그인</li>
+<li>검색창에 <strong>"기상청_단기예보조회서비스"</strong> 검색 → 클릭</li>
+<li>"동의합니다" 체크 → <strong>활용신청</strong></li>
+<li>마이페이지 → <strong>오픈 API 활용</strong> → "[승인] 기상청_단기예보조회서비스"</li>
+<li>서비스 정보에서 <strong>참고문서 다운로드</strong> + <strong>일반 인증키 복사</strong>
+   - <code>단기예보조회서비스_API활용가이드.docx</code> → 요청 변수 ("[초단기실황조회] 상세기능명세")
+   - <code>오픈API활용가이드_격자_위경도.xlsx</code> → 예보지점 <strong>X, Y 좌표</strong></li>
+</ol>
+<h3 id="요청-변수-초단기실황조회">요청 변수 (초단기실황조회)<a class="headerlink" href="#요청-변수-초단기실황조회" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>변수</th>
+<th>의미</th>
+<th>실습 값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>serviceKey</code></td>
+<td>서비스키 (일반 인증키)</td>
+<td><code>decoded_key</code></td>
+</tr>
+<tr>
+<td><code>pageNo</code></td>
+<td>페이지 번호</td>
+<td><code>'1'</code></td>
+</tr>
+<tr>
+<td><code>numOfRows</code></td>
+<td>한 페이지 결과 수</td>
+<td><code>'1000'</code></td>
+</tr>
+<tr>
+<td><code>dataType</code></td>
+<td>응답 자료 형식</td>
+<td><code>'JSON'</code></td>
+</tr>
+<tr>
+<td><code>base_date</code></td>
+<td>발표 일자</td>
+<td><code>'20261116'</code></td>
+</tr>
+<tr>
+<td><code>base_time</code></td>
+<td>발표 시각</td>
+<td><code>'0600'</code></td>
+</tr>
+<tr>
+<td><code>nx</code>, <code>ny</code></td>
+<td>예보지점 X, Y 좌표</td>
+<td><code>'63'</code>, <code>'110'</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="실습-11-파이썬으로-현재-기온-확인">[실습 11] 파이썬으로 현재 기온 확인<a class="headerlink" href="#실습-11-파이썬으로-현재-기온-확인" title="Permanent link">#</a></h2>
+<h3 id="코드-today-forecastpy">코드 (today_forecast.py)<a class="headerlink" href="#코드-today-forecastpy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># -*- encoding: utf-8 -*-</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">unquote</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pprint</span><span class="w"> </span><span class="kn">import</span> <span class="n">pprint</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s1">'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst'</span>
+<span class="n">encoded_key</span> <span class="o">=</span> <span class="s1">'여기에_일반인증키(Encoding)_붙여넣기'</span>    <span class="c1"># 일반 인증키(encoding)</span>
+<span class="n">decoded_key</span> <span class="o">=</span> <span class="n">unquote</span><span class="p">(</span><span class="n">encoded_key</span><span class="p">)</span>                     <span class="c1"># 일반 인증키(decoding)</span>
+
+<span class="c1"># 요청변수(일반 인증키와 조회 날짜, 시간, 위치정보)를 이용한 초단기실황조회</span>
+<span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'serviceKey'</span> <span class="p">:</span> <span class="n">decoded_key</span><span class="p">,</span> <span class="s1">'pageNo'</span> <span class="p">:</span> <span class="s1">'1'</span><span class="p">,</span> <span class="s1">'numOfRows'</span> <span class="p">:</span> <span class="s1">'1000'</span><span class="p">,</span> <span class="s1">'dataType'</span> <span class="p">:</span> <span class="s1">'JSON'</span><span class="p">,</span>
+          <span class="s1">'base_date'</span> <span class="p">:</span> <span class="s1">'20261116'</span><span class="p">,</span> <span class="s1">'base_time'</span> <span class="p">:</span> <span class="s1">'0600'</span><span class="p">,</span> <span class="s1">'nx'</span> <span class="p">:</span> <span class="s1">'63'</span><span class="p">,</span> <span class="s1">'ny'</span> <span class="p">:</span> <span class="s1">'110'</span> <span class="p">}</span>
+
+<span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>            <span class="c1"># GET 방식으로 요청하여 response 를 받음</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">&gt;=</span> <span class="mi">200</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">status_code</span> <span class="o">&lt;</span> <span class="mi">300</span><span class="p">):</span>   <span class="c1"># HTTP request 가 성공한 경우</span>
+    <span class="n">r_dict</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>    <span class="c1"># JSON 문자열 → JSON 객체(딕셔너리)</span>
+    <span class="n">pprint</span><span class="p">(</span><span class="n">r_dict</span><span class="p">)</span>                        <span class="c1"># for debugging, pretty print of json data</span>
+
+    <span class="n">r_resultcode</span> <span class="o">=</span> <span class="n">r_dict</span><span class="p">[</span><span class="s2">"response"</span><span class="p">][</span><span class="s2">"header"</span><span class="p">][</span><span class="s1">'resultCode'</span><span class="p">]</span>
+    <span class="n">r_item</span> <span class="o">=</span> <span class="n">r_dict</span><span class="p">[</span><span class="s2">"response"</span><span class="p">][</span><span class="s2">"body"</span><span class="p">][</span><span class="s2">"items"</span><span class="p">][</span><span class="s2">"item"</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">r_resultcode</span> <span class="o">==</span> <span class="s1">'00'</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">r_item</span><span class="p">:</span>
+            <span class="k">if</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"category"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"T1H"</span><span class="p">):</span>   <span class="c1"># 기온(T1H)</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">item</span>
+                <span class="k">break</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"==================================================="</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Forecast date (YYMMDD): "</span> <span class="o">+</span> <span class="n">result</span><span class="p">[</span><span class="s1">'baseDate'</span><span class="p">])</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Forecast time (hhmm): "</span> <span class="o">+</span> <span class="n">result</span><span class="p">[</span><span class="s1">'baseTime'</span><span class="p">])</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"Temperature (C): "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s1">'obsrValue'</span><span class="p">]))</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"==================================================="</span><span class="p">)</span>
+</code></pre></div>
+
+<h3 id="실행-결과">실행 결과<a class="headerlink" href="#실행-결과" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>{'baseDate': '20261116', 'baseTime': '0600', 'category': 'T1H', 'nx': 63, 'ny': 110, 'obsrValue': '4.4'}
+===================================================
+Forecast date (YYMMDD): 20261116
+Forecast time (hhmm): 0600
+Temperature (C): 4.4
+===================================================
+</code></pre></div>
+
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<ul>
+<li><strong><code>json.loads</code></strong>: JSON 객체의 <strong>문자열</strong> → JSON 객체(딕셔너리) / <strong><code>json.dumps</code></strong>: JSON 객체 → <strong>문자열</strong></li>
+<li><strong><code>unquote</code></strong>: Encoding 인증키(<code>%2B</code>, <code>%2F</code>, <code>%3D</code> …)를 <strong>Decoding 키로 변환</strong>. requests 가 다시 인코딩하므로 decoded 키를 넣는다.</li>
+<li>응답 구조: <code>r_dict["response"]["header"]["resultCode"]</code> (<strong>'00' = 정상</strong>), <code>r_dict["response"]["body"]["items"]["item"]</code> (리스트)</li>
+<li><code>obsrValue</code> 는 문자열/숫자 → 출력할 때 <strong><code>str()</code></strong> 로 감싼다.</li>
+</ul>
+</div>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<ul>
+<li>강의 코드의 <code>(&gt;= 200) or (&lt; 300)</code> 은 <strong>항상 참</strong>이다. 올바르게는 <strong><code>and</code></strong> (<code>200 &lt;= response.status_code &lt; 300</code>).</li>
+<li><code>base_date</code> 를 <strong>오늘 날짜</strong>로 바꾸지 않으면 결과가 없다 (<code>resultCode</code> 가 '00'이 아님 → <code>result</code> 미정의 에러).</li>
+<li>초단기실황은 매시 정각 자료가 <strong>약 40분 이후</strong> 제공 → 현재 시각의 정각 자료가 없으면 1시간 전으로.</li>
+<li>인증키는 <strong>본인 키</strong>. 공개 저장소에 올리지 말 것.</li>
+</ul>
+</div>
+<h3 id="초단기실황-자료구분코드-category">초단기실황 자료구분코드 (category)<a class="headerlink" href="#초단기실황-자료구분코드-category" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>항목값</th>
+<th>항목명</th>
+<th>단위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>T1H</strong></td>
+<td><strong>기온</strong></td>
+<td>℃</td>
+</tr>
+<tr>
+<td><strong>RN1</strong></td>
+<td><strong>1시간 강수량</strong></td>
+<td>mm</td>
+</tr>
+<tr>
+<td>UUU</td>
+<td>동서바람성분</td>
+<td>m/s</td>
+</tr>
+<tr>
+<td>VVV</td>
+<td>남북바람성분</td>
+<td>m/s</td>
+</tr>
+<tr>
+<td><strong>REH</strong></td>
+<td><strong>습도</strong></td>
+<td>%</td>
+</tr>
+<tr>
+<td><strong>PTY</strong></td>
+<td><strong>강수형태</strong></td>
+<td>코드값</td>
+</tr>
+<tr>
+<td>VEC</td>
+<td>풍향</td>
+<td>deg</td>
+</tr>
+<tr>
+<td><strong>WSD</strong></td>
+<td><strong>풍속</strong></td>
+<td>m/s</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>기온 = <strong>T1H</strong>, 습도 = <strong>REH</strong>, 풍속 = <strong>WSD</strong>, 1시간 강수량 = <strong>RN1</strong>, 강수형태 = <strong>PTY</strong>.
+<code>if item.get("category") == "REH":</code> 처럼 category만 바꾸면 다른 값도 꺼낼 수 있다.</p>
+</div>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/05_api/01_today_forecast.py</code>, 오늘 날짜로 base_date/base_time 만들기 <code>02_base_time.py</code>,
+버튼(기온/풍속) + fetch 로 웹에 보여주는 퀴즈 답안 <code>~/final/20_past_exam/lec10_quiz/lec10_quiz_weather.py</code></p>
+</div>
+  <footer class="page-footer"><code>content/embedded/06-flask.md</code> 에서 생성됨</footer>
+  </main>
+  <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
+<ul>
+<li><a href="#flask-웹-프레임워크">Flask 웹 프레임워크</a><ul>
+<li><a href="#flask-설치-가상환경">Flask 설치 (가상환경)</a></li>
+</ul>
+</li>
+<li><a href="#실습-1-hello-world-웹서버">[실습 1] Hello World 웹서버</a><ul>
+<li><a href="#코드-app-startpy">코드 (app_start.py)</a></li>
+<li><a href="#코드-리뷰">코드 리뷰</a></li>
+<li><a href="#실행-접속">실행 / 접속</a></li>
+</ul>
+</li>
+<li><a href="#flask-라우팅-routing">Flask 라우팅 (routing)</a></li>
+<li><a href="#실습-2-여러-url-라우팅">[실습 2] 여러 URL 라우팅</a><ul>
+<li><a href="#코드-app-starypy">코드 (app_stary.py)</a></li>
+</ul>
+</li>
+<li><a href="#실습-3-flask로-led-제어하기">[실습 3] Flask로 LED 제어하기</a><ul>
+<li><a href="#배선">배선</a></li>
+<li><a href="#코드-app-stary-ledpy">코드 (app_stary_led.py)</a></li>
+</ul>
+</li>
+<li><a href="#동적-라우팅-1-산형괄호">동적 라우팅 ① 산형괄호 &lt; &gt;</a></li>
+<li><a href="#실습-4-산형괄호로-led-제어">[실습 4] 산형괄호로 LED 제어</a><ul>
+<li><a href="#배선_1">배선</a></li>
+<li><a href="#코드-app-start-bracketpy">코드 (app_start_bracket.py)</a></li>
+</ul>
+</li>
+<li><a href="#동적-라우팅-2-쿼리스트링-query-string">동적 라우팅 ② 쿼리스트링 (query string)</a></li>
+<li><a href="#실습-5-쿼리스트링으로-led-제어">[실습 5] 쿼리스트링으로 LED 제어</a><ul>
+<li><a href="#배선_2">배선</a></li>
+<li><a href="#코드-app-start-query-stringpy">코드 (app_start_query_string.py)</a></li>
+</ul>
+</li>
+<li><a href="#실습-6-쿼리스트링-에러-처리">[실습 6] 쿼리스트링 에러 처리</a><ul>
+<li><a href="#코드-app-start-query-string-errorpy">코드 (app_start_query_string_error.py)</a></li>
+</ul>
+</li>
+<li><a href="#flask-html-css-javascript-웹페이지">Flask + HTML · CSS · JavaScript 웹페이지</a><ul>
+<li><a href="#디렉토리-구성">디렉토리 구성</a></li>
+</ul>
+</li>
+<li><a href="#실습-7-버튼으로-led-제어하는-웹페이지">[실습 7] 버튼으로 LED 제어하는 웹페이지</a><ul>
+<li><a href="#배선_3">배선</a></li>
+<li><a href="#코드-indexpy">코드 (index.py)</a></li>
+<li><a href="#코드-templatesindexhtml">코드 (templates/index.html)</a></li>
+<li><a href="#코드-staticstylecss">코드 (static/style.css)</a></li>
+<li><a href="#url-for-와-link">url_for 와 link</a></li>
+<li><a href="#ajax-와-fetch">AJAX 와 fetch</a></li>
+<li><a href="#동작-순서">동작 순서</a></li>
+<li><a href="#화살표-함수">화살표 함수 (=&gt;)</a></li>
+<li><a href="#css-문법">CSS 문법</a></li>
+<li><a href="#flexbox">flexbox</a></li>
+</ul>
+</li>
+<li><a href="#process">Process</a></li>
+<li><a href="#실습-8-프로세스-확인과-종료">[실습 8] 프로세스 확인과 종료</a><ul>
+<li><a href="#배선_4">배선</a></li>
+<li><a href="#코드-processpy">코드 (process.py)</a></li>
+<li><a href="#foreground-와-background-process">Foreground 와 Background process</a></li>
+<li><a href="#ps-실행-중인-프로세스-확인">ps — 실행 중인 프로세스 확인</a></li>
+<li><a href="#netstat-네트워크-상태-포트로-pid-찾기">netstat — 네트워크 상태 (포트로 PID 찾기)</a></li>
+<li><a href="#kill-프로세스-종료">kill — 프로세스 종료</a></li>
+</ul>
+</li>
+<li><a href="#cron">cron</a><ul>
+<li><a href="#crontab-형식">crontab 형식</a></li>
+</ul>
+</li>
+<li><a href="#실습-9-cron으로-led-1분마다-실행">[실습 9] cron으로 LED 1분마다 실행</a><ul>
+<li><a href="#배선_5">배선</a></li>
+<li><a href="#코드-ledpy-1초-간격으로-5번-깜빡이고-종료">코드 (led.py) — 1초 간격으로 5번 깜빡이고 종료</a></li>
+<li><a href="#crontab-등록">crontab 등록</a></li>
+</ul>
+</li>
+<li><a href="#daemon">daemon</a></li>
+<li><a href="#실습-10-부팅-시-led-실행-daemon">[실습 10] 부팅 시 LED 실행 (daemon)</a><ul>
+<li><a href="#코드-led2py">코드 (led2.py)</a></li>
+<li><a href="#shebang">shebang (#!)</a></li>
+<li><a href="#etcrclocal-에-등록">/etc/rc.local 에 등록</a></li>
+<li><a href="#참고-daemon-과-시작-프로그램-설정-파일">[참고] daemon 과 시작 프로그램 설정 파일</a></li>
+</ul>
+</li>
+<li><a href="#공공데이터-활용">공공데이터 활용</a><ul>
+<li><a href="#날씨-데이터-신청-순서">날씨 데이터 신청 순서</a></li>
+<li><a href="#요청-변수-초단기실황조회">요청 변수 (초단기실황조회)</a></li>
+</ul>
+</li>
+<li><a href="#실습-11-파이썬으로-현재-기온-확인">[실습 11] 파이썬으로 현재 기온 확인</a><ul>
+<li><a href="#코드-today-forecastpy">코드 (today_forecast.py)</a></li>
+<li><a href="#실행-결과">실행 결과</a></li>
+<li><a href="#초단기실황-자료구분코드-category">초단기실황 자료구분코드 (category)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</aside>
+</div>
+<script>window.SEARCH_INDEX_URL = "../search-index.json";</script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

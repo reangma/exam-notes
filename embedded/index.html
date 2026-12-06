@@ -29,8 +29,9 @@
 <li><a href="03-linux.html">3. 리눅스 기초</a></li>
 <li><a href="04-circuit.html">4. 전자회로 기초</a></li>
 <li><a href="05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
-<li><a href="90-final-code.html">기말 코드 전체 (~/final)</a></li>
-<li><a href="91-final-notes.html">기말 주요함수 정리 노트</a></li>
+<li><a href="06-flask.html">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="07-external-led.html">7. 외부에서 LED 제어</a></li>
+<li><a href="08-nodemcu.html">8. NodeMCU 활용</a></li>
 <li><a href="98-code.html">코드 모음</a></li>
 <li><a href="99-cheatsheet.html">실기 치트시트</a></li>
 </ul>
@@ -138,14 +139,19 @@
 <td>GPIO, PWM, 센서, SPI/I2C</td>
 </tr>
 <tr>
-<td><a href="90-final-code.html">기말 코드 전체 (~/final)</a></td>
-<td>9~15주차 + 중간</td>
-<td>문제 키워드 → 파일 지도, Flask·MQTT·API·NodeMCU·센서·기출 코드 전부</td>
+<td><a href="06-flask.html">6. Flask를 활용한 센서 제어</a></td>
+<td>9~10주차</td>
+<td>Flask 라우팅·쿼리스트링·fetch, 프로세스·cron·daemon, 날씨 API</td>
 </tr>
 <tr>
-<td><a href="91-final-notes.html">기말 주요함수 정리 노트</a></td>
-<td>9~15주차</td>
-<td>기말 예제의 원본 노트</td>
+<td><a href="07-external-led.html">7. 외부에서 LED 제어</a></td>
+<td>11~12주차</td>
+<td>TCP/IP·포트, 고정 IP·포트포워딩·DDNS, Jinja2 homeLED, 디버깅</td>
+</tr>
+<tr>
+<td><a href="08-nodemcu.html">8. NodeMCU 활용</a></td>
+<td>14주차</td>
+<td>아두이노 IDE, MQTT·Mosquitto, PubSubClient, paho-mqtt</td>
 </tr>
 <tr>
 <td><a href="98-code.html">코드 모음</a></td>
@@ -169,33 +175,39 @@
 </ol>
 <p>→ <a href="98-code.html">코드 모음</a>에 실습 코드 전부, <a href="99-cheatsheet.html">실기 치트시트</a>에 핵심 요약을 모아뒀습니다.</p>
 <h2 id="기말고사-범위-915주차">기말고사 범위 (9~15주차)<a class="headerlink" href="#기말고사-범위-915주차" title="Permanent link">#</a></h2>
-<p>실기 코딩만 출제, 시험 중에는 라즈베리파이에 있는 코드만 볼 수 있음 → Pi 의 <code>~/final</code> 에 모든 코드를 넣어 두었고, 같은 내용이 <a href="90-final-code.html">기말 코드 전체</a>에 있습니다.</p>
+<p><strong>실기 코딩만</strong> 출제. 시험 중에는 라즈베리파이에 이미 있는 코드만 볼 수 있으므로, 강의 페이지의 코드는 전부 Pi 의 <code>~/final</code> 에도 넣어 두었습니다 (각 실습 아래 "Pi 에서:" 에 경로 표시).</p>
 <table>
 <thead>
 <tr>
 <th>주차</th>
 <th>내용</th>
+<th>페이지</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>9~10</td>
 <td>Flask를 이용한 웹서버 구축 및 LED 제어</td>
+<td><a href="06-flask.html">6강</a></td>
 </tr>
 <tr>
 <td>11~12</td>
 <td>포트포워딩·슈퍼DMZ로 외부에서 LED 제어</td>
+<td><a href="07-external-led.html">7강</a></td>
 </tr>
 <tr>
 <td>13</td>
 <td>RPi 카메라를 이용한 Motion 감지</td>
+<td>(강의자료 없음)</td>
 </tr>
 <tr>
 <td>14</td>
 <td>NodeMCU로 MQTT 활용</td>
+<td><a href="08-nodemcu.html">8강</a></td>
 </tr>
 </tbody>
 </table>
+<p>→ <a href="98-code.html">코드 모음</a>의 "기말 (6~8강)"·"응용" 에 소스 전부, <a href="99-cheatsheet.html">실기 치트시트</a> 9~17번에 핵심 요약.</p>
   <footer class="page-footer"><code>content/embedded/index.md</code> 에서 생성됨</footer>
   </main>
   <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">

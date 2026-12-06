@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. 외부에서 LED 제어 · 3학년 2학기 시험 정리</title>
+<meta name="description" content="강의 자료 기반 시험 대비 요약 노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <button class="menu-btn" aria-label="메뉴" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html">3학년 2학기 시험 정리</a>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="검색 ( / )" aria-label="검색" autocomplete="off">
+  <button class="theme-btn" aria-label="테마 전환" title="테마 전환">&#9681;</button>
+</header>
+<div class="search-results" id="search-results" hidden></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="nav">
+<a class="nav-home" href="../index.html">홈</a>
+<div class="nav-section">
+<a class="nav-section-title" href="index.html">임베디드 IoT 프로그래밍</a>
+<ul>
+<li><a href="01-iot-opensource.html">1. IoT와 오픈소스</a></li>
+<li><a href="02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="03-linux.html">3. 리눅스 기초</a></li>
+<li><a href="04-circuit.html">4. 전자회로 기초</a></li>
+<li><a href="05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
+<li><a href="06-flask.html">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="07-external-led.html" class="active">7. 외부에서 LED 제어</a></li>
+<li><a href="08-nodemcu.html">8. NodeMCU 활용</a></li>
+<li><a href="98-code.html">코드 모음</a></li>
+<li><a href="99-cheatsheet.html">실기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../hpc/index.html">고성능 컴퓨팅</a>
+<ul>
+<li><a href="../hpc/01-hpc-overview.html">1. HPC 개요</a></li>
+<li><a href="../hpc/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../hpc/03-gpgpu-parallel.html">3. GPGPU 및 병렬처리</a></li>
+<li><a href="../hpc/04-cuda-intro.html">4. CUDA 개요</a></li>
+<li><a href="../hpc/05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
+<li><a href="../hpc/06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
+<li><a href="../hpc/07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="../hpc/98-code.html">코드 모음</a></li>
+<li><a href="../hpc/99-cheatsheet.html">CUDA 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../isw/index.html">지능형 소프트웨어</a>
+<ul>
+<li><a href="../isw/00-math-basics.html">0. 수학·용어 기초 (먼저 읽기)</a></li>
+<li><a href="../isw/00-glossary.html">📖 쉬운 용어사전 (173개)</a></li>
+<li><a href="../isw/01-course-overview.html">1. 과목 개요와 AI Agent 역사</a></li>
+<li><a href="../isw/02-embedding.html">2. 자연어 임베딩</a></li>
+<li><a href="../isw/03-transformer.html">3. Seq2Seq와 Transformer</a></li>
+<li><a href="../isw/04-llm-gpt.html">4. LLM과 GPT 시리즈</a></li>
+<li><a href="../isw/05-adaptation-tuning.html">5. Adaptation Tuning</a></li>
+<li><a href="../isw/06-prompt-engineering.html">6. Prompt Engineering</a></li>
+<li><a href="../isw/07-ai-agent.html">7. AI Agent의 개념과 분류</a></li>
+<li><a href="../isw/08-react-tool.html">8. ReAct와 Tool Use</a></li>
+<li><a href="../isw/09-agent-structure.html">9. LLM 기반 Agent의 구조</a></li>
+<li><a href="../isw/10-agent-practice.html">10. Agent의 실제 활용</a></li>
+<li><a href="../isw/11-cognitive-architecture.html">11. Cognitive Architecture와 CoALA</a></li>
+<li><a href="../isw/12-agent-architectures.html">12. AI Agent 아키텍처 분류</a></li>
+<li><a href="../isw/97-compare.html">헷갈리는 개념 총정리</a></li>
+<li><a href="../isw/98-exam-questions.html">예상 문제 (객관식·빈칸·서술 166문항)</a></li>
+<li><a href="../isw/99-cheatsheet.html">핵심 암기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../deep/index.html">심층학습</a>
+<ul>
+<li><a href="../deep/00-basics.html">0. 수학·기호부터 아주 쉽게</a></li>
+<li><a href="../deep/01-learning.html">1. AI·데이터·머신러닝의 기본</a></li>
+<li><a href="../deep/02-neural-network.html">2. 신경망과 행렬 계산</a></li>
+<li><a href="../deep/03-training.html">3. 손실 함수와 학습 방법</a></li>
+<li><a href="../deep/04-backprop.html">4. 오류 역전파를 한 줄씩</a></li>
+<li><a href="../deep/05-seq2seq-attention.html">5. Seq2Seq와 Attention</a></li>
+<li><a href="../deep/06-self-attention.html">6. Self-Attention과 Multi-head</a></li>
+<li><a href="../deep/07-transformer.html">7. Transformer 구조와 마스킹</a></li>
+<li><a href="../deep/97-compare.html">헷갈리는 개념과 함정 선지</a></li>
+<li><a href="../deep/98-exam.html">모의시험 (객관식 15·서술형 2)</a></li>
+<li><a href="../deep/99-cheatsheet.html">시험 직전 핵심 암기</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../lang/index.html">언어와 사회</a>
+<ul>
+<li><a href="../lang/01-sociolinguistics.html">1. 사회언어학과 지금 시대의 대화</a></li>
+<li><a href="../lang/02-language-user.html">2. 언어 능력과 세대</a></li>
+<li><a href="../lang/03-language-instinct.html">3. 언어 본능 vs 언어 게임</a></li>
+<li><a href="../lang/04-social-change.html">4. 사회변화와 언어변화</a></li>
+<li><a href="../lang/05-language-culture.html">5. 언어와 문화, 언어와 사고</a></li>
+<li><a href="../lang/99-cheatsheet.html">핵심 암기 치트시트 + 연습문제</a></li>
+</ul>
+</div>
+</nav></aside>
+  <main id="main" class="content">
+<h1 id="7-외부에서-led-제어">7. 외부에서 LED 제어<a class="headerlink" href="#7-외부에서-led-제어" title="Permanent link">#</a></h1>
+<p>TCP/IP · 포트 · DNS 개념, 고정 IP · 포트포워딩 · DMZ · DDNS 설정, Jinja2 템플릿으로 LED 3개를 제어하는 웹서버, VSCode 원격 접속과 디버깅.</p>
+<h2 id="tcpip">TCP/IP<a class="headerlink" href="#tcpip" title="Permanent link">#</a></h2>
+<p><strong>TCP/IP</strong>: 인터넷에서 컴퓨터들이 서로 정보를 주고받는 데 사용되는 <strong>프로토콜(통신 규약)</strong></p>
+<h3 id="tcpip-4계층">TCP/IP 4계층<a class="headerlink" href="#tcpip-4계층" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>계층</th>
+<th>역할</th>
+<th>프로토콜</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>응용 계층</strong></td>
+<td>—</td>
+<td>FTP, HTTP, SMTP, telnet</td>
+</tr>
+<tr>
+<td><strong>전송 계층</strong> (transport)</td>
+<td><strong>end-to-end</strong> 간의 <strong>신뢰성 있는 데이터 전송</strong></td>
+<td><strong>TCP</strong>, UDP</td>
+</tr>
+<tr>
+<td><strong>네트워크 계층</strong> (network)</td>
+<td><strong>end-to-end</strong> 간의 <strong>연결</strong></td>
+<td><strong>IP</strong>, ICMP, ARP</td>
+</tr>
+<tr>
+<td><strong>데이터 링크 계층</strong> (data link)</td>
+<td><strong>두 노드(인접 노드)</strong> 간의 연결 및 신뢰성 있는 데이터 전송</td>
+<td>Ethernet</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IP</strong> (internet protocol)</td>
+<td>end-to-end 간의 <strong>연결 설정</strong></td>
+</tr>
+<tr>
+<td><strong>TCP</strong> (transmission control protocol)</td>
+<td>end-to-end 간에 <strong>신뢰성 있는 데이터 전송</strong>. 전달 과정에서 손상되거나 순서가 바뀐 데이터를 <strong>교정하고 순서를 바로잡음</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong>신뢰성 있는 전송의 범위</strong>: 전송 계층(TCP) = <strong>end-to-end 노드 간</strong>, 데이터 링크 계층 = <strong>인접(adjacent) 노드 간</strong></p>
+</div>
+<hr />
+<h2 id="ip-주소">IP 주소<a class="headerlink" href="#ip-주소" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>IPv4</th>
+<th>IPv6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>주소 공간</td>
+<td><strong>32비트</strong></td>
+<td><strong>128비트</strong></td>
+</tr>
+<tr>
+<td>표기</td>
+<td>8비트씩 <strong>4부분, 10진수</strong> (예: <code>123.123.73.1</code>)</td>
+<td>16비트씩 <strong>8부분, 16진수</strong> (예: <code>2001:0db8:85a3:08d3:1319:8a2e:0370:7334</code>)</td>
+</tr>
+<tr>
+<td>주소 수</td>
+<td>2³² = 약 <strong>43억</strong> 개</td>
+<td>2¹²⁸ = 3.4 × 10³⁸ 개 (거의 무한대)</td>
+</tr>
+<tr>
+<td>비고</td>
+<td>현재 가장 많이 사용</td>
+<td><strong>IPv4 주소 고갈 문제</strong> 해결을 위해 확장</td>
+</tr>
+</tbody>
+</table>
+<h3 id="공인-ip-와-사설-ip">공인 IP 와 사설 IP<a class="headerlink" href="#공인-ip-와-사설-ip" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>공인 IP</strong></td>
+<td>공인 기관에서 인증한 공개형 IP. 외부에 공개되어 <strong>다른 컴퓨터에서 검색 및 접근 가능</strong>. 공유기를 사용하지 않는 대부분의 IP</td>
+</tr>
+<tr>
+<td><strong>사설(내부) IP</strong></td>
+<td><strong>외부에서 검색 또는 접근 불가능</strong>. 공유기로 구성된 사설 네트워크 내 컴퓨터에 부여</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>공유기의 사설 IP가 <code>192.168.0.1</code> 이면 → 연결된 기기들의 사설 IP는 <code>192.168.0.2 ~ 192.168.0.254</code></li>
+</ul>
+<hr />
+<h2 id="port-번호">Port 번호<a class="headerlink" href="#port-번호" title="Permanent link">#</a></h2>
+<p>IP 주소가 인터넷에서 <strong>목적지 컴퓨터</strong>를 찾는 주소라면, 포트 번호는 컴퓨터 내에서 동작하는 여러 프로그램 중 <strong>어떤 프로세스에 접속할지 식별</strong>하는 기능.</p>
+<ul>
+<li>예) <code>www.naver.com:80</code> → <code>www.naver.com</code> 은 목적지 IP의 도메인 이름, <strong>80</strong> 은 HTTP 웹서버 포트</li>
+<li><strong>16bit</strong> → 2¹⁶ = <strong>65536</strong> 개</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>범위</th>
+<th>설명</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Well-known port</strong></td>
+<td><strong>0 ~ 1023</strong></td>
+<td>ICANN에서 잘 알려진 특정 프로그램용으로 할당</td>
+<td><strong>21 FTP, 22 SSH, 23 Telnet, 25 SMTP, 80 HTTP</strong></td>
+</tr>
+<tr>
+<td><strong>Registered port</strong></td>
+<td><strong>1024 ~ 49151</strong></td>
+<td>특정 용도로 등록</td>
+<td>1433 MSSQL, 3306 MySQL, 3389 원격접속, <strong>8080 HTTP 대체</strong></td>
+</tr>
+<tr>
+<td><strong>Dynamic port</strong></td>
+<td><strong>49152 ~ 65535</strong></td>
+<td>어느 프로그램이나 사용 가능</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>포트 번호는 <strong>강제적으로 지정된 것이 아니므로</strong> 다른 용도로 사용 가능. 이 수업에서 쓰는 포트: <strong>SSH 22, HTTP 80, Flask 5000, MQTT 1883</strong></p>
+</div>
+<hr />
+<h2 id="dns-domain-name-system">DNS (domain name system)<a class="headerlink" href="#dns-domain-name-system" title="Permanent link">#</a></h2>
+<p><strong>DNS</strong>: 호스트의 <strong>도메인 이름을 IP 주소로 맵핑(mapping)</strong> 해 주는 시스템</p>
+<ul>
+<li>사람이 이해하기 쉬운 도메인 이름(<code>www.naver.com</code>) → 컴퓨터가 읽을 수 있는 숫자 IP 주소(<code>125.209.222.141</code>)</li>
+<li><strong>DNS server</strong>: 클라이언트가 도메인 이름에 대한 IP 변환을 요청하면 해당 IP 주소로 변환하여 알려줌</li>
+</ul>
+<hr />
+<h2 id="고정-ip-설정">고정 IP 설정<a class="headerlink" href="#고정-ip-설정" title="Permanent link">#</a></h2>
+<h3 id="1-rpi-의-ip-와-routergateway-ip-확인">1. RPi 의 IP 와 router(gateway) IP 확인<a class="headerlink" href="#1-rpi-의-ip-와-routergateway-ip-확인" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>ifconfig<span class="w">        </span><span class="c1"># 유선: eth0 의 inet, 무선(WiFi): wlan0 의 inet</span>
+$<span class="w"> </span>route<span class="w">           </span><span class="c1"># router(gateway) IP 확인</span>
+</code></pre></div>
+
+<h3 id="2-dhcpcdconf-맨-마지막에-추가">2. dhcpcd.conf 맨 마지막에 추가<a class="headerlink" href="#2-dhcpcdconf-맨-마지막에-추가" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>nano<span class="w"> </span>/etc/dhcpcd.conf
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>interface wlan0                          # 무선랜 wlan0, 유선랜 eth0
+static ip_address=192.168.0.5            # 고정 IP: 앞에서 확인한 RPi IP
+static routers=192.168.0.1               # 라우터 IP: 앞에서 확인한 router IP
+static domain_name_servers=8.8.8.8       # DNS server IP (구글 DNS)
+</code></pre></div>
+
+<p>Ctrl+x → y 로 저장하고 나옴.</p>
+<h3 id="3-재시작-후-확인">3. 재시작 후 확인<a class="headerlink" href="#3-재시작-후-확인" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>reboot
+$<span class="w"> </span>ifconfig
+</code></pre></div>
+
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>고정 IP 설정 파일 = <strong><code>/etc/dhcpcd.conf</code></strong>, 항목 4개 = <strong>interface / static ip_address / static routers / static domain_name_servers</strong></p>
+</div>
+<hr />
+<h2 id="포트포워딩과-dmz">포트포워딩과 DMZ<a class="headerlink" href="#포트포워딩과-dmz" title="Permanent link">#</a></h2>
+<p><code>ifconfig</code> 로 <strong>IP 주소</strong>와 <strong>MAC 주소</strong>(네트워크 카드에 할당된 고유한 물리적 주소, <code>HWaddr</code> 또는 <code>ether</code> 에 표시) 확인.</p>
+<table>
+<thead>
+<tr>
+<th>기능</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>포트포워딩</strong> (port forwarding)</td>
+<td>공인 IP의 <strong>특정 포트</strong>로 접근하면 → 내부의 <strong>특정 사설 IP의 특정 포트</strong>로 안내</td>
+</tr>
+<tr>
+<td><strong>DMZ</strong></td>
+<td>공인 IP의 <strong>모든 포트</strong>를 → 내부의 <strong>특정 사설 IP 주소</strong>로 연결</td>
+</tr>
+<tr>
+<td><strong>슈퍼 DMZ</strong> (Twin IP)</td>
+<td>공인 IP의 <strong>모든 포트</strong>를 → 내부의 <strong>특정 MAC 주소</strong>로 연결. 그 컴퓨터가 <strong>공인 IP를 사용</strong>하게 함</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>포트포워딩 예) 공인 IP <code>12.34.56.78</code> 의 <strong>80 포트</strong>로 접근 → 내부 <code>192.168.0.104:80</code> 으로</li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>포트포워딩 = <strong>특정 포트 → 특정 IP:포트</strong> / DMZ = <strong>모든 포트 → 특정 IP</strong> / 슈퍼DMZ = <strong>모든 포트 → 특정 MAC</strong> (공인 IP 자체를 사용)</p>
+</div>
+<h3 id="인터넷-공유기-설정-iptime">인터넷 공유기 설정 (IPTIME)<a class="headerlink" href="#인터넷-공유기-설정-iptime" title="Permanent link">#</a></h3>
+<p><strong>공유기 접속</strong>: 웹브라우저에 <code>192.168.0.1</code> 입력</p>
+<p><strong>공인 IP 확인</strong>: 로그인 화면, 기본설정 &gt; 시스템 요약 정보 &gt; 외부 IP 주소, <code>https://ko.ipshu.com/my_info</code>, 네이버/다음에서 "공인ip" 검색</p>
+<table>
+<thead>
+<tr>
+<th>설정</th>
+<th>메뉴</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>포트포워딩</strong></td>
+<td>고급설정 &gt; NAT/라우터 관리 &gt; <strong>포트포워드 설정</strong></td>
+</tr>
+<tr>
+<td><strong>DMZ / Twin IP</strong></td>
+<td>고급설정 &gt; NAT/라우터 관리 &gt; <strong>DMZ / Twin IP 설정</strong></td>
+</tr>
+<tr>
+<td><strong>DDNS</strong></td>
+<td>고급설정 &gt; 특수기능 &gt; <strong>DDNS 설정</strong> (<code>iptime.org</code> 로 끝나는 도메인)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>포트포워딩 예</strong> (외부에서 TCP 80 → RPi 웹서버 80)</p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>규칙 이름</td>
+<td>라즈베리파이</td>
+</tr>
+<tr>
+<td>프로토콜</td>
+<td><strong>TCP</strong></td>
+</tr>
+<tr>
+<td>외부 포트</td>
+<td>80 ~ 80</td>
+</tr>
+<tr>
+<td>내부 IP 주소</td>
+<td>라즈베리파이 IP</td>
+</tr>
+<tr>
+<td>내부 포트</td>
+<td>80</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ddns-dynamic-domain-name-system">DDNS (dynamic domain name system)<a class="headerlink" href="#ddns-dynamic-domain-name-system" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>변환</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DNS</strong></td>
+<td>도메인 이름 → <strong>고정 IP</strong></td>
+</tr>
+<tr>
+<td><strong>DDNS</strong></td>
+<td>도메인 이름 → <strong>유동(동적) IP</strong>. 유동 IP가 바뀌면 <strong>실시간으로 DNS의 IP를 갱신</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>고정 IP를 할당받을 필요 없이, 개인이 <strong>유동 IP로 DNS 기능</strong>을 사용 가능</li>
+</ul>
+<hr />
+<h2 id="실습-1-외부에서-flask-웹서버로-led-3개-제어">[실습 1] 외부에서 Flask 웹서버로 LED 3개 제어<a class="headerlink" href="#실습-1-외부에서-flask-웹서버로-led-3개-제어" title="Permanent link">#</a></h2>
+<p>포트포워딩을 통해 <strong>외부 IP로 Flask 웹서버에 접속</strong>해 라즈베리파이를 제어</p>
+<h3 id="배선">배선<a class="headerlink" href="#배선" title="Permanent link">#</a></h3>
+<p>준비물: <strong>220Ω 저항 3개, LED 3개, 전선</strong></p>
+<table>
+<thead>
+<tr>
+<th>라즈베리파이</th>
+<th>LED</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GPIO 23</strong></td>
+<td>빨강 LED + 극</td>
+</tr>
+<tr>
+<td><strong>GPIO 24</strong></td>
+<td>노랑 LED + 극</td>
+</tr>
+<tr>
+<td><strong>GPIO 25</strong></td>
+<td>초록 LED + 극</td>
+</tr>
+<tr>
+<td><strong>GND</strong></td>
+<td>각 LED − 극</td>
+</tr>
+</tbody>
+</table>
+<h3 id="디렉토리-구성">디렉토리 구성<a class="headerlink" href="#디렉토리-구성" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>ch11/
+├── homeLED.py
+└── templates/
+    └── homeLED.html      ← view 렌더링 시 Flask가 호출
+</code></pre></div>
+
+<h3 id="코드-homeledpy">코드 (homeLED.py)<a class="headerlink" href="#코드-homeledpy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">RPi.GPIO</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">GPIO</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">render_template</span><span class="p">,</span> <span class="n">request</span>
+
+<span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>                    <span class="c1"># Flask 웹서버 객체 생성</span>
+
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setwarnings</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>                  <span class="c1"># 불필요한 warning 제거</span>
+<span class="n">GPIO</span><span class="o">.</span><span class="n">setmode</span><span class="p">(</span><span class="n">GPIO</span><span class="o">.</span><span class="n">BCM</span><span class="p">)</span>                   <span class="c1"># GPIO 핀 번호 모드 설정</span>
+
+<span class="c1"># dictionary형 변수 pins 를 생성하고 GPIO 23, 24, 25 핀 설정</span>
+<span class="n">pins</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="mi">23</span><span class="p">:</span> <span class="p">{</span><span class="s1">'name'</span><span class="p">:</span><span class="s1">'RED LED'</span><span class="p">,</span> <span class="s1">'state'</span><span class="p">:</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">},</span>
+    <span class="mi">24</span><span class="p">:</span> <span class="p">{</span><span class="s1">'name'</span><span class="p">:</span><span class="s1">'Yellow LED'</span><span class="p">,</span> <span class="s1">'state'</span><span class="p">:</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">},</span>
+    <span class="mi">25</span><span class="p">:</span> <span class="p">{</span><span class="s1">'name'</span><span class="p">:</span><span class="s1">'Green LED'</span><span class="p">,</span> <span class="s1">'state'</span><span class="p">:</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1"># GPIO 23, 24, 25 핀을 출력으로 설정하고 0V(GPIO.LOW)로 초기화</span>
+<span class="k">for</span> <span class="n">pin</span> <span class="ow">in</span> <span class="n">pins</span><span class="p">:</span>
+    <span class="n">GPIO</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span><span class="n">pin</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">OUT</span><span class="p">)</span>
+    <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">pin</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>
+
+<span class="c1"># 웹서버의 URL 주소로 접근하면 main 함수 실행</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="k">for</span> <span class="n">pin</span> <span class="ow">in</span> <span class="n">pins</span><span class="p">:</span>                                 <span class="c1"># 핀의 현재 상태 업데이트</span>
+        <span class="n">pins</span><span class="p">[</span><span class="n">pin</span><span class="p">][</span><span class="s1">'state'</span><span class="p">]</span> <span class="o">=</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">input</span><span class="p">(</span><span class="n">pin</span><span class="p">)</span>
+    <span class="n">templateData</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'pins'</span><span class="p">:</span> <span class="n">pins</span><span class="p">}</span>                    <span class="c1"># 현재 상태를 포함하는 pins 저장</span>
+    <span class="k">return</span> <span class="n">render_template</span><span class="p">(</span><span class="s1">'homeLED.html'</span><span class="p">,</span> <span class="o">**</span><span class="n">templateData</span><span class="p">)</span>
+
+<span class="c1"># URL 끝에 "/GPIO핀번호/action" 을 붙여서 접근하면 action 값에 따라 동작</span>
+<span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/&lt;changePin&gt;/&lt;action&gt;"</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">action</span><span class="p">(</span><span class="n">changePin</span><span class="p">,</span> <span class="n">action</span><span class="p">):</span>
+    <span class="n">changePin</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">changePin</span><span class="p">)</span>                       <span class="c1"># URL 로 받은 핀 번호 (문자열 → 정수)</span>
+    <span class="n">deviceName</span> <span class="o">=</span> <span class="n">pins</span><span class="p">[</span><span class="n">changePin</span><span class="p">][</span><span class="s1">'name'</span><span class="p">]</span>             <span class="c1"># 핀에 설정된 LED 이름</span>
+    <span class="k">if</span> <span class="n">action</span> <span class="o">==</span> <span class="s1">'on'</span><span class="p">:</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">changePin</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">HIGH</span><span class="p">)</span>            <span class="c1"># 3.3V</span>
+    <span class="k">if</span> <span class="n">action</span> <span class="o">==</span> <span class="s1">'off'</span><span class="p">:</span>
+        <span class="n">GPIO</span><span class="o">.</span><span class="n">output</span><span class="p">(</span><span class="n">changePin</span><span class="p">,</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">LOW</span><span class="p">)</span>             <span class="c1"># 0V</span>
+    <span class="n">pins</span><span class="p">[</span><span class="n">changePin</span><span class="p">][</span><span class="s1">'state'</span><span class="p">]</span> <span class="o">=</span> <span class="n">GPIO</span><span class="o">.</span><span class="n">input</span><span class="p">(</span><span class="n">changePin</span><span class="p">)</span> <span class="c1"># 상태 업데이트</span>
+    <span class="n">templateData</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'pins'</span><span class="p">:</span> <span class="n">pins</span><span class="p">}</span>
+    <span class="k">return</span> <span class="n">render_template</span><span class="p">(</span><span class="s1">'homeLED.html'</span><span class="p">,</span> <span class="o">**</span><span class="n">templateData</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"0.0.0.0"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">5000</span><span class="p">,</span> <span class="n">debug</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<ul>
+<li>URL 로 받은 값은 <strong>항상 문자열</strong> → <code>pins</code> 딕셔너리의 키(정수)로 쓰려면 <strong><code>int(changePin)</code></strong></li>
+<li><code>render_template('homeLED.html', **templateData)</code> — <code>**</code> 는 딕셔너리를 <strong>키워드 인자로 풀어서</strong> 전달 → html 안에서 <code>pins</code> 라는 이름으로 사용</li>
+<li>출력 핀도 <strong><code>GPIO.input(pin)</code></strong> 으로 현재 상태(0/1)를 읽을 수 있다</li>
+</ul>
+</div>
+<h3 id="jinja2-템플릿-문법">Jinja2 템플릿 문법<a class="headerlink" href="#jinja2-템플릿-문법" title="Permanent link">#</a></h3>
+<p>Jinja2 템플릿 엔진으로 html 문서 내에 <strong>코드 조각을 삽입</strong>하여 웹페이지를 <strong>동적으로 생성</strong></p>
+<table>
+<thead>
+<tr>
+<th>문법</th>
+<th>용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>{% … %}</code></strong></td>
+<td><strong>조건문 / 반복문</strong> (<code>for</code>, <code>if</code>, <code>else</code>, <code>endif</code>, <code>endfor</code>)</td>
+</tr>
+<tr>
+<td><strong><code>{{ … }}</code></strong></td>
+<td><strong>출력문</strong> (변수 값 출력)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="코드-templateshomeledhtml">코드 (templates/homeLED.html)<a class="headerlink" href="#코드-templateshomeledhtml" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">'ko'</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>GPIO TEST<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>웹서버 GPIO 제어<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+    {% for pin in pins %}
+    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+        The {{ pins[pin].name }}
+        {% if pins[pin].state == True %}
+        is currently on (<span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/{{pin}}/off"</span><span class="p">&gt;</span>끄기<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>)
+        {% else %}
+        is currently off (<span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/{{pin}}/on"</span><span class="p">&gt;</span>켜기<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>)
+        {% endif %}
+    <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+    {% endfor %}
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+
+<h3 id="jinja2-로-생성된-결과-html">Jinja2 로 생성된 결과 HTML<a class="headerlink" href="#jinja2-로-생성된-결과-html" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="p">&lt;</span><span class="nt">h1</span><span class="p">&gt;</span>웹서버 GPIO 제어<span class="p">&lt;/</span><span class="nt">h1</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+    The RED LED
+    is currently off (<span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/23/on"</span><span class="p">&gt;</span>켜기<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>)
+<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+    The Yellow LED
+    is currently off (<span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/24/on"</span><span class="p">&gt;</span>켜기<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>)
+<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>
+    The Green LED
+    is currently off (<span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/25/on"</span><span class="p">&gt;</span>켜기<span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>)
+<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+</code></pre></div>
+
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>Jinja2 는 블록마다 <strong>닫는 태그가 필수</strong>: <code>{% for %}</code> … <strong><code>{% endfor %}</code></strong>, <code>{% if %}</code> … <strong><code>{% endif %}</code></strong></p>
+</div>
+<h3 id="포트포워딩-설정-외부-flask-5000">포트포워딩 설정 (외부 → Flask 5000)<a class="headerlink" href="#포트포워딩-설정-외부-flask-5000" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>규칙 이름</td>
+<td>임의 (예: RPi Flask)</td>
+</tr>
+<tr>
+<td>프로토콜</td>
+<td><strong>TCP</strong></td>
+</tr>
+<tr>
+<td>외부 포트</td>
+<td><strong>5000 ~ 5000</strong></td>
+</tr>
+<tr>
+<td>내부 IP 주소</td>
+<td>본인 라즈베리파이 IP (예: 192.168.0.40)</td>
+</tr>
+<tr>
+<td>내부 포트</td>
+<td><strong>5000</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="실행-접속">실행 / 접속<a class="headerlink" href="#실행-접속" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$<span class="w"> </span>python<span class="w"> </span>homeLED.py<span class="w">          </span><span class="c1"># 또는 python3 homeLED.py</span>
+</code></pre></div>
+
+<ul>
+<li>외부 IP(예: <code>203.237.183.134:5000</code>) 또는 도메인 이름(예: <code>kjsung80.iptime.org:5000</code>)으로 접속</li>
+</ul>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>Pi 에서: <code>~/final/02_flask_html/02_homeLED.py</code> (+ <code>templates/homeLED.html</code>, 아래 [실습 2] 의 버튼 버전)</p>
+</div>
+<hr />
+<h2 id="실습-2-버튼과-스타일을-넣은-homeledhtml">[실습 2] 버튼과 스타일을 넣은 homeLED.html<a class="headerlink" href="#실습-2-버튼과-스타일을-넣은-homeledhtml" title="Permanent link">#</a></h2>
+<p>CSS 파일 대신 <strong><code>&lt;style&gt;</code> 태그</strong>로 글자 크기, 정렬 등을 수정하고 버튼을 넣음. (homeLED.py 는 그대로)</p>
+<h3 id="코드-templateshomeledhtml_1">코드 (templates/homeLED.html)<a class="headerlink" href="#코드-templateshomeledhtml_1" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="cp">&lt;!DOCTYPE html&gt;</span>
+<span class="p">&lt;</span><span class="nt">html</span> <span class="na">lang</span><span class="o">=</span><span class="s">'ko'</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">head</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">meta</span> <span class="na">charset</span><span class="o">=</span><span class="s">"UTF-8"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">title</span><span class="p">&gt;</span>GPIO TEST<span class="p">&lt;/</span><span class="nt">title</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">style</span><span class="p">&gt;</span>
+<span class="w">        </span><span class="nt">body</span><span class="w"> </span><span class="p">{</span><span class="k">font-size</span><span class="p">:</span><span class="mi">120</span><span class="kt">%</span><span class="p">;}</span><span class="w">                                            </span><span class="o">&lt;!</span><span class="nt">--tag--</span><span class="o">&gt;</span>
+<span class="w">        </span><span class="p">#</span><span class="nn">main</span><span class="w"> </span><span class="p">{</span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">table</span><span class="p">;</span><span class="w"> </span><span class="k">margin</span><span class="p">:</span><span class="w"> </span><span class="kc">auto</span><span class="p">;</span><span class="w"> </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">10</span><span class="kt">px</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="mi">10</span><span class="kt">px</span><span class="p">;}</span><span class="w">     </span><span class="o">&lt;!</span><span class="nt">--id--</span><span class="o">&gt;</span>
+<span class="w">        </span><span class="p">.</span><span class="nc">button</span><span class="w"> </span><span class="p">{</span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="kt">px</span><span class="w"> </span><span class="mi">5</span><span class="kt">px</span><span class="w"> </span><span class="mi">5</span><span class="kt">px</span><span class="w"> </span><span class="mi">5</span><span class="kt">px</span><span class="p">;</span><span class="w"> </span><span class="k">width</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="kt">%</span><span class="p">;</span><span class="w"> </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mi">120</span><span class="kt">%</span><span class="p">;}</span><span class="w"> </span><span class="o">&lt;!</span><span class="nt">--class--</span><span class="o">&gt;</span>
+<span class="w">        </span><span class="p">#</span><span class="nn">but1</span><span class="w"> </span><span class="p">{</span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="kc">mistyrose</span><span class="p">;}</span><span class="w">                              </span><span class="o">&lt;!</span><span class="nt">--id--</span><span class="o">&gt;</span>
+<span class="w">        </span><span class="p">#</span><span class="nn">but2</span><span class="w"> </span><span class="p">{</span><span class="k">background-color</span><span class="p">:</span><span class="w"> </span><span class="kc">honeydew</span><span class="p">;}</span><span class="w">                               </span><span class="o">&lt;!</span><span class="nt">--id--</span><span class="o">&gt;</span>
+<span class="w">    </span><span class="p">&lt;/</span><span class="nt">style</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">head</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">body</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">id</span><span class="o">=</span><span class="s">"main"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>웹서버 GPIO 제어<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+        {% for pin in pins %}
+        <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>The {{ pins[pin].name }}
+            {% if pins[pin].state == True %}
+            <span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/{{pin}}/off"</span><span class="p">&gt;&lt;</span><span class="nt">button</span> <span class="na">id</span><span class="o">=</span><span class="s">'but1'</span><span class="p">&gt;</span>끄기<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+            {% else %}
+            <span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"/{{pin}}/on"</span><span class="p">&gt;&lt;</span><span class="nt">button</span> <span class="na">id</span><span class="o">=</span><span class="s">'but2'</span><span class="p">&gt;</span>켜기<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+            {% endif %}
+        <span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+        {% endfor %}
+    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">body</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="nt">html</span><span class="p">&gt;</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>속성</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>margin</strong></td>
+<td><strong>바깥쪽</strong> 여백 (상, 우, 하, 좌)</td>
+</tr>
+<tr>
+<td><strong>padding</strong></td>
+<td><strong>안쪽</strong> 여백 (상, 우, 하, 좌)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>margin: 30px 10px 20px 50px</code> → 위 30px, 오른쪽 10px, 아래 20px, 왼쪽 50px (<strong>시계 방향</strong>)</li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>CSS 선택자: <strong><code>body</code></strong> = 태그, <strong><code>#main</code></strong> = id, <strong><code>.button</code></strong> = class</p>
+</div>
+<hr />
+<h2 id="디버깅">디버깅<a class="headerlink" href="#디버깅" title="Permanent link">#</a></h2>
+<h3 id="ssh-로-원격-접속-및-파일-전송">SSH 로 원격 접속 및 파일 전송<a class="headerlink" href="#ssh-로-원격-접속-및-파일-전송" title="Permanent link">#</a></h3>
+<dl>
+<dt>SSH (secure shell)</dt>
+<dd>보안적으로 안전하게 네트워크상의 다른 컴퓨터에 <strong>원격으로 접속</strong>하고, 명령을 실행하고, 파일을 전송할 때 사용하는 프로토콜. <strong>포트 번호 22번</strong>.</dd>
+</dl>
+<ul>
+<li>터미널 에뮬레이터(putty, xshell)로 PC에서 RPi에 원격 접속</li>
+<li><strong>SFTP</strong> (secure file transfer protocol) 로 PC ↔ RPi 파일 전송</li>
+</ul>
+<p><strong>SSH 활성화</strong></p>
+<ul>
+<li>GUI: 시작 메뉴 &gt; 기본 설정 &gt; Raspberry Pi Configuration &gt; <strong>Interfaces</strong> 에서 SSH <strong>Enable</strong> → 재부팅</li>
+<li>터미널: <code>sudo raspi-config</code> → <strong>3 Interface Options</strong> → <strong>SSH</strong> → Yes → OK → Finish</li>
+</ul>
+<h3 id="vscode-원격-접속-remote---ssh">VSCode 원격 접속 (Remote - SSH)<a class="headerlink" href="#vscode-원격-접속-remote---ssh" title="Permanent link">#</a></h3>
+<ol>
+<li>VSCode <strong>Extensions</strong> 에서 <code>remote-ssh</code> 검색 → <strong>Remote - SSH</strong> 설치</li>
+<li>왼쪽 하단 <strong>"open a remote window"</strong> 아이콘 → <strong>Remote-SSH: Connect to Host...</strong></li>
+<li><code>사용자이름@RPi_IP 또는 도메인</code> (예: <code>pi@192.168.0.5</code>) 입력 → <strong>Linux</strong> 선택 → 암호 입력</li>
+<li>File &gt; <strong>Open Folder</strong> 로 소스코드 디렉토리 선택</li>
+<li>Terminal &gt; <strong>New Terminal</strong> 로 하단에 터미널 생성</li>
+</ol>
+<h3 id="vscode-디버거">VSCode 디버거<a class="headerlink" href="#vscode-디버거" title="Permanent link">#</a></h3>
+<dl>
+<dt>디버깅 (debugging)</dt>
+<dd>작성한 프로그램이 의도대로 작동하지 않을 때 <strong>에러의 원인을 찾아내는 과정</strong>. 하버드대 Mark I 컴퓨터 진공관 사이의 <strong>나방</strong>으로 인한 오류를 "버그"라고 부른 데서 유래.</dd>
+<dt>디버거 (debugger)</dt>
+<dd>프로그래밍 오류를 찾기 위한 디버깅 도구 (GNU 유틸리티)</dd>
+</dl>
+<ul>
+<li>프로그램 실행 도중 지정된 <strong>중단점(breakpoint)</strong> 에서 멈춤 → 그 지점의 <strong>변수나 콜 스택</strong>을 조사</li>
+<li>소스코드의 <strong>줄(line) 단위</strong>로 명령을 받아 디버깅</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>단축키</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>F5</strong></td>
+<td>디버깅 실행 / <strong>다음 breakpoint 로 이동</strong></td>
+</tr>
+<tr>
+<td><strong>Ctrl + F5</strong></td>
+<td><strong>디버깅 없이</strong> 실행</td>
+</tr>
+<tr>
+<td><strong>Shift + F5</strong></td>
+<td>디버깅 종료</td>
+</tr>
+<tr>
+<td>Ctrl + Shift + F5</td>
+<td>디버깅 재시작</td>
+</tr>
+<tr>
+<td><strong>F10</strong></td>
+<td><strong>Step Over</strong> (다음 줄로 이동)</td>
+</tr>
+<tr>
+<td><strong>F11</strong></td>
+<td><strong>Step Into</strong> (함수 내로 이동)</td>
+</tr>
+<tr>
+<td><strong>Shift + F11</strong></td>
+<td><strong>Step Out</strong> (함수에서 나옴)</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong>F10 = Step Over</strong> (함수 안으로 안 들어감), <strong>F11 = Step Into</strong> (함수 안으로), <strong>Shift+F11 = Step Out</strong></p>
+</div>
+  <footer class="page-footer"><code>content/embedded/07-external-led.md</code> 에서 생성됨</footer>
+  </main>
+  <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
+<ul>
+<li><a href="#tcpip">TCP/IP</a><ul>
+<li><a href="#tcpip-4계층">TCP/IP 4계층</a></li>
+</ul>
+</li>
+<li><a href="#ip-주소">IP 주소</a><ul>
+<li><a href="#공인-ip-와-사설-ip">공인 IP 와 사설 IP</a></li>
+</ul>
+</li>
+<li><a href="#port-번호">Port 번호</a></li>
+<li><a href="#dns-domain-name-system">DNS (domain name system)</a></li>
+<li><a href="#고정-ip-설정">고정 IP 설정</a><ul>
+<li><a href="#1-rpi-의-ip-와-routergateway-ip-확인">1. RPi 의 IP 와 router(gateway) IP 확인</a></li>
+<li><a href="#2-dhcpcdconf-맨-마지막에-추가">2. dhcpcd.conf 맨 마지막에 추가</a></li>
+<li><a href="#3-재시작-후-확인">3. 재시작 후 확인</a></li>
+</ul>
+</li>
+<li><a href="#포트포워딩과-dmz">포트포워딩과 DMZ</a><ul>
+<li><a href="#인터넷-공유기-설정-iptime">인터넷 공유기 설정 (IPTIME)</a></li>
+<li><a href="#ddns-dynamic-domain-name-system">DDNS (dynamic domain name system)</a></li>
+</ul>
+</li>
+<li><a href="#실습-1-외부에서-flask-웹서버로-led-3개-제어">[실습 1] 외부에서 Flask 웹서버로 LED 3개 제어</a><ul>
+<li><a href="#배선">배선</a></li>
+<li><a href="#디렉토리-구성">디렉토리 구성</a></li>
+<li><a href="#코드-homeledpy">코드 (homeLED.py)</a></li>
+<li><a href="#jinja2-템플릿-문법">Jinja2 템플릿 문법</a></li>
+<li><a href="#코드-templateshomeledhtml">코드 (templates/homeLED.html)</a></li>
+<li><a href="#jinja2-로-생성된-결과-html">Jinja2 로 생성된 결과 HTML</a></li>
+<li><a href="#포트포워딩-설정-외부-flask-5000">포트포워딩 설정 (외부 → Flask 5000)</a></li>
+<li><a href="#실행-접속">실행 / 접속</a></li>
+</ul>
+</li>
+<li><a href="#실습-2-버튼과-스타일을-넣은-homeledhtml">[실습 2] 버튼과 스타일을 넣은 homeLED.html</a><ul>
+<li><a href="#코드-templateshomeledhtml_1">코드 (templates/homeLED.html)</a></li>
+</ul>
+</li>
+<li><a href="#디버깅">디버깅</a><ul>
+<li><a href="#ssh-로-원격-접속-및-파일-전송">SSH 로 원격 접속 및 파일 전송</a></li>
+<li><a href="#vscode-원격-접속-remote---ssh">VSCode 원격 접속 (Remote - SSH)</a></li>
+<li><a href="#vscode-디버거">VSCode 디버거</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</aside>
+</div>
+<script>window.SEARCH_INDEX_URL = "../search-index.json";</script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

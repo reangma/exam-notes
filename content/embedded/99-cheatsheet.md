@@ -187,3 +187,355 @@ $ deactivate
 > - callback 함수 안 **`global` 빠뜨림**
 > - 서보/LED는 duty cycle, **부저는 frequency**
 > - HC-SR04의 Echo는 **5V → 전압분배 필수**
+
+---
+
+# 기말 범위 (6~8강)
+
+## 9. Flask 기본 템플릿
+
+```python
+#-*-coding:utf-8-*-
+from flask import Flask, request, render_template
+import RPi.GPIO as GPIO
+
+app = Flask(__name__)
+LED = 4
+GPIO.setwarnings(False)
+GPIO.setmode(GPIO.BCM)
+GPIO.setup(LED, GPIO.OUT, initial=GPIO.LOW)
+
+@app.route("/")
+def home():
+    return render_template("index.html")      # templates/index.html
+
+@app.route("/led/<state>")                    # /led/on, /led/off
+def led(state):
+    if state == "on":
+        GPIO.output(LED, GPIO.HIGH)
+    elif state == "off":
+        GPIO.output(LED, GPIO.LOW)
+    else:
+        return "Wrong state"
+    return "LED " + state
+
+if __name__ == "__main__":
+    try:
+        app.run(host="0.0.0.0")                # 포트 5000
+    finally:
+        GPIO.cleanup()
+```
+
+{: .중요 }
+> - `app.run()` 은 그 자리에서 **멈춰 있음** → GPIO 설정은 **위에**, `cleanup` 은 **finally** 에
+> - 접속: `http://<RPi IP>:5000/led/on`
+
+### URL 로 값 받는 3가지
+
+| 방식 | URL | 코드 |
+|---|---|---|
+| 고정 | `/led/on` | `@app.route("/led/on")` 를 on/off 따로 |
+| **산형괄호** | `/led/on` | `@app.route("/led/<state>")` + `def led(state):` |
+| **쿼리스트링** | `/led?state=on` | `state = request.args.get("state", "error")` |
+
+```python
+@app.route("/led")
+def led():
+    state = request.args.get("state", "error")   # 없으면 "error"
+    if state == "on":
+        GPIO.output(LED, GPIO.HIGH)
+    elif state == "off":
+        GPIO.output(LED, GPIO.LOW)
+    elif state == "error":
+        return "Query string is not sent"
+    else:
+        return "Wrong query string is sent"
+    return "LED " + state
+```
+
+{: .주의 }
+> 쿼리스트링 값은 **항상 문자열** → 핀 번호로 쓰려면 **`int(pin)`**. 파라미터 2개면 `/led?pin=23&state=on`
+
+---
+
+## 10. HTML + fetch (페이지 이동 없이 LED 제어)
+
+```
+프로젝트/
+├── index.py
+├── templates/index.html       ← render_template 이 여기서 찾음
+└── static/style.css           ← url_for('static', filename='style.css')
+```
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <button onclick="led_on()">LED ON</button>
+    <button onclick="led_off()">LED OFF</button>
+    <div id="result"></div>
+    <script>
+        function led_on() {
+            fetch("/led/on")
+                .then(response => response.text())
+                .then(data => {
+                    let result = document.querySelector("#result");
+                    result.innerHTML = "<h1>" + data + "</h1>";
+                });
+        }
+        function led_off() {
+            fetch("/led/off")
+                .then(response => response.text())
+                .then(data => {
+                    document.querySelector("#result").innerHTML = "<h1>" + data + "</h1>";
+                });
+        }
+    </script>
+</body>
+</html>
+```
+
+{: .시험 }
+> **센서 값 보여주기**도 같은 구조: Flask 함수가 `return str(값)` → `fetch("/distance")` → `#result` 에 표시
+
+---
+
+## 11. Jinja2 (homeLED)
+
+```python
+pins = {
+    23: {'name': 'RED LED',    'state': GPIO.LOW},
+    24: {'name': 'Yellow LED', 'state': GPIO.LOW},
+    25: {'name': 'Green LED',  'state': GPIO.LOW},
+}
+templateData = {'pins': pins}
+return render_template('homeLED.html', **templateData)
+```
+
+```html
+{% for pin in pins %}
+<p>{{ pins[pin].name }}
+    {% if pins[pin].state == True %}
+        is currently on (<a href="/{{pin}}/off">turn off</a>)
+    {% else %}
+        is currently off (<a href="/{{pin}}/on">turn on</a>)
+    {% endif %}
+</p>
+{% endfor %}
+```
+
+| 문법 | 의미 |
+|---|---|
+| `{{ 값 }}` | 출력 |
+| `{% 문장 %}` | for / if 같은 제어문 (`{% endfor %}`, `{% endif %}` 로 닫기) |
+
+---
+
+## 12. MQTT
+
+### paho 게시 (Flask 와 함께)
+
+```python
+import paho.mqtt.client as mqtt
+mqttc = mqtt.Client()
+
+@app.route('/LED/<action>')
+def action(action):
+    if action == 'on':
+        mqttc.publish('inTopic', '1')
+    if action == 'off':
+        mqttc.publish('inTopic', '0')
+    return "LED " + action
+
+if __name__ == "__main__":
+    mqttc.connect('localhost', 1883, 60)
+    mqttc.loop_start()
+    app.run(host='0.0.0.0', debug=False)
+```
+
+### paho 구독
+
+```python
+def on_connect(client, userdata, flags, rc):
+    client.subscribe("outTopic")
+
+def on_message(client, userdata, msg):
+    text = msg.payload.decode()               # bytes → 문자열
+    print(msg.topic, text)
+
+mqttc = mqtt.Client()
+mqttc.on_connect = on_connect
+mqttc.on_message = on_message
+mqttc.connect('localhost', 1883, 60)
+mqttc.loop_forever()
+```
+
+### 터미널
+
+```bash
+$ mosquitto_sub -d -t outTopic                # 구독
+$ mosquitto_pub -d -t inTopic -m "1"          # 게시 (-t 토픽, -m 메시지)
+$ sudo service mosquitto restart
+```
+
+| 항목 | 값 |
+|---|---|
+| broker | 라즈베리파이 **Mosquitto** |
+| 포트 | **1883** |
+| NodeMCU 구독 / 게시 | **inTopic** / **outTopic** |
+| 외부 접속 허용 | `bind_address 0.0.0.0`, `allow_anonymous true`, `sudo ufw allow 1883` |
+| `connect` 인자 | (주소, 포트, **keepalive** 초) |
+
+---
+
+## 13. NodeMCU (아두이노)
+
+```cpp
+int led_pin = D0;
+
+void setup() {
+  pinMode(led_pin, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  digitalWrite(led_pin, HIGH);
+  delay(2000);                    // ms!
+  digitalWrite(led_pin, LOW);
+  delay(1000);
+}
+```
+
+### mqtt_esp8266 에서 고칠 곳
+
+```cpp
+const char* ssid = "핫스팟 이름";
+const char* password = "핫스팟 암호";
+const char* mqtt_server = "라즈베리파이 IP";
+
+void callback(char* topic, byte* payload, unsigned int length) {
+  if ((char)payload[0] == '1') {
+    digitalWrite(BUILTIN_LED, LOW);   // 내장 LED 는 LOW 가 켜짐
+  } else {
+    digitalWrite(BUILTIN_LED, HIGH);
+  }
+}
+// reconnect() 안: client.subscribe("inTopic");
+// loop() 안:      client.publish("outTopic", msg);  2초마다
+```
+
+| 순서 | 할 일 |
+|---|---|
+| 1 | Tools > Board > **NodeMCU 1.0 (ESP-12E Module)** |
+| 2 | Tools > **Port** > COM# (CH340) |
+| 3 | **확인**(컴파일) → **업로드** |
+| 4 | 시리얼 모니터 **115200** |
+
+---
+
+## 14. 프로세스 / cron / rc.local
+
+```bash
+$ python process.py &              # background
+$ nohup python process.py &        # 터미널 종료 후에도 실행
+$ ps -ef | grep process.py         # PID 확인
+$ sudo netstat -nlpt               # 5000 포트 쓰는 PID
+$ kill -9 PID
+```
+
+```bash
+#!/usr/bin/env python              # 파일 첫 줄 (shebang)
+$ chmod +x led.py                  # 실행 권한
+$ crontab -e
+* * * * * python /home/pi/webapps/ch06/cron/led.py      # 분 시 일 월 요일
+```
+
+```bash
+$ sudo vi /etc/rc.local
+# ... fi 와 exit 0 사이에:
+python /home/pi/.../led2.py &      # 반드시 & (안 붙이면 부팅이 멈춤)
+exit 0
+$ sudo chmod +x /etc/rc.local
+```
+
+| crontab | 의미 |
+|---|---|
+| `* * * * *` | 1분마다 |
+| `*/10 * * * *` | 10분마다 |
+| `0 2 * * *` | 매일 02:00 |
+| `0 8 * * 1-5` | 평일 08:00 |
+
+---
+
+## 15. 공공데이터 API (초단기실황)
+
+```python
+import requests, json
+from urllib.parse import unquote
+
+url = 'https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst'
+encoded_key = '여기에_일반인증키(Encoding)_붙여넣기'
+decoded_key = unquote(encoded_key)
+params = {'serviceKey': decoded_key, 'pageNo': '1', 'numOfRows': '1000', 'dataType': 'JSON',
+          'base_date': '20261206', 'base_time': '0600', 'nx': '63', 'ny': '110'}
+
+response = requests.get(url, params=params)
+if 200 <= response.status_code < 300:
+    r_dict = json.loads(response.text)
+    if r_dict['response']['header']['resultCode'] == '00':
+        for item in r_dict['response']['body']['items']['item']:
+            if item.get('category') == 'T1H':
+                print('기온:', item['obsrValue'])
+```
+
+| 코드 | 의미 | 코드 | 의미 |
+|---|---|---|---|
+| **T1H** | 기온 ℃ | **REH** | 습도 % |
+| **RN1** | 1시간 강수량 mm | **PTY** | 강수형태 |
+| UUU / VVV | 동서 / 남북 바람성분 | VEC | 풍향 deg |
+| **WSD** | 풍속 m/s | | |
+
+```python
+from datetime import datetime, timedelta
+now = datetime.now()
+if now.minute < 40:                      # 정각 자료는 40분 이후 제공
+    now = now - timedelta(hours=1)
+base_date = now.strftime("%Y%m%d")
+base_time = now.strftime("%H00")
+```
+
+---
+
+## 16. 포트 / 네트워크
+
+| 항목 | 값 |
+|---|---|
+| Flask 기본 | **5000** |
+| HTTP / HTTPS | 80 / 443 |
+| SSH | **22** |
+| MQTT | **1883** |
+| Well-known / Registered / Dynamic | 0~1023 / 1024~49151 / 49152~65535 |
+| 사설 IP | 10.x.x.x, 172.16~31.x.x, **192.168.x.x** |
+| 고정 IP 설정 파일 | **/etc/dhcpcd.conf** |
+| 외부 접속 | 공유기 **포트포워딩** (외부 포트 → RPi IP:5000) |
+
+---
+
+## 17. 자주 틀리는 것 (기말)
+
+{: .주의 }
+> - `app.run(host="0.0.0.0")` 의 **host 빠뜨림** → 다른 기기에서 접속 안 됨
+> - HTML 은 **templates/**, CSS 는 **static/** (폴더 이름 오타)
+> - `request.args.get` 값은 **문자열** (`int()` 필요)
+> - `Address already in use` → 이전 Flask 가 살아 있음 → `ps -ef | grep` → `kill`
+> - `rc.local` 명령 끝 **`&`** 빠뜨림, `exit 0` **위에** 적기
+> - cron 은 **절대 경로**, shebang + `chmod +x`
+> - API `status_code` 조건은 **and** (`or` 는 항상 참), `base_date` 는 **오늘**
+> - MQTT `payload` 는 **bytes** → `.decode()` / 아두이노는 `(char)payload[0]`
+> - 내장 LED **LOW = 켜짐**, 외부 LED 는 HIGH = 켜짐
+> - 아두이노 `delay` 는 **ms**, 핫스팟은 **2.4GHz**
+> - `connect → loop_start → app.run` 순서 (`app.run` 이 맨 마지막)
