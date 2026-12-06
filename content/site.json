@@ -13,6 +13,8 @@
         { "file": "embedded/03-linux.md",          "title": "3. 리눅스 기초" },
         { "file": "embedded/04-circuit.md",        "title": "4. 전자회로 기초" },
         { "file": "embedded/05-gpio-sensor.md",    "title": "5. GPIO 및 센서 활용" },
+        { "file": "embedded/90-final-code.md",     "title": "기말 코드 전체 (~/final)" },
+        { "file": "embedded/91-final-notes.md",    "title": "기말 주요함수 정리 노트" },
         { "file": "embedded/98-code.md",           "title": "코드 모음" },
         { "file": "embedded/99-cheatsheet.md",     "title": "실기 치트시트" }
       ]

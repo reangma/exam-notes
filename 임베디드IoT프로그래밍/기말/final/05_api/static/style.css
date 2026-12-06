@@ -1,0 +1,20 @@
+body {
+    background-color: antiquewhite;
+}
+.container {                 /* 위아래 0, 좌우 auto → 가운데 정렬 */
+    width: 700px;
+    margin: 0 auto;
+    text-align: center;
+}
+.main {                      /* 자식 div 들을 가로로 나란히 */
+    display: flex;
+}
+.main div {                  /* 자식들이 공간을 1:1 로 나눔 */
+    flex: 1;
+}
+.main div button {
+    background-color: rgb(192, 114, 114);
+    width: 150px;
+    height: 80px;
+    border-radius: 10px;
+}

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>SENSOR</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>HOME SENSOR</h2>
+        </div>
+        <div class="main">
+            <div><button onclick="get_data('/distance')">Distance</button></div>
+            <div><button onclick="get_data('/ldr')">Light</button></div>
+            <div><button onclick="get_data('/led/on')">LED ON</button></div>
+            <div><button onclick="get_data('/led/off')">LED OFF</button></div>
+        </div>
+        <div id="result">
+        </div>
+    </div>
+    <script>
+        function get_data(path) {
+            fetch(path)
+                .then(response => response.text())
+                .then(data => {
+                    document.querySelector("#result").innerHTML = "<h1>" + data + "</h1>";
+                });
+        }
+    </script>
+</body>
+</html>

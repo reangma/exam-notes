@@ -1,0 +1,4 @@
+#!/bin/sh
+# 모든 모듈(flask, paho, requests, RPi.GPIO, spidev, OLED)이 깔린 파이썬으로 실행
+# 사용: ~/final/py 파일.py
+exec /home/semin/OLED/.venv/bin/python "$@"

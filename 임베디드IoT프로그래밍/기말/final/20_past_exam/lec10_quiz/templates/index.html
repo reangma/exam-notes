@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>HOMEWORK</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Current Temperature and Wind Speed</h2>
+            <!-- div 태그는 웹 페이지의 레이아웃(전제적인 틀)을 만들 때 사용됨-->
+        </div>
+        <div class="main">
+            <div>
+                <button onclick="get_temper()">Get Temperature</button>
+            </div>
+            <div>
+                <button onclick="get_wind_speed()">Get Wind Speed</button>
+            </div>
+        </div>
+        <div id="result">
+        </div>
+    </div>
+    <script>
+        function get_temper() {
+            fetch("/temp")
+                .then(response => response.text())
+                .then(data => {
+                    console.log(data);
+                    let result = document.querySelector("#result");
+                    result.innerHTML = "<h1>" + data + "</h1>";
+                });
+        }
+
+        function get_wind_speed() {
+            fetch("/wind")
+                .then(response => response.text())
+                .then(data => {
+                    console.log(data);
+                    let result = document.querySelector("#result");
+                    result.innerHTML = "<h1>" + data + "</h1>";
+                });
+        }
+    </script>
+</body>
+
+</html>

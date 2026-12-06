@@ -1,0 +1,27 @@
+body {
+    background-color: antiquewhite;
+}
+
+.container {
+    width: 700px;
+    margin: 0 auto;
+    /* 상하여백: 0, 좌우여백: auto */
+    text-align: center;
+}
+
+.main {
+    display: flex;
+    /* CSS의새로운레이아웃방식인flexbox 사용*/
+}
+
+/* 참고: https://d2.naver.com/helloworld/8540176 */
+.main div {
+    flex: 1;
+}
+
+.main div button {
+    background-color: rgb(192, 114, 114);
+    width: 150px;
+    height: 80px;
+    border-radius: 10px;
+}

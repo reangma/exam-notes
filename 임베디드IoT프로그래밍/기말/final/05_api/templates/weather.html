@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>WEATHER</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>Current Weather</h2>
+        </div>
+        <div class="main">
+            <div><button onclick="get_data('/temp')">Get Temperature</button></div>
+            <div><button onclick="get_data('/wind')">Get Wind Speed</button></div>
+            <div><button onclick="get_data('/humi')">Get Humidity</button></div>
+        </div>
+        <div id="result">
+        </div>
+    </div>
+    <script>
+        // 퀴즈 답안은 버튼마다 함수를 따로 만들었음 (get_temper, get_wind_speed) → 그것도 정답
+        function get_data(path) {
+            fetch(path)
+                .then(response => response.text())
+                .then(data => {
+                    console.log(data);
+                    let result = document.querySelector("#result");
+                    result.innerHTML = "<h1>" + data + "</h1>";
+                });
+        }
+    </script>
+</body>
+</html>
