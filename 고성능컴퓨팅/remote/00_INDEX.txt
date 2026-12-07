@@ -8,6 +8,7 @@
   ls mid final exam templates              ← 전체 파일
   head -n 3 mid/*.cu final/*.cu            ← 파일마다 첫 줄에 무엇인지 적혀 있음
   head -n 12 exam/p05_transpose.cu          ← 예상 문제는 맨 위 주석이 문제
+  ./run.sh exam/q/p05_transpose.cu          ← 빈칸(TODO) 문제 코드. 채워서 OK 나오면 정답
   grep -rl "atomicAdd" .                   ← 단어가 들어간 파일
   grep -rn "cudaMemcpyAsync" final/        ← 줄 번호까지
   grep -n "^// ──" snippets.cu             ← 코드 조각 목록
@@ -71,6 +72,7 @@
   NumPy vs CuPy ......................... final/lec12_02_cupy.py
 
  [예상 문제 — exam/]  문제는 각 파일 맨 위 주석, 해설은 사이트 "예상 문제" 페이지
+                      같은 이름의 exam/q/pXX 는 핵심을 // TODO 로 비운 연습용 문제 코드
   3D 그리드 + 3D 블록 배열 덧셈 ......... exam/p01_add3d.cu
   행렬 덧셈 레이아웃 5가지 비교 ......... exam/p02_layouts.cu
   3D 그리드·블록 → 전역 번호 ............ exam/p03_grid3d_tid.cu

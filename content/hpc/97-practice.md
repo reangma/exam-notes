@@ -6,10 +6,11 @@
 |---|---|---|
 | [Part 1 · 계산·출력 예측](#part-1-계산출력-예측-22문항) | C1~C22 | 인덱스·그리드·워프 수를 손으로 계산하기 |
 | [Part 2 · 코드 빈칸·버그 찾기](#part-2-코드-빈칸버그-찾기-16문항) | B1~B16 | API 인자 순서, 자주 틀리는 줄 고치기 |
-| [Part 3 · 실습 코딩](#part-3-실습-코딩-18문항) | P1~P18 | 여러 기법을 합친 완성 프로그램 짜기 |
+| [Part 3 · 실습 코딩](#part-3-실습-코딩-18문항) | P1~P18 | 빈칸 뚫린 **문제 코드**를 채워 서버에서 `OK` 받기 |
 
 {: .참고 }
 > - 문제 옆 `[n강]` 은 해당 내용이 있는 강입니다. 틀리면 그 강으로 돌아가세요.
+> - Part 3 은 문제마다 **문제 코드**(핵심만 `// TODO` 로 비운 완성 프로그램)가 있습니다. 서버에서 `~/hpc/run.sh exam/q/p05_transpose.cu` 처럼 돌리면 채우기 전엔 `WRONG`, 다 맞게 채우면 `OK` 가 나옵니다.
 > - Part 3 의 정답 코드는 전부 서버에서 바로 돌릴 수 있는 파일로 [GitHub `remote/exam`](https://github.com/reangma/exam-notes/tree/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam) 에 있습니다. `~/hpc/run.sh exam/p05_transpose.cu` 처럼 실행하면 CPU 결과와 비교해 `OK` / `WRONG` 을 찍습니다.
 > - 정답 코드는 로컬에 nvcc 가 없어 **컴파일 확인을 못 했습니다.** 서버에서 처음 돌릴 때 에러가 나면 그 줄을 고치면서 공부하면 됩니다.
 
@@ -615,9 +616,97 @@ out[col * ROWS + row] = in[row * COLS + col];
 {: .시험 }
 > 문제에서 "x, y, z 를 바꿔서" 라고 하면 **2 번과 3 번만 바뀝니다.** 인덱스 계산식(5 번)은 그대로입니다. 예: x → row 로 바꾸면 커널에서 `row` 와 `col` 의 줄만 맞바꾸고, 그리드의 `m` 과 `n` 을 맞바꿉니다.
 
-각 문제의 전체 정답 코드: `https://github.com/reangma/exam-notes/tree/main/고성능컴퓨팅/remote/exam/` 의 같은 번호 파일.
+풀이 방법: **문제 코드 (빈칸) 보기** 를 펼쳐 `exam/q/` 의 같은 파일을 서버에서 고친다 → `~/hpc/run.sh exam/q/pXX_….cu` 로 `OK` 가 나올 때까지 → 그다음 **정답 보기** 와 비교. 전체 정답 코드는 `exam/` 의 같은 이름 파일.
 
 **P1.** NX × NY × NZ = 256 × 256 × 64 float 배열 두 개를 더하라. **3D 그리드 + 3D 블록 `(8, 8, 8)`**, x 가 가장 안쪽 축. CPU 와 비교하고 커널 시간을 이벤트로 출력하라. `[7강·13강]`
+
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p01_add3d.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p01_add3d.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p01_add3d.cu
+// P01 [3D 인덱싱] 3차원 배열 덧셈: 3D 그리드 + 3D 블록
+// 문제: NX×NY×NZ = 256×256×64 float 배열 a, b 를 더해 c 에 저장하라.
+//       블록은 (8, 8, 8), 그리드는 각 축을 올림으로 계산. x 가 가장 안쪽(연속) 축.
+//       CPU 결과와 비교하고 커널 시간(이벤트)을 출력하라.
+// 실행: ~/hpc/run.sh exam/q/p01_add3d.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define NX 256
+#define NY 256
+#define NZ 64
+#define SIZE (NX * NY * NZ)
+
+__global__ void add3D(float *a, float *b, float *c)
+{
+    // TODO: 3D 전역 좌표 (x, y, z) → 범위 검사 → [z][y][x] 1차원 index 로 c = a + b
+}
+
+int main(void)
+{
+    size_t memsize = sizeof(float) * SIZE;
+    float *a, *b, *c, *hc;
+    float *da, *db, *dc;
+    float ms;
+    cudaEvent_t start, stop;
+
+    a  = (float *)malloc(memsize);
+    b  = (float *)malloc(memsize);
+    c  = (float *)malloc(memsize);
+    hc = (float *)malloc(memsize);
+    for (int i = 0; i < SIZE; i++) {
+        a[i] = rand() % 10;
+        b[i] = rand() % 10;
+    }
+
+    // CPU: z → y → x 순서 3중 루프
+    for (int z = 0; z < NZ; z++)
+        for (int y = 0; y < NY; y++)
+            for (int x = 0; x < NX; x++) {
+                int idx = z * (NY * NX) + y * NX + x;
+                hc[idx] = a[idx] + b[idx];
+            }
+
+    cudaMalloc(&da, memsize);
+    cudaMalloc(&db, memsize);
+    cudaMalloc(&dc, memsize);
+    cudaMemcpy(da, a, memsize, cudaMemcpyHostToDevice);
+    cudaMemcpy(db, b, memsize, cudaMemcpyHostToDevice);
+
+    // TODO: 블록 (8, 8, 8), 그리드는 각 축을 올림으로
+    dim3 dimBlock(1, 1, 1);
+    dim3 dimGrid(1, 1, 1);
+    printf("grid (%d, %d, %d)  block (%d, %d, %d)  total threads %d\n",
+           dimGrid.x, dimGrid.y, dimGrid.z, dimBlock.x, dimBlock.y, dimBlock.z,
+           dimGrid.x * dimGrid.y * dimGrid.z * dimBlock.x * dimBlock.y * dimBlock.z);
+
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+    cudaEventRecord(start);
+    add3D <<<dimGrid, dimBlock>>> (da, db, dc);
+    cudaEventRecord(stop);
+    cudaEventSynchronize(stop);
+    cudaEventElapsedTime(&ms, start, stop);
+    printf("kernel: %f ms\n", ms);
+
+    cudaMemcpy(c, dc, memsize, cudaMemcpyDeviceToHost);
+    printf("%s\n", memcmp(c, hc, memsize) == 0 ? "OK: same as CPU" : "WRONG");
+
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
+    cudaFree(da); cudaFree(db); cudaFree(dc);
+    free(a); free(b); free(c); free(hc);
+    return 0;
+}
+```
+
+</details>
 
 <details markdown="1"><summary>정답 보기</summary>
 
@@ -643,6 +732,152 @@ dim3 dimGrid(ceil((float)NX / dimBlock.x), ceil((float)NY / dimBlock.y), ceil((f
 
 **P2.** 4096 × 4096 행렬 덧셈을 **다섯 가지 레이아웃**으로 실행하고 시간을 비교하라: (1) 1D+1D 원소 하나 (2) 1D+1D 스레드가 열 하나를 for (3) 2D 그리드+1D 블록 (4) 2D+2D x → col (5) 2D+2D x → row. `[7강·12강]`
 
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p02_layouts.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p02_layouts.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p02_layouts.cu
+// P02 [레이아웃 비교] 행렬 덧셈을 5가지 스레드 레이아웃으로 실행하고 시간 비교
+// 문제: ROW×COL = 4096×4096 float 행렬 덧셈을 아래 5가지로 각각 실행하고
+//       커널 시간(이벤트)과 정답 여부를 한 줄씩 출력하라.
+//   (1) 1D 그리드 + 1D 블록, 스레드 하나가 원소 하나 (index = 전역 번호)
+//   (2) 1D 그리드 + 1D 블록, 스레드 하나가 열 하나를 for 로 (lec05_03)
+//   (3) 2D 그리드 + 1D 블록 (lec05_04)
+//   (4) 2D 그리드 + 2D 블록, x → col (lec05_05)
+//   (5) 2D 그리드 + 2D 블록, x → row (coalescing 깨짐)
+// 실행: ~/hpc/run.sh exam/q/p02_layouts.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define ROW_SIZE 4096
+#define COL_SIZE 4096
+#define MAT_SIZE (ROW_SIZE * COL_SIZE)
+
+cudaEvent_t evStart, evStop;
+void tic(void) { cudaEventRecord(evStart); }
+float toc(void)
+{
+    float ms;
+    cudaEventRecord(evStop);
+    cudaEventSynchronize(evStop);
+    cudaEventElapsedTime(&ms, evStart, evStop);
+    return ms;
+}
+
+// (1) 원소 하나 = 스레드 하나, 1D
+__global__ void add1D(float *a, float *b, float *c)
+{
+    // TODO: index = 전역 번호, 범위 검사
+}
+
+// (2) 스레드 하나가 열(col) 하나 전체
+__global__ void addColLoop(float *a, float *b, float *c)
+{
+    // TODO: col = 전역 번호, row 를 for 로 돌며 c[row][col]
+}
+
+// (3) 2D 그리드 + 1D 블록 : row = blockIdx.y
+__global__ void add2DGrid1DBlock(float *a, float *b, float *c)
+{
+    // TODO: col 은 x 축, row 는 blockIdx.y
+}
+
+// (4) 2D + 2D, x → col
+__global__ void add2D_xcol(float *a, float *b, float *c)
+{
+    // TODO: x → col, y → row
+}
+
+// (5) 2D + 2D, x → row
+__global__ void add2D_xrow(float *a, float *b, float *c)
+{
+    // TODO: x → row, y → col
+}
+
+float *c, *hc, *dc;
+size_t memsize = sizeof(float) * MAT_SIZE;
+
+void report(const char *label, float ms)
+{
+    cudaMemcpy(c, dc, memsize, cudaMemcpyDeviceToHost);
+    printf("%-36s %9.3f ms  %s\n", label, ms, memcmp(c, hc, memsize) == 0 ? "OK" : "WRONG");
+    cudaMemset(dc, 0, memsize);              // 다음 방식 검사를 위해 지움
+}
+
+int main(void)
+{
+    float *a, *b, *da, *db;
+
+    a  = (float *)malloc(memsize);
+    b  = (float *)malloc(memsize);
+    c  = (float *)malloc(memsize);
+    hc = (float *)malloc(memsize);
+    for (int i = 0; i < MAT_SIZE; i++) {
+        a[i] = rand() % 10;
+        b[i] = rand() % 10;
+    }
+    for (int i = 0; i < MAT_SIZE; i++)
+        hc[i] = a[i] + b[i];
+
+    cudaMalloc(&da, memsize);
+    cudaMalloc(&db, memsize);
+    cudaMalloc(&dc, memsize);
+    cudaMemcpy(da, a, memsize, cudaMemcpyHostToDevice);
+    cudaMemcpy(db, b, memsize, cudaMemcpyHostToDevice);
+    cudaMemset(dc, 0, memsize);
+    cudaEventCreate(&evStart);
+    cudaEventCreate(&evStop);
+
+    add1D <<<1, 32>>> (da, db, dc);           // 워밍업 (첫 커널의 초기화 시간 제외)
+    cudaDeviceSynchronize();
+    cudaMemset(dc, 0, memsize);
+
+    {   // (1)
+        dim3 block(256, 1, 1);
+        dim3 grid(1, 1, 1);   // TODO
+        tic(); add1D <<<grid, block>>> (da, db, dc);
+        report("(1) 1D grid + 1D block, 1 elem", toc());
+    }
+    {   // (2)
+        dim3 block(32, 1, 1);
+        dim3 grid(1, 1, 1);   // TODO
+        tic(); addColLoop <<<grid, block>>> (da, db, dc);
+        report("(2) 1D grid + 1D block, col loop", toc());
+    }
+    {   // (3)
+        dim3 block(32, 1, 1);
+        dim3 grid(1, 1, 1);   // TODO
+        tic(); add2DGrid1DBlock <<<grid, block>>> (da, db, dc);
+        report("(3) 2D grid + 1D block", toc());
+    }
+    {   // (4)
+        dim3 block(32, 32, 1);
+        dim3 grid(1, 1, 1);   // TODO
+        tic(); add2D_xcol <<<grid, block>>> (da, db, dc);
+        report("(4) 2D grid + 2D block, x -> col", toc());
+    }
+    {   // (5)
+        dim3 block(32, 32, 1);
+        dim3 grid(1, 1, 1);   // TODO: 그리드 x 축이 무엇을 덮는가?
+        tic(); add2D_xrow <<<grid, block>>> (da, db, dc);
+        report("(5) 2D grid + 2D block, x -> row", toc());
+    }
+
+    cudaEventDestroy(evStart);
+    cudaEventDestroy(evStop);
+    cudaFree(da); cudaFree(db); cudaFree(dc);
+    free(a); free(b); free(c); free(hc);
+    return 0;
+}
+```
+
+</details>
+
 <details markdown="1"><summary>정답 보기</summary>
 
 ```c
@@ -666,6 +901,76 @@ if (col < COL_SIZE)
 
 **P3.** 1차원 int 배열 N = 2²⁴ 개의 합을 **3D 그리드 `(64, 32, gz)` + 3D 블록 `(8, 8, 4)`** 로 처리하라. 블록 안 번호 → 블록 번호 → 전역 번호 순으로 구할 것. `[7강]`
 
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p03_grid3d_tid.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p03_grid3d_tid.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p03_grid3d_tid.cu
+// P03 [3D 전역 번호] 1차원 배열을 3D 그리드 + 3D 블록으로 처리 (lec05_01.cuh 의 GRID_3D_TID)
+// 문제: N = 2^24 개의 int 벡터합을 블록 (8, 8, 4), 그리드 (64, 32, gz) 로 처리하라.
+//       gz 는 전체 스레드 수가 N 이상이 되도록 계산한다.
+//       커널에서 3D 블록 안의 번호 → 3D 그리드 안의 블록 번호 → 전역 번호 순으로 구하라.
+// 실행: ~/hpc/run.sh exam/q/p03_grid3d_tid.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define NUM_DATA (1 << 24)
+
+__global__ void vecAdd(int *a, int *b, int *c)
+{
+    // TODO: 블록 안 번호 → 그리드 안 블록 번호 → 전역 번호 gid, 범위 검사
+}
+
+int main(void)
+{
+    size_t memsize = sizeof(int) * NUM_DATA;
+    int *a, *b, *c, *hc, *da, *db, *dc;
+
+    a  = (int *)malloc(memsize);
+    b  = (int *)malloc(memsize);
+    c  = (int *)malloc(memsize);
+    hc = (int *)malloc(memsize);
+    for (int i = 0; i < NUM_DATA; i++) {
+        a[i] = rand() % 10;
+        b[i] = rand() % 10;
+        hc[i] = a[i] + b[i];
+    }
+
+    cudaMalloc(&da, memsize);
+    cudaMalloc(&db, memsize);
+    cudaMalloc(&dc, memsize);
+    cudaMemcpy(da, a, memsize, cudaMemcpyHostToDevice);
+    cudaMemcpy(db, b, memsize, cudaMemcpyHostToDevice);
+    cudaMemset(dc, 0, memsize);
+
+    dim3 dimBlock(8, 8, 4);                                       // 256 threads
+    int threadsPerBlock = dimBlock.x * dimBlock.y * dimBlock.z;
+    int gx = 64, gy = 32;
+    int gz = 1;   // TODO: 전체 스레드 수가 NUM_DATA 이상이 되도록
+    dim3 dimGrid(gx, gy, gz);
+    printf("grid (%d, %d, %d)  block (%d, %d, %d)  total threads %ld (N = %d)\n",
+           dimGrid.x, dimGrid.y, dimGrid.z, dimBlock.x, dimBlock.y, dimBlock.z,
+           (long)gx * gy * gz * threadsPerBlock, NUM_DATA);
+
+    vecAdd <<<dimGrid, dimBlock>>> (da, db, dc);
+    cudaDeviceSynchronize();
+
+    cudaMemcpy(c, dc, memsize, cudaMemcpyDeviceToHost);
+    printf("%s\n", memcmp(c, hc, memsize) == 0 ? "OK: same as CPU" : "WRONG");
+
+    cudaFree(da); cudaFree(db); cudaFree(dc);
+    free(a); free(b); free(c); free(hc);
+    return 0;
+}
+```
+
+</details>
+
 <details markdown="1"><summary>정답 보기</summary>
 
 ```c
@@ -682,6 +987,50 @@ int gz = ceil((float)NUM_DATA / (float)(256 * 64 * 32));   // = 32
 </details>
 
 **P4.** 그리드 `(2, 1, 1)`, 블록 `(8, 4, 2)` 에서 **각 워프의 첫 스레드만** 블록 번호·워프 번호·threadIdx 를 출력하고, 전체 워프 수를 atomicAdd 로 세라. `[8강·13강]`
+
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p04_warp_id.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p04_warp_id.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p04_warp_id.cu
+// P04 [워프 번호] 3D 블록에서 워프 나누기
+// 문제: 그리드 (2, 1, 1), 블록 (8, 4, 2) 으로 커널을 실행한다.
+//       각 스레드의 블록 안 번호 tid, 워프 번호 warpID = tid / 32, lane = tid % 32 를 구하고
+//       각 워프의 첫 스레드(lane 0)만 "blockIdx.x, warpID, threadIdx(x, y, z)" 를 출력하라.
+//       또 전체 워프 수를 atomicAdd 로 세어 host 에서 출력하라.
+// 예상: 블록당 64 스레드 → 워프 2개. 워프 1 의 첫 스레드는 tid 32 = (x 0, y 0, z 1)
+// 실행: ~/hpc/run.sh exam/q/p04_warp_id.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+
+__global__ void warpInfo(int *numWarps)
+{
+    // TODO: tid (블록 안 1D 번호), warpID, lane → lane 0 만 printf + atomicAdd(numWarps, 1)
+}
+
+int main(void)
+{
+    int numWarps = 0, *dNumWarps;
+    cudaMalloc(&dNumWarps, sizeof(int));
+    cudaMemset(dNumWarps, 0, sizeof(int));
+
+    dim3 dimGrid(2, 1, 1);
+    dim3 dimBlock(8, 4, 2);
+    warpInfo <<<dimGrid, dimBlock>>> (dNumWarps);
+    cudaDeviceSynchronize();
+
+    cudaMemcpy(&numWarps, dNumWarps, sizeof(int), cudaMemcpyDeviceToHost);
+    printf("total warps: %d (expected %d)\n", numWarps,
+           dimGrid.x * dimGrid.y * dimGrid.z * ((dimBlock.x * dimBlock.y * dimBlock.z + 31) / 32));
+
+    cudaFree(dNumWarps);
+    return 0;
+}
+```
+
+</details>
 
 <details markdown="1"><summary>정답 보기</summary>
 
@@ -700,6 +1049,120 @@ if (lane == 0) {
 </details>
 
 **P5.** 3000 × 5000 행렬을 **전치**하라. (1) naive x → col (2) naive x → row (3) shared 32×32 타일 (4) 타일 32×33 (패딩). `[10강·12강]`
+
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p05_transpose.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p05_transpose.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p05_transpose.cu
+// P05 [2D + shared + coalescing] 행렬 전치 (정사각형이 아니고 블록 크기의 배수도 아님)
+// 문제: ROWS×COLS = 3000×5000 float 행렬 in 을 전치해 out (COLS×ROWS) 에 저장하라.
+//   (1) naive, x → in 의 col  : 읽기는 coalesced, 쓰기는 stride ROWS
+//   (2) naive, x → in 의 row  : 쓰기는 coalesced, 읽기는 stride COLS
+//   (3) shared tile 32×32     : 읽기/쓰기 모두 coalesced (블록 안에서 shared 로 뒤집기)
+//   (4) shared tile 32×33     : (3) + 패딩으로 shared memory bank conflict 제거
+//   네 방식의 커널 시간(이벤트)과 정답 여부를 출력하라.
+// 실행: ~/hpc/run.sh exam/q/p05_transpose.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define ROWS 3000
+#define COLS 5000
+#define TILE 32
+
+// (1) x → col : in[row][col] 을 out[col][row] 로
+__global__ void transposeNaiveRead(float *in, float *out)
+{
+    // TODO: x → in 의 col, y → in 의 row
+}
+
+// (2) x → row : 이웃 스레드가 out 의 이웃 칸에 쓴다
+__global__ void transposeNaiveWrite(float *in, float *out)
+{
+    // TODO: x → in 의 row, y → in 의 col
+}
+
+// (3) shared memory 타일 (패딩 없음)
+__global__ void transposeShared(float *in, float *out)
+{
+    // TODO: __shared__ tile[TILE][TILE] 에 가로로 읽기 → __syncthreads → 블록 위치를 뒤집어 가로로 쓰기
+}
+
+// (4) 패딩: 한 열을 읽을 때 32개 스레드가 서로 다른 bank 에 접근
+__global__ void transposeSharedPad(float *in, float *out)
+{
+    // TODO: (3) 과 같고 tile 크기만 [TILE][TILE + 1]
+}
+
+cudaEvent_t evStart, evStop;
+void tic(void) { cudaEventRecord(evStart); }
+float toc(void)
+{
+    float ms;
+    cudaEventRecord(evStop);
+    cudaEventSynchronize(evStop);
+    cudaEventElapsedTime(&ms, evStart, evStop);
+    return ms;
+}
+
+float *out, *hOut, *dOut;
+size_t memsize = sizeof(float) * ROWS * COLS;
+
+void report(const char *label, float ms)
+{
+    cudaMemcpy(out, dOut, memsize, cudaMemcpyDeviceToHost);
+    printf("%-28s %9.3f ms  %s\n", label, ms, memcmp(out, hOut, memsize) == 0 ? "OK" : "WRONG");
+    cudaMemset(dOut, 0, memsize);
+}
+
+int main(void)
+{
+    float *in, *dIn;
+
+    in   = (float *)malloc(memsize);
+    out  = (float *)malloc(memsize);
+    hOut = (float *)malloc(memsize);
+    for (int i = 0; i < ROWS * COLS; i++)
+        in[i] = rand() % 100;
+
+    for (int r = 0; r < ROWS; r++)                      // CPU 전치
+        for (int c = 0; c < COLS; c++)
+            hOut[c * ROWS + r] = in[r * COLS + c];
+
+    cudaMalloc(&dIn, memsize);
+    cudaMalloc(&dOut, memsize);
+    cudaMemcpy(dIn, in, memsize, cudaMemcpyHostToDevice);
+    cudaMemset(dOut, 0, memsize);
+    cudaEventCreate(&evStart);
+    cudaEventCreate(&evStop);
+
+    dim3 block(TILE, TILE, 1);                                           // 1024 threads
+    dim3 gridX2Col(1, 1, 1);   // TODO: 그리드 x 축이 COLS 를 덮게
+    dim3 gridX2Row(1, 1, 1);   // TODO: 그리드 x 축이 ROWS 를 덮게
+
+    transposeNaiveRead <<<gridX2Col, block>>> (dIn, dOut);   // 워밍업
+    cudaDeviceSynchronize();
+    cudaMemset(dOut, 0, memsize);
+
+    tic(); transposeNaiveRead  <<<gridX2Col, block>>> (dIn, dOut); report("(1) naive, x -> col", toc());
+    tic(); transposeNaiveWrite <<<gridX2Row, block>>> (dIn, dOut); report("(2) naive, x -> row", toc());
+    tic(); transposeShared     <<<gridX2Col, block>>> (dIn, dOut); report("(3) shared 32x32", toc());
+    tic(); transposeSharedPad  <<<gridX2Col, block>>> (dIn, dOut); report("(4) shared 32x33 (pad)", toc());
+
+    cudaEventDestroy(evStart);
+    cudaEventDestroy(evStop);
+    cudaFree(dIn); cudaFree(dOut);
+    free(in); free(out); free(hOut);
+    return 0;
+}
+```
+
+</details>
 
 <details markdown="1"><summary>정답 보기</summary>
 
@@ -729,6 +1192,98 @@ __global__ void transposeSharedPad(float *in, float *out)
 
 **P6.** y = A·x (A: 8192 × 4096) 를 (1) 스레드 하나가 행 하나 (2) **블록 하나가 행 하나 + shared 트리 리덕션** 으로 구하라. `[10강·12강]`
 
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p06_matvec.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p06_matvec.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p06_matvec.cu
+// P06 [행렬-벡터 곱 + shared 리덕션] y = A·x  (A: M×N, x: N, y: M)
+// 문제: (1) 스레드 하나가 행 하나를 맡는 커널 (1D 그리드)
+//       (2) 블록 하나가 행 하나를 맡고, 블록 안 256 스레드가 나눠 더한 뒤 shared memory 로 합치는 커널
+//       두 방식의 시간과 정답 여부를 출력하라. 값은 0~9 정수라 float 이어도 오차가 없다.
+// 포인트: (1) 은 같은 워프의 스레드가 A 를 N 칸 간격으로 읽어 coalescing 이 깨진다.
+//         (2) 는 이웃 스레드가 같은 행의 이웃 칸을 읽는다 (coalesced).
+// 실행: ~/hpc/run.sh exam/q/p06_matvec.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define M 8192
+#define N 4096
+#define BLOCK 256          // (2) 에서 2의 거듭제곱이어야 리덕션이 맞다
+
+__global__ void matVecRow(float *A, float *x, float *y)
+{
+    // TODO: 스레드 하나 = 행 하나, for 로 N 개 곱해서 더하기
+}
+
+__global__ void matVecBlock(float *A, float *x, float *y)
+{
+    // TODO: 블록 하나 = 행 하나: j = tid 부터 blockDim.x 씩 건너뛰며 부분합 → __shared__ part[BLOCK] → 트리 리덕션 → tid 0 이 y[row]
+}
+
+int main(void)
+{
+    float *A, *x, *y, *hy, *dA, *dx, *dy;
+    float ms;
+    cudaEvent_t start, stop;
+
+    A  = (float *)malloc(sizeof(float) * M * N);
+    x  = (float *)malloc(sizeof(float) * N);
+    y  = (float *)malloc(sizeof(float) * M);
+    hy = (float *)malloc(sizeof(float) * M);
+    for (int i = 0; i < M * N; i++) A[i] = rand() % 10;
+    for (int j = 0; j < N; j++)     x[j] = rand() % 10;
+
+    for (int i = 0; i < M; i++) {                 // CPU
+        float sum = 0;
+        for (int j = 0; j < N; j++)
+            sum += A[i * N + j] * x[j];
+        hy[i] = sum;
+    }
+
+    cudaMalloc(&dA, sizeof(float) * M * N);
+    cudaMalloc(&dx, sizeof(float) * N);
+    cudaMalloc(&dy, sizeof(float) * M);
+    cudaMemcpy(dA, A, sizeof(float) * M * N, cudaMemcpyHostToDevice);
+    cudaMemcpy(dx, x, sizeof(float) * N, cudaMemcpyHostToDevice);
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    // (1)
+    cudaMemset(dy, 0, sizeof(float) * M);
+    cudaEventRecord(start);
+    matVecRow <<<1, 1>>> (dA, dx, dy);      // TODO: 그리드, 블록
+    cudaEventRecord(stop);
+    cudaEventSynchronize(stop);
+    cudaEventElapsedTime(&ms, start, stop);
+    cudaMemcpy(y, dy, sizeof(float) * M, cudaMemcpyDeviceToHost);
+    printf("(1) thread per row : %9.3f ms  %s\n", ms, memcmp(y, hy, sizeof(float) * M) == 0 ? "OK" : "WRONG");
+
+    // (2)
+    cudaMemset(dy, 0, sizeof(float) * M);
+    cudaEventRecord(start);
+    matVecBlock <<<1, 1>>> (dA, dx, dy);    // TODO: 그리드, 블록
+    cudaEventRecord(stop);
+    cudaEventSynchronize(stop);
+    cudaEventElapsedTime(&ms, start, stop);
+    cudaMemcpy(y, dy, sizeof(float) * M, cudaMemcpyDeviceToHost);
+    printf("(2) block per row  : %9.3f ms  %s\n", ms, memcmp(y, hy, sizeof(float) * M) == 0 ? "OK" : "WRONG");
+
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
+    cudaFree(dA); cudaFree(dx); cudaFree(dy);
+    free(A); free(x); free(y); free(hy);
+    return 0;
+}
+```
+
+</details>
+
 <details markdown="1"><summary>정답 보기</summary>
 
 ```c
@@ -756,6 +1311,88 @@ __global__ void matVecBlock(float *A, float *x, float *y)
 
 **P7.** 2²⁴ 개 int 의 **합**을 (1) global atomicAdd (2) shared atomicAdd + 블록 대표 (3) shared 트리 리덕션 + 블록 대표 로 구하고 시간을 비교하라. `[13강]`
 
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p07_reduce_sum.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p07_reduce_sum.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p07_reduce_sum.cu
+// P07 [atomic + shared 리덕션] 배열 전체 합 구하기
+// 문제: N = 2^24 개의 int (0~9) 의 합을 세 가지로 구하고 시간과 정답 여부를 출력하라.
+//   (1) 모든 스레드가 global 변수 하나에 atomicAdd           → 2^24 번 충돌
+//   (2) 블록마다 shared 변수에 atomicAdd, 블록 대표만 global 에 atomicAdd  (lec11_02 방식)
+//   (3) 블록마다 shared 배열로 트리 리덕션, 블록 대표만 global 에 atomicAdd
+// 실행: ~/hpc/run.sh exam/q/p07_reduce_sum.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+
+#define N (1 << 24)
+#define BLOCK 256
+
+__global__ void sumAtomicGlobal(int *a, int *sum)
+{
+    // TODO: 모든 스레드가 global sum 에 atomicAdd
+}
+
+__global__ void sumAtomicShared(int *a, int *sum)
+{
+    // TODO: __shared__ int blockSum: 0 으로 초기화 → 블록 안 atomicAdd → 대표 스레드가 global 에 atomicAdd (__syncthreads 위치 주의)
+}
+
+__global__ void sumTree(int *a, int *sum)
+{
+    // TODO: __shared__ part[BLOCK] (범위 밖은 0) → stride 를 반씩 줄이는 트리 리덕션 → tid 0 이 atomicAdd
+}
+
+int main(void)
+{
+    int *a, *da, *dsum;
+    int sum, hsum = 0;
+    float ms;
+    cudaEvent_t start, stop;
+
+    a = (int *)malloc(sizeof(int) * N);
+    for (int i = 0; i < N; i++) {
+        a[i] = rand() % 10;
+        hsum += a[i];
+    }
+    printf("CPU sum = %d\n", hsum);
+
+    cudaMalloc(&da, sizeof(int) * N);
+    cudaMalloc(&dsum, sizeof(int));
+    cudaMemcpy(da, a, sizeof(int) * N, cudaMemcpyHostToDevice);
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    int numBlock = 1;   // TODO
+    const char *label[3] = {"(1) atomic global", "(2) atomic shared", "(3) tree + atomic"};
+
+    for (int v = 0; v < 3; v++) {
+        cudaMemset(dsum, 0, sizeof(int));          // 매번 0 으로 초기화
+        cudaEventRecord(start);
+        if (v == 0) sumAtomicGlobal <<<numBlock, BLOCK>>> (da, dsum);
+        if (v == 1) sumAtomicShared <<<numBlock, BLOCK>>> (da, dsum);
+        if (v == 2) sumTree         <<<numBlock, BLOCK>>> (da, dsum);
+        cudaEventRecord(stop);
+        cudaEventSynchronize(stop);
+        cudaEventElapsedTime(&ms, start, stop);
+        cudaMemcpy(&sum, dsum, sizeof(int), cudaMemcpyDeviceToHost);
+        printf("%-20s %9.3f ms  sum = %d  %s\n", label[v], ms, sum, sum == hsum ? "OK" : "WRONG");
+    }
+
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
+    cudaFree(da); cudaFree(dsum);
+    free(a);
+    return 0;
+}
+```
+
+</details>
+
 <details markdown="1"><summary>정답 보기</summary>
 
 ```c
@@ -779,6 +1416,88 @@ global 원자 연산 횟수: (1) 2²⁴ 번 → (2)(3) 블록 수 65536 번. 매
 </details>
 
 **P8.** 4000 × 3000 이미지(값 0~255) 의 **히스토그램**을 2D 블록 `(32, 8)` 로 구하라. (1) global atomicAdd (2) 블록별 shared 히스토그램 후 합치기. `[13강]`
+
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p08_histogram.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p08_histogram.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p08_histogram.cu
+// P08 [2D 인덱싱 + atomic + shared] 이미지 히스토그램
+// 문제: H×W = 4000×3000 int 이미지 (값 0~255) 의 히스토그램 (bin 256개) 을 구하라.
+//       블록 (32, 8), 그리드는 올림. x → col.
+//   (1) global hist 에 바로 atomicAdd
+//   (2) 블록마다 shared hist[256] 에 atomicAdd 후, 블록 끝에 global 로 합치기
+// 포인트: 블록 스레드 수(256) 와 bin 수(256) 가 같지 않아도 되도록 for 로 초기화/합치기.
+// 실행: ~/hpc/run.sh exam/q/p08_histogram.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define H 4000
+#define W 3000
+#define NUM_BIN 256
+
+__global__ void histGlobal(int *img, int *hist)
+{
+    // TODO: x → col, y → row, 범위 검사 후 hist[값] 에 atomicAdd
+}
+
+__global__ void histShared(int *img, int *hist)
+{
+    // TODO: __shared__ sh[NUM_BIN]: (1) for 로 0 초기화 (2) 블록 안에서 atomicAdd (3) for 로 global 에 합치기. 사이사이 __syncthreads
+}
+
+int main(void)
+{
+    int *img, *hist, *hHist, *dImg, *dHist;
+    float ms;
+    cudaEvent_t start, stop;
+
+    img   = (int *)malloc(sizeof(int) * H * W);
+    hist  = (int *)malloc(sizeof(int) * NUM_BIN);
+    hHist = (int *)malloc(sizeof(int) * NUM_BIN);
+    memset(hHist, 0, sizeof(int) * NUM_BIN);
+    for (int i = 0; i < H * W; i++) {
+        img[i] = rand() % 256;
+        hHist[img[i]]++;
+    }
+
+    cudaMalloc(&dImg, sizeof(int) * H * W);
+    cudaMalloc(&dHist, sizeof(int) * NUM_BIN);
+    cudaMemcpy(dImg, img, sizeof(int) * H * W, cudaMemcpyHostToDevice);
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    dim3 block(32, 8, 1);
+    dim3 grid(1, 1, 1);   // TODO
+
+    for (int v = 0; v < 2; v++) {
+        cudaMemset(dHist, 0, sizeof(int) * NUM_BIN);
+        cudaEventRecord(start);
+        if (v == 0) histGlobal <<<grid, block>>> (dImg, dHist);
+        else        histShared <<<grid, block>>> (dImg, dHist);
+        cudaEventRecord(stop);
+        cudaEventSynchronize(stop);
+        cudaEventElapsedTime(&ms, start, stop);
+        cudaMemcpy(hist, dHist, sizeof(int) * NUM_BIN, cudaMemcpyDeviceToHost);
+        printf("%s : %9.3f ms  %s\n", v == 0 ? "(1) global atomic" : "(2) shared atomic",
+               ms, memcmp(hist, hHist, sizeof(int) * NUM_BIN) == 0 ? "OK" : "WRONG");
+    }
+    printf("hist[0] = %d, hist[255] = %d (평균 %d 근처)\n", hist[0], hist[255], H * W / NUM_BIN);
+
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
+    cudaFree(dImg); cudaFree(dHist);
+    free(img); free(hist); free(hHist);
+    return 0;
+}
+```
+
+</details>
 
 <details markdown="1"><summary>정답 보기</summary>
 
@@ -806,6 +1525,100 @@ __global__ void histShared(int *img, int *hist)
 
 **P9.** m = 1000, k = 700, n = 1500 (**정사각형 아님, 16 의 배수 아님**) 행렬곱을 global / shared 두 커널로 계산하고 [H→D / 커널 / D→H] 시간을 이벤트 4 개로 나눠 재라. `[9강·11강·13강]`
 
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p09_matmul_mnk.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p09_matmul_mnk.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p09_matmul_mnk.cu
+// P09 [행렬곱 종합] m, n, k 가 모두 다르고 블록 크기의 배수도 아닌 행렬곱: global vs shared
+// 문제: A(m×k) · B(k×n) = C(m×n), m = 1000, k = 700, n = 1500, BLOCK_SIZE 16.
+//   (1) lec07_01 global memory 커널
+//   (2) lec09_01 shared memory 타일링 커널 (경계 밖은 0 으로 채우기)
+//   CPU 결과와 비교하고, 각 GPU 방식의 [H→D 복사 / 커널 / D→H 복사] 시간을 이벤트로 출력하라.
+// 포인트: 값을 0~9 정수로 넣으면 합이 최대 700×81 = 56700 으로 float 에서 정확 → FMA 가 있어도 memcmp 일치.
+//         소수(0.00~9.99)로 바꾸면 FMA 때문에 달라진다 → max error 로 확인.
+// 실행: ~/hpc/run.sh exam/q/p09_matmul_mnk.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define BLOCK_SIZE 16
+
+__global__ void matMulGlobal(float *A, float *B, float *C, int m, int n, int k)
+{
+    // TODO: x → col, y → row, C[row][col] = Σ A[row][o]·B[o][col]  (A: m×k, B: k×n)
+}
+
+__global__ void matMulShared(float *A, float *B, float *C, int m, int n, int k)
+{
+    // TODO: subA, subB [BLOCK_SIZE][BLOCK_SIZE] 타일을 k 방향으로 이동하며: 경계 밖은 0 → __syncthreads → 부분곱 → __syncthreads. 쓰기만 범위 검사
+}
+
+int main(void)
+{
+    int m = 1000, k = 700, n = 1500;
+    int sizeA = m * k, sizeB = k * n, sizeC = m * n;
+    float *A, *B, *C, *hC, *dA, *dB, *dC;
+    float tH2D, tKernel, tD2H;
+    cudaEvent_t e0, e1, e2, e3;
+
+    A  = (float *)malloc(sizeof(float) * sizeA);
+    B  = (float *)malloc(sizeof(float) * sizeB);
+    C  = (float *)malloc(sizeof(float) * sizeC);
+    hC = (float *)malloc(sizeof(float) * sizeC);
+    memset(hC, 0, sizeof(float) * sizeC);
+    for (int i = 0; i < sizeA; i++) A[i] = rand() % 10;
+    for (int i = 0; i < sizeB; i++) B[i] = rand() % 10;
+
+    for (int row = 0; row < m; row++)
+        for (int col = 0; col < n; col++)
+            for (int offset = 0; offset < k; offset++)
+                hC[row * n + col] += A[row * k + offset] * B[offset * n + col];
+
+    cudaMalloc(&dA, sizeof(float) * sizeA);
+    cudaMalloc(&dB, sizeof(float) * sizeB);
+    cudaMalloc(&dC, sizeof(float) * sizeC);
+    cudaEventCreate(&e0); cudaEventCreate(&e1);
+    cudaEventCreate(&e2); cudaEventCreate(&e3);
+
+    dim3 dimBlock(BLOCK_SIZE, BLOCK_SIZE, 1);
+    dim3 dimGrid(1, 1, 1);   // TODO
+    printf("grid (%d, %d)  block (%d, %d)  -> 스레드 %d 개 중 %d 개만 C 를 계산\n",
+           dimGrid.x, dimGrid.y, dimBlock.x, dimBlock.y,
+           dimGrid.x * dimGrid.y * BLOCK_SIZE * BLOCK_SIZE, sizeC);
+
+    for (int v = 0; v < 2; v++) {
+        cudaMemset(dC, 0, sizeof(float) * sizeC);
+        // TODO: 이벤트 e0~e3 를 끼워 넣어 tH2D, tKernel, tD2H 를 재라
+        cudaMemcpy(dA, A, sizeof(float) * sizeA, cudaMemcpyHostToDevice);
+        cudaMemcpy(dB, B, sizeof(float) * sizeB, cudaMemcpyHostToDevice);
+        if (v == 0) matMulGlobal <<<dimGrid, dimBlock>>> (dA, dB, dC, m, n, k);
+        else        matMulShared <<<dimGrid, dimBlock>>> (dA, dB, dC, m, n, k);
+        cudaMemcpy(C, dC, sizeof(float) * sizeC, cudaMemcpyDeviceToHost);
+        tH2D = tKernel = tD2H = 0;
+
+        float maxErr = 0;
+        for (int i = 0; i < sizeC; i++)
+            maxErr = fmaxf(maxErr, fabsf(C[i] - hC[i]));
+        printf("%s  H2D %7.3f | kernel %8.3f | D2H %7.3f ms  memcmp %s, max error %g\n",
+               v == 0 ? "(1) global" : "(2) shared", tH2D, tKernel, tD2H,
+               memcmp(C, hC, sizeof(float) * sizeC) == 0 ? "same" : "diff", maxErr);
+    }
+
+    cudaEventDestroy(e0); cudaEventDestroy(e1);
+    cudaEventDestroy(e2); cudaEventDestroy(e3);
+    cudaFree(dA); cudaFree(dB); cudaFree(dC);
+    free(A); free(B); free(C); free(hC);
+    return 0;
+}
+```
+
+</details>
+
 <details markdown="1"><summary>정답 보기</summary>
 
 ```c
@@ -830,6 +1643,102 @@ cudaEventElapsedTime(&tD2H, e2, e3);
 
 **P10.** 1024³ 행렬곱을 **블록 모양** `(16,16) (32,8) (8,32) (32,32) (64,4) (4,64)` 와 **x → row** `(16,16) (32,32)` 로 바꿔가며 시간을 재라. 그리드는 블록 모양에 맞춰 매번 계산한다. `[8강·12강]`
 
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p10_matmul_blockshape.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p10_matmul_blockshape.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p10_matmul_blockshape.cu
+// P10 [블록 모양 + x/y 매핑] 같은 global 행렬곱을 블록 모양과 축 매핑만 바꿔 비교
+// 문제: m = n = k = 1024 행렬곱을
+//   x → col 커널로 블록 (16,16) (32,8) (8,32) (32,32) (64,4) (4,64)
+//   x → row 커널로 블록 (16,16) (32,32)
+//   에서 실행하고 커널 시간과 정답 여부를 출력하라. 그리드는 블록 모양에 맞춰 매번 다시 계산한다.
+// 예상: x → col 에서 blockDim.x 가 32 이상이면 워프 하나가 B 와 C 의 한 행을 연속으로 접근 → 빠름.
+//       blockDim.x 가 4, 8 이면 워프가 여러 행에 걸쳐 쪼개져 느려지고, x → row 는 가장 느리다.
+// 실행: ~/hpc/run.sh exam/q/p10_matmul_blockshape.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+__global__ void matMulXCol(float *A, float *B, float *C, int m, int n, int k)
+{
+    // TODO: x → col, y → row
+}
+
+__global__ void matMulXRow(float *A, float *B, float *C, int m, int n, int k)
+{
+    // TODO: x → row, y → col
+}
+
+int main(void)
+{
+    int m = 1024, n = 1024, k = 1024;
+    float *A, *B, *C, *hC, *dA, *dB, *dC;
+    float ms;
+    cudaEvent_t start, stop;
+
+    A  = (float *)malloc(sizeof(float) * m * k);
+    B  = (float *)malloc(sizeof(float) * k * n);
+    C  = (float *)malloc(sizeof(float) * m * n);
+    hC = (float *)malloc(sizeof(float) * m * n);
+    memset(hC, 0, sizeof(float) * m * n);
+    for (int i = 0; i < m * k; i++) A[i] = rand() % 10;     // 정수 → 결과가 정확
+    for (int i = 0; i < k * n; i++) B[i] = rand() % 10;
+    for (int row = 0; row < m; row++)
+        for (int col = 0; col < n; col++)
+            for (int offset = 0; offset < k; offset++)
+                hC[row * n + col] += A[row * k + offset] * B[offset * n + col];
+
+    cudaMalloc(&dA, sizeof(float) * m * k);
+    cudaMalloc(&dB, sizeof(float) * k * n);
+    cudaMalloc(&dC, sizeof(float) * m * n);
+    cudaMemcpy(dA, A, sizeof(float) * m * k, cudaMemcpyHostToDevice);
+    cudaMemcpy(dB, B, sizeof(float) * k * n, cudaMemcpyHostToDevice);
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    int shapes[8][3] = {   // {bx, by, xToRow}
+        {16, 16, 0}, {32, 8, 0}, {8, 32, 0}, {32, 32, 0}, {64, 4, 0}, {4, 64, 0},
+        {16, 16, 1}, {32, 32, 1}
+    };
+
+    matMulXCol <<<1, 32>>> (dA, dB, dC, m, n, k);    // 워밍업
+    cudaDeviceSynchronize();
+
+    for (int s = 0; s < 8; s++) {
+        dim3 block(shapes[s][0], shapes[s][1], 1);
+        int xToRow = shapes[s][2];
+        dim3 grid;
+        // TODO: xToRow 가 0 / 1 일 때 그리드 x, y 축이 각각 무엇을 덮는지 맞춰 계산
+        grid = dim3(1, 1, 1);
+
+        cudaMemset(dC, 0, sizeof(float) * m * n);
+        cudaEventRecord(start);
+        if (!xToRow) matMulXCol <<<grid, block>>> (dA, dB, dC, m, n, k);
+        else         matMulXRow <<<grid, block>>> (dA, dB, dC, m, n, k);
+        cudaEventRecord(stop);
+        cudaEventSynchronize(stop);
+        cudaEventElapsedTime(&ms, start, stop);
+        cudaMemcpy(C, dC, sizeof(float) * m * n, cudaMemcpyDeviceToHost);
+        printf("%s block (%2d, %2d) grid (%3d, %3d) : %9.3f ms  %s\n",
+               xToRow ? "x -> row" : "x -> col", block.x, block.y, grid.x, grid.y, ms,
+               memcmp(C, hC, sizeof(float) * m * n) == 0 ? "OK" : "WRONG");
+    }
+
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
+    cudaFree(dA); cudaFree(dB); cudaFree(dC);
+    free(A); free(B); free(C); free(hC);
+    return 0;
+}
+```
+
+</details>
+
 <details markdown="1"><summary>정답 보기</summary>
 
 ```c
@@ -843,6 +1752,127 @@ else         grid = dim3(ceil((float)m / block.x), ceil((float)n / block.y), 1);
 </details>
 
 **P11.** lec11_03 의 myKernel 로 (1) pageable + 스트림 1 (2) pinned + 스트림 1 (3) pinned + 스트림 4, 단계별 루프 (4) pinned + 스트림 4, 스트림별 루프 를 비교하라. `[13강]`
+
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p11_streams.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p11_streams.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p11_streams.cu
+// P11 [스트림 + pinned memory] 복사와 커널 겹치기
+// 문제: lec11_03 의 myKernel 로 ARRAY_SIZE 개를 처리하면서 네 가지 시간을 이벤트로 재라.
+//   (1) pageable(malloc) 메모리 + cudaMemcpy + 커널 (스트림 1개)
+//   (2) pinned(cudaMallocHost) 메모리 + cudaMemcpy + 커널 (스트림 1개)
+//   (3) pinned + NUM_STREAM 개 스트림, 단계별 루프 3개 (H→D 전부 → 커널 전부 → D→H 전부) = lec11_03
+//   (4) pinned + NUM_STREAM 개 스트림, 스트림별 루프 1개 (스트림 i: H→D → 커널 → D→H)
+//   모든 방식의 결과가 CPU 결과와 같은지도 확인하라.
+// 포인트: cudaMemcpyAsync 는 pinned 메모리여야 진짜 비동기. 청크 크기 = ARRAY_SIZE / NUM_STREAM.
+// 실행: ~/hpc/run.sh exam/q/p11_streams.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define NUM_BLOCK  (32 * 1024)
+#define NUM_THREAD 1024
+#define ARRAY_SIZE (NUM_BLOCK * NUM_THREAD)
+#define NUM_STREAM 4
+#define WORK_LOAD  256
+
+__global__ void myKernel(int *_in, int *_out)
+{
+    int tID = (blockIdx.x * blockDim.x) + threadIdx.x;
+    int temp = 0;
+    int in = _in[tID];
+    for (int i = 0; i < WORK_LOAD; i++)
+        temp = (temp + in * 5) % 10;
+    _out[tID] = temp;
+}
+
+cudaEvent_t evStart, evStop;
+void tic(void) { cudaEventRecord(evStart); }
+float toc(void)
+{
+    float ms;
+    cudaDeviceSynchronize();             // 모든 스트림이 끝난 뒤에
+    cudaEventRecord(evStop);
+    cudaEventSynchronize(evStop);
+    cudaEventElapsedTime(&ms, evStart, evStop);
+    return ms;
+}
+
+int main(void)
+{
+    size_t memsize = sizeof(int) * ARRAY_SIZE;
+    int chunk = ARRAY_SIZE / NUM_STREAM;
+    int *pIn, *pOut;          // pageable
+    int *in, *out;            // pinned
+    int *ref, *dIn, *dOut;
+    cudaStream_t stream[NUM_STREAM];
+
+    pIn  = (int *)malloc(memsize);
+    pOut = (int *)malloc(memsize);
+    ref  = (int *)malloc(memsize);
+    cudaMallocHost(&in, memsize);
+    cudaMallocHost(&out, memsize);
+    cudaMalloc(&dIn, memsize);
+    cudaMalloc(&dOut, memsize);
+    cudaEventCreate(&evStart);
+    cudaEventCreate(&evStop);
+    for (int i = 0; i < NUM_STREAM; i++)
+        cudaStreamCreate(&stream[i]);
+
+    for (int i = 0; i < ARRAY_SIZE; i++) {
+        pIn[i] = in[i] = rand() % 10;
+        ref[i] = (WORK_LOAD * 5 * pIn[i]) % 10;   // CPU 정답 (루프를 닫힌 식으로: 256*5 는 10 의 배수라 전부 0)
+    }
+    // 정답이 전부 0 이라 '안 써도 맞는' 상황을 막기 위해 결과 버퍼를 -1(0xFF..) 로 채워 두고 시작
+
+    // (1) pageable
+    cudaMemset(dOut, 0xFF, memsize);
+    tic();
+    cudaMemcpy(dIn, pIn, memsize, cudaMemcpyHostToDevice);
+    myKernel <<<NUM_BLOCK, NUM_THREAD>>> (dIn, dOut);
+    cudaMemcpy(pOut, dOut, memsize, cudaMemcpyDeviceToHost);
+    printf("(1) pageable, 1 stream        : %9.3f ms  %s\n", toc(), memcmp(pOut, ref, memsize) == 0 ? "OK" : "WRONG");
+
+    // (2) pinned, 스트림 1개
+    memset(out, 0xFF, memsize);
+    cudaMemset(dOut, 0xFF, memsize);
+    tic();
+    cudaMemcpy(dIn, in, memsize, cudaMemcpyHostToDevice);
+    myKernel <<<NUM_BLOCK, NUM_THREAD>>> (dIn, dOut);
+    cudaMemcpy(out, dOut, memsize, cudaMemcpyDeviceToHost);
+    printf("(2) pinned, 1 stream          : %9.3f ms  %s\n", toc(), memcmp(out, ref, memsize) == 0 ? "OK" : "WRONG");
+
+    // (3) pinned, 단계별 루프 (lec11_03)
+    memset(out, 0xFF, memsize);
+    cudaMemset(dOut, 0xFF, memsize);
+    tic();
+    // TODO: 루프 3개 — 모든 스트림 H→D (cudaMemcpyAsync) → 모든 스트림 커널 → 모든 스트림 D→H
+    //       스트림 i 는 chunk * i 부터 chunk 개. 커널 <<<그리드, 블록, 0, stream[i]>>>
+    printf("(3) %d streams, by stage      : %9.3f ms  %s\n", NUM_STREAM, toc(), memcmp(out, ref, memsize) == 0 ? "OK" : "WRONG");
+
+    // (4) pinned, 스트림별 루프
+    memset(out, 0xFF, memsize);
+    cudaMemset(dOut, 0xFF, memsize);
+    tic();
+    // TODO: 루프 1개 — 스트림 i 마다 H→D → 커널 → D→H 를 한 번에
+    printf("(4) %d streams, by stream     : %9.3f ms  %s\n", NUM_STREAM, toc(), memcmp(out, ref, memsize) == 0 ? "OK" : "WRONG");
+
+    for (int i = 0; i < NUM_STREAM; i++)
+        cudaStreamDestroy(stream[i]);
+    cudaEventDestroy(evStart);
+    cudaEventDestroy(evStop);
+    cudaFreeHost(in); cudaFreeHost(out);
+    cudaFree(dIn); cudaFree(dOut);
+    free(pIn); free(pOut); free(ref);
+    return 0;
+}
+```
+
+</details>
 
 <details markdown="1"><summary>정답 보기</summary>
 
@@ -866,6 +1896,104 @@ cudaDeviceSynchronize();
 </details>
 
 **P12.** 1차원 컨볼루션 `out[i] = Σ in[i + j − R] · mask[j]` (MASK 7, 범위 밖 0) 을 (1) mask 를 global (2) mask 를 `__constant__` (3) constant + shared 타일(halo 포함) 로 구하라. `[10강]`
+
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p12_conv1d_const.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p12_conv1d_const.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p12_conv1d_const.cu
+// P12 [constant + shared + halo] 1차원 컨볼루션
+// 문제: out[i] = Σ_{j=0..MASK-1} in[i + j - R] · mask[j]   (R = MASK / 2, 범위 밖은 0)
+//       N = 2^24 개의 int 에 MASK = 7 짜리 마스크를 적용하라.
+//   (1) mask 를 global memory 에 두기
+//   (2) mask 를 __constant__ 에 두기 (cudaMemcpyToSymbol)
+//   (3) (2) + 입력을 shared memory 타일로 (블록 앞뒤로 R 칸씩 halo 를 더 읽기)
+//   CPU 결과와 비교하고 커널 시간을 출력하라.
+// 실행: ~/hpc/run.sh exam/q/p12_conv1d_const.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define N (1 << 24)
+#define MASK 7
+#define R (MASK / 2)
+#define BLOCK 256
+
+__constant__ int cMask[MASK];               // 전역 범위, 커널에서 읽기만
+
+__global__ void convGlobal(int *in, int *out, int *mask)
+{
+    // TODO: p = i + j - R 이 범위 안일 때만 in[p] * mask[j] 누적
+}
+
+__global__ void convConst(int *in, int *out)
+{
+    // TODO: convGlobal 과 같고 mask 대신 cMask
+}
+
+__global__ void convShared(int *in, int *out)
+{
+    // TODO: __shared__ tile[BLOCK + 2*R]: 본체는 tile[threadIdx.x + R], 앞쪽 R 개 스레드가 왼쪽/오른쪽 halo 도 채움 (범위 밖 0) → __syncthreads → tile[threadIdx.x + j] * cMask[j]
+}
+
+int main(void)
+{
+    int mask[MASK] = {1, 2, 3, 4, 3, 2, 1};
+    int *in, *out, *ref, *dIn, *dOut, *dMask;
+    float ms;
+    cudaEvent_t start, stop;
+
+    in  = (int *)malloc(sizeof(int) * N);
+    out = (int *)malloc(sizeof(int) * N);
+    ref = (int *)malloc(sizeof(int) * N);
+    for (int i = 0; i < N; i++) in[i] = rand() % 10;
+    for (int i = 0; i < N; i++) {
+        int sum = 0;
+        for (int j = 0; j < MASK; j++) {
+            int p = i + j - R;
+            if ((p >= 0) && (p < N))
+                sum += in[p] * mask[j];
+        }
+        ref[i] = sum;
+    }
+
+    cudaMalloc(&dIn, sizeof(int) * N);
+    cudaMalloc(&dOut, sizeof(int) * N);
+    cudaMalloc(&dMask, sizeof(int) * MASK);
+    cudaMemcpy(dIn, in, sizeof(int) * N, cudaMemcpyHostToDevice);
+    cudaMemcpy(dMask, mask, sizeof(int) * MASK, cudaMemcpyHostToDevice);
+    // TODO: mask 를 constant memory cMask 로 복사
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    int numBlock = ceil((float)N / BLOCK);
+    const char *label[3] = {"(1) mask in global", "(2) mask in constant", "(3) constant + shared"};
+    for (int v = 0; v < 3; v++) {
+        cudaMemset(dOut, 0, sizeof(int) * N);
+        cudaEventRecord(start);
+        if (v == 0) convGlobal <<<numBlock, BLOCK>>> (dIn, dOut, dMask);
+        if (v == 1) convConst  <<<numBlock, BLOCK>>> (dIn, dOut);
+        if (v == 2) convShared <<<numBlock, BLOCK>>> (dIn, dOut);
+        cudaEventRecord(stop);
+        cudaEventSynchronize(stop);
+        cudaEventElapsedTime(&ms, start, stop);
+        cudaMemcpy(out, dOut, sizeof(int) * N, cudaMemcpyDeviceToHost);
+        printf("%-24s %9.3f ms  %s\n", label[v], ms, memcmp(out, ref, sizeof(int) * N) == 0 ? "OK" : "WRONG");
+    }
+
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
+    cudaFree(dIn); cudaFree(dOut); cudaFree(dMask);
+    free(in); free(out); free(ref);
+    return 0;
+}
+```
+
+</details>
 
 <details markdown="1"><summary>정답 보기</summary>
 
@@ -897,6 +2025,77 @@ constant memory 는 **워프의 모든 스레드가 같은 주소**를 읽을 �
 
 **P13.** 1024³ 행렬곱을 **GPU 개수만큼 행으로 나눠** 계산하라. 나머지 행은 마지막 GPU 가 맡는다. `[13강]`
 
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p13_multigpu.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p13_multigpu.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p13_multigpu.cu
+// P13 [멀티 GPU] 행렬곱을 GPU 개수만큼 행(row) 으로 나눠 계산
+// 문제: C = A·B (m = n = k = 1024) 를 cudaGetDeviceCount 로 얻은 GPU 수 nGPU 로 나눠 계산하라.
+//       GPU d 는 A 의 행 [rowStart, rowStart + rows) 와 B 전체를 받아 C 의 같은 행들을 만든다.
+//       나머지 행은 마지막 GPU 가 맡는다. 결과를 CPU 와 비교하라.
+// 서버: job_gpu.sh 의 --gres=gpu:1 을 gpu:2 로 바꿔야 GPU 2개가 보인다 (1개여도 정상 동작).
+// 실행: ~/hpc/run.sh exam/q/p13_multigpu.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define BLOCK_SIZE 16
+#define MAX_GPU 8
+
+__global__ void matMul(float *A, float *B, float *C, int m, int n, int k)
+{
+    int col = (blockIdx.x * blockDim.x) + threadIdx.x;
+    int row = (blockIdx.y * blockDim.y) + threadIdx.y;
+    if ((row < m) && (col < n)) {
+        float val = 0;
+        for (int offset = 0; offset < k; offset++)
+            val += A[row * k + offset] * B[offset * n + col];
+        C[row * n + col] = val;
+    }
+}
+
+int main(void)
+{
+    int m = 1024, n = 1024, k = 1024;
+    float *A, *B, *C, *hC;
+    float *dA[MAX_GPU], *dB[MAX_GPU], *dC[MAX_GPU];
+    int rowStart[MAX_GPU], rows[MAX_GPU];
+    int nGPU;
+
+    cudaGetDeviceCount(&nGPU);
+    if (nGPU > MAX_GPU) nGPU = MAX_GPU;
+    printf("GPU count: %d\n", nGPU);
+
+    A  = (float *)malloc(sizeof(float) * m * k);
+    B  = (float *)malloc(sizeof(float) * k * n);
+    C  = (float *)malloc(sizeof(float) * m * n);
+    hC = (float *)malloc(sizeof(float) * m * n);
+    memset(hC, 0, sizeof(float) * m * n);
+    for (int i = 0; i < m * k; i++) A[i] = rand() % 10;
+    for (int i = 0; i < k * n; i++) B[i] = rand() % 10;
+    for (int row = 0; row < m; row++)
+        for (int col = 0; col < n; col++)
+            for (int offset = 0; offset < k; offset++)
+                hC[row * n + col] += A[row * k + offset] * B[offset * n + col];
+
+    // TODO 1) 행 나누기: rowStart[d], rows[d] (나머지는 마지막 GPU)
+    // TODO 2) GPU d 마다: cudaSetDevice(d) → dA[d], dB[d], dC[d] 할당 → A 의 해당 행들과 B 전체 복사 → matMul 실행
+    //         (커널의 m 자리에 rows[d], 그리드 y 도 rows[d] 기준)
+    // TODO 3) GPU d 마다: cudaSetDevice(d) → dC[d] 를 C 의 해당 위치로 복사 → cudaFree
+
+    printf("%s\n", memcmp(C, hC, sizeof(float) * m * n) == 0 ? "OK: same as CPU" : "WRONG");
+    free(A); free(B); free(C); free(hC);
+    return 0;
+}
+```
+
+</details>
+
 <details markdown="1"><summary>정답 보기</summary>
 
 ```c
@@ -925,6 +2124,121 @@ for (int d = 0; d < nGPU; d++) {
 
 **P14.** row-major double 행렬 (m 300, n 500, k 200) 로 cuBLAS 를 네 번 불러라: (a) C = A·B (b) C = 2·A·B + C (c) C = Atᵀ·B (d) C = A·Btᵀ. `[14강]`
 
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p14_cublas_variants.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p14_cublas_variants.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p14_cublas_variants.cu
+// P14 [cuBLAS 변형] row-major 행렬로 cublasDgemm 네 가지 부르기
+// 문제: double 행렬, m = 300, n = 500, k = 200 (전부 달라야 ld 실수가 드러난다)
+//   (a) C = A·B                A: m×k, B: k×n
+//   (b) C = 2·A·B + C          alpha = 2, beta = 1 (C 의 처음 값이 남아 있어야 한다)
+//   (c) C = Aᵀ·B               At 가 k×m 으로 저장돼 있음
+//   (d) C = A·Bᵀ               Bt 가 n×k 로 저장돼 있음
+//   각각 CPU 결과와의 최대 오차를 출력하라.
+// 원리: row-major X(r×c) 메모리 = column-major Xᵀ(c×r), ld = c.
+//       C = op(A)·op(B) 대신 Cᵀ = op(B)ᵀ·op(A)ᵀ 를 cuBLAS 에 시키면 메모리상 C 가 row-major 로 나온다.
+//       → 첫 행렬 자리에 B, 두 번째에 A, 크기는 (n, m, k), ldc = n.
+// 실행: module load gnu15 openblas cuda nvhpc 후 ~/hpc/run.sh exam/q/p14_cublas_variants.cu  (run.sh 가 -lcublas 추가)
+#include "cuda_runtime.h"
+#include <cublas_v2.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+int m = 300, n = 500, k = 200;
+
+double maxError(double *X, double *Y, int size)
+{
+    double e = 0;
+    for (int i = 0; i < size; i++)
+        e = fmax(e, fabs(X[i] - Y[i]));
+    return e;
+}
+
+double randVal(void) { return (rand() % 10) + (rand() % 100) / 100.0; }
+
+int main(void)
+{
+    double *A, *At, *B, *Bt, *C0, *C, *hC;
+    double *dA, *dAt, *dB, *dBt, *dC;
+    double alpha, beta;
+    cublasHandle_t handle;
+
+    A  = (double *)malloc(sizeof(double) * m * k);
+    At = (double *)malloc(sizeof(double) * k * m);
+    B  = (double *)malloc(sizeof(double) * k * n);
+    Bt = (double *)malloc(sizeof(double) * n * k);
+    C0 = (double *)malloc(sizeof(double) * m * n);   // (b) 에서 쓰는 C 의 처음 값
+    C  = (double *)malloc(sizeof(double) * m * n);
+    hC = (double *)malloc(sizeof(double) * m * n);
+
+    for (int r = 0; r < m; r++)
+        for (int c = 0; c < k; c++) {
+            A[r * k + c] = randVal();
+            At[c * m + r] = A[r * k + c];            // At(k×m) = A 의 전치
+        }
+    for (int r = 0; r < k; r++)
+        for (int c = 0; c < n; c++) {
+            B[r * n + c] = randVal();
+            Bt[c * k + r] = B[r * n + c];            // Bt(n×k) = B 의 전치
+        }
+    for (int i = 0; i < m * n; i++) C0[i] = randVal();
+
+    // CPU 정답: AB = A·B  (c), (d) 도 수학적으로 A·B 와 같다
+    double *AB = (double *)calloc(m * n, sizeof(double));
+    for (int r = 0; r < m; r++)
+        for (int c = 0; c < n; c++)
+            for (int o = 0; o < k; o++)
+                AB[r * n + c] += A[r * k + o] * B[o * n + c];
+
+    cudaMalloc(&dA,  sizeof(double) * m * k);
+    cudaMalloc(&dAt, sizeof(double) * k * m);
+    cudaMalloc(&dB,  sizeof(double) * k * n);
+    cudaMalloc(&dBt, sizeof(double) * n * k);
+    cudaMalloc(&dC,  sizeof(double) * m * n);
+    cudaMemcpy(dA,  A,  sizeof(double) * m * k, cudaMemcpyHostToDevice);
+    cudaMemcpy(dAt, At, sizeof(double) * k * m, cudaMemcpyHostToDevice);
+    cudaMemcpy(dB,  B,  sizeof(double) * k * n, cudaMemcpyHostToDevice);
+    cudaMemcpy(dBt, Bt, sizeof(double) * n * k, cudaMemcpyHostToDevice);
+    cublasCreate(&handle);
+
+    // (a) C = A·B
+    alpha = 1.0; beta = 0.0;
+    // TODO: cublasDgemm(handle, op?, op?, ?, ?, ?, &alpha, ?, ld?, ?, ld?, &beta, dC, ld?);
+    cudaMemcpy(C, dC, sizeof(double) * m * n, cudaMemcpyDeviceToHost);
+    printf("(a) C = A*B        max error %g\n", maxError(C, AB, m * n));
+
+    // (b) C = 2·A·B + C0
+    for (int i = 0; i < m * n; i++) hC[i] = 2.0 * AB[i] + C0[i];
+    // TODO: (b) 를 부르기 전에 필요한 준비가 있다면
+    alpha = 2.0; beta = 1.0;
+    // TODO: cublasDgemm(...)
+    cudaMemcpy(C, dC, sizeof(double) * m * n, cudaMemcpyDeviceToHost);
+    printf("(b) C = 2*A*B + C  max error %g\n", maxError(C, hC, m * n));
+
+    // (c) C = Atᵀ·B   (At 는 k×m row-major)
+    alpha = 1.0; beta = 0.0;
+    // TODO: cublasDgemm(...)  dAt 사용
+    cudaMemcpy(C, dC, sizeof(double) * m * n, cudaMemcpyDeviceToHost);
+    printf("(c) C = At^T * B   max error %g\n", maxError(C, AB, m * n));
+
+    // (d) C = A·Btᵀ   (Bt 는 n×k row-major)
+    // TODO: cublasDgemm(...)  dBt 사용
+    cudaMemcpy(C, dC, sizeof(double) * m * n, cudaMemcpyDeviceToHost);
+    printf("(d) C = A * Bt^T   max error %g\n", maxError(C, AB, m * n));
+
+    cublasDestroy(handle);
+    cudaFree(dA); cudaFree(dAt); cudaFree(dB); cudaFree(dBt); cudaFree(dC);
+    free(A); free(At); free(B); free(Bt); free(C0); free(C); free(hC); free(AB);
+    return 0;
+}
+```
+
+</details>
+
 <details markdown="1"><summary>정답 보기</summary>
 
 ```c
@@ -946,6 +2260,105 @@ cublasDgemm(handle, CUBLAS_OP_T, CUBLAS_OP_N, n, m, k, &alpha, dBt, k, dA, k, &b
 
 **P15.** 512 × 512 행렬곱 (값 0.00~9.99) 을 (1) 기본 `a * b` (2) `__fmul_rn` + `__fadd_rn` (3) `__fmaf_rn` 세 커널로 구해 CPU 와 비교하라. 컴파일 옵션 `--fmad=false`, `-Xcompiler "-O3 -mfma"` 로도 돌려 결과 변화를 설명하라. `[9강]`
 
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p15_fma.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p15_fma.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p15_fma.cu
+// P15 [FMA] GPU 결과가 CPU 와 왜 다른가, 어떻게 같게 만드나
+// 문제: 512×512 행렬곱 (값 0.00~9.99) 을 세 커널로 계산하고 CPU 와 memcmp / 최대 오차를 비교하라.
+//   (1) val += a * b               기본: nvcc 가 FMA(곱+덧셈 한 번에 반올림) 로 바꾼다
+//   (2) val = __fadd_rn(val, __fmul_rn(a, b))   곱과 덧셈을 따로 반올림 → FMA 금지
+//   (3) val = __fmaf_rn(a, b, val)              명시적 FMA
+// 실험: ./run.sh exam/q/p15_fma.cu                      → (2) 만 same
+//       ./run.sh exam/q/p15_fma.cu --fmad=false         → (1) 도 same (GPU 전체 FMA 끔)
+//       ./run.sh exam/q/p15_fma.cu -Xcompiler "-O3 -mfma" → CPU 도 FMA → (1)(3) 이 same, (2) 가 diff
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define SIZE 512
+#define BLOCK_SIZE 16
+
+__global__ void mmDefault(float *A, float *B, float *C)
+{
+    int col = blockIdx.x * blockDim.x + threadIdx.x;
+    int row = blockIdx.y * blockDim.y + threadIdx.y;
+    if ((row < SIZE) && (col < SIZE)) {
+        float val = 0;
+        for (int o = 0; o < SIZE; o++)
+            val += A[row * SIZE + o] * B[o * SIZE + col];
+        C[row * SIZE + col] = val;
+    }
+}
+
+__global__ void mmNoFMA(float *A, float *B, float *C)
+{
+    // TODO: mmDefault 와 같은데 누적을 __fmul_rn, __fadd_rn 으로
+}
+
+__global__ void mmFMA(float *A, float *B, float *C)
+{
+    // TODO: mmDefault 와 같은데 누적을 __fmaf_rn 으로
+}
+
+int main(void)
+{
+    size_t memsize = sizeof(float) * SIZE * SIZE;
+    float *A, *B, *C, *hC, *dA, *dB, *dC;
+
+    A  = (float *)malloc(memsize);
+    B  = (float *)malloc(memsize);
+    C  = (float *)malloc(memsize);
+    hC = (float *)malloc(memsize);
+    for (int i = 0; i < SIZE * SIZE; i++) {
+        A[i] = (rand() % 10) + ((rand() % 100) / 100.0);
+        B[i] = (rand() % 10) + ((rand() % 100) / 100.0);
+    }
+    for (int row = 0; row < SIZE; row++)                // CPU: GPU 와 같은 순서로 float 누적
+        for (int col = 0; col < SIZE; col++) {
+            float val = 0;
+            for (int o = 0; o < SIZE; o++)
+                val += A[row * SIZE + o] * B[o * SIZE + col];
+            hC[row * SIZE + col] = val;
+        }
+
+    cudaMalloc(&dA, memsize);
+    cudaMalloc(&dB, memsize);
+    cudaMalloc(&dC, memsize);
+    cudaMemcpy(dA, A, memsize, cudaMemcpyHostToDevice);
+    cudaMemcpy(dB, B, memsize, cudaMemcpyHostToDevice);
+
+    dim3 block(BLOCK_SIZE, BLOCK_SIZE, 1);
+    dim3 grid(SIZE / BLOCK_SIZE, SIZE / BLOCK_SIZE, 1);
+    const char *label[3] = {"(1) a*b (default)", "(2) __fmul_rn+__fadd_rn", "(3) __fmaf_rn"};
+
+    for (int v = 0; v < 3; v++) {
+        cudaMemset(dC, 0, memsize);
+        if (v == 0) mmDefault <<<grid, block>>> (dA, dB, dC);
+        if (v == 1) mmNoFMA   <<<grid, block>>> (dA, dB, dC);
+        if (v == 2) mmFMA     <<<grid, block>>> (dA, dB, dC);
+        cudaMemcpy(C, dC, memsize, cudaMemcpyDeviceToHost);
+
+        float maxErr = 0;
+        for (int i = 0; i < SIZE * SIZE; i++)
+            maxErr = fmaxf(maxErr, fabsf(C[i] - hC[i]));
+        printf("%-26s memcmp %s, max error %g\n", label[v],
+               memcmp(C, hC, memsize) == 0 ? "same" : "diff", maxErr);
+    }
+
+    cudaFree(dA); cudaFree(dB); cudaFree(dC);
+    free(A); free(B); free(C); free(hC);
+    return 0;
+}
+```
+
+</details>
+
 <details markdown="1"><summary>정답 보기</summary>
 
 ```c
@@ -965,6 +2378,101 @@ CPU 를 GPU 와 **같은 순서로 float 누적**해야 비교가 의미 있다.
 </details>
 
 **P16.** 3001 × 4001 int 격자에 **5점 스텐실**(자기 + 상하좌우, 밖은 0) 을 (1) global (2) `(16+2) × (16+2)` shared 타일 + halo 로 적용하라. `[10강·11강]`
+
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p16_stencil2d.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p16_stencil2d.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p16_stencil2d.cu
+// P16 [2D + shared + halo] 5점 스텐실 (상하좌우 + 자기 자신의 합)
+// 문제: H×W = 3001×4001 int 격자에서 out[r][c] = in[r][c] + in[r-1][c] + in[r+1][c] + in[r][c-1] + in[r][c+1]
+//       (격자 밖은 0). 블록 16×16, 그리드 올림.
+//   (1) global memory 에서 바로 5번 읽기
+//   (2) (16+2)×(16+2) shared tile 에 본체 + 테두리(halo) 를 올린 뒤 계산
+//   CPU 결과와 비교하고 커널 시간을 출력하라.
+// 포인트: 크기가 16 의 배수가 아니므로 범위 밖 스레드도 tile 은 채우고(0), 쓰기만 막는다.
+//         __syncthreads() 앞에서 return 하면 안 된다.
+// 실행: ~/hpc/run.sh exam/q/p16_stencil2d.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define H 3001
+#define W 4001
+#define B 16
+
+__device__ int get(int *in, int r, int c)
+{
+    return ((r >= 0) && (r < H) && (c >= 0) && (c < W)) ? in[r * W + c] : 0;
+}
+
+__global__ void stencilGlobal(int *in, int *out)
+{
+    // TODO: x → c, y → r, 범위 안이면 get() 5번으로 합
+}
+
+__global__ void stencilShared(int *in, int *out)
+{
+    // TODO: __shared__ tile[B+2][B+2]: 본체 tile[ty+1][tx+1], 블록 가장자리 스레드가 상하좌우 halo 를 get() 으로 채움 → __syncthreads → 쓰기만 범위 검사
+}
+
+int main(void)
+{
+    size_t memsize = sizeof(int) * H * W;
+    int *in, *out, *ref, *dIn, *dOut;
+    float ms;
+    cudaEvent_t start, stop;
+
+    in  = (int *)malloc(memsize);
+    out = (int *)malloc(memsize);
+    ref = (int *)malloc(memsize);
+    for (int i = 0; i < H * W; i++) in[i] = rand() % 100;
+    for (int r = 0; r < H; r++)
+        for (int c = 0; c < W; c++) {
+            int s = in[r * W + c];
+            if (r > 0)     s += in[(r - 1) * W + c];
+            if (r < H - 1) s += in[(r + 1) * W + c];
+            if (c > 0)     s += in[r * W + c - 1];
+            if (c < W - 1) s += in[r * W + c + 1];
+            ref[r * W + c] = s;
+        }
+
+    cudaMalloc(&dIn, memsize);
+    cudaMalloc(&dOut, memsize);
+    cudaMemcpy(dIn, in, memsize, cudaMemcpyHostToDevice);
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    dim3 block(B, B, 1);
+    dim3 grid(ceil((float)W / B), ceil((float)H / B), 1);
+    printf("grid (%d, %d)  block (%d, %d)\n", grid.x, grid.y, block.x, block.y);
+
+    for (int v = 0; v < 2; v++) {
+        cudaMemset(dOut, 0, memsize);
+        cudaEventRecord(start);
+        if (v == 0) stencilGlobal <<<grid, block>>> (dIn, dOut);
+        else        stencilShared <<<grid, block>>> (dIn, dOut);
+        cudaEventRecord(stop);
+        cudaEventSynchronize(stop);
+        cudaEventElapsedTime(&ms, start, stop);
+        cudaMemcpy(out, dOut, memsize, cudaMemcpyDeviceToHost);
+        printf("%s : %9.3f ms  %s\n", v == 0 ? "(1) global" : "(2) shared",
+               ms, memcmp(out, ref, memsize) == 0 ? "OK" : "WRONG");
+    }
+
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
+    cudaFree(dIn); cudaFree(dOut);
+    free(in); free(out); free(ref);
+    return 0;
+}
+```
+
+</details>
 
 <details markdown="1"><summary>정답 보기</summary>
 
@@ -987,6 +2495,111 @@ if ((r < H) && (c < W))
 </details>
 
 **P17.** 100×80 · 80×120 행렬곱 **64 개**(배치)를 **`blockIdx.z` = 배치 번호** 로 커널 한 번에 계산하라. 커널을 64 번 부르는 방식과 시간을 비교하라. `[7강·9강]`
+
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p17_batch_matmul.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p17_batch_matmul.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p17_batch_matmul.cu
+// P17 [blockIdx.z 활용] 배치 행렬곱: 작은 행렬곱 BATCH 개를 커널 한 번에
+// 문제: BATCH = 64 개의 A_b(m×k) · B_b(k×n) = C_b(m×n), m = 100, k = 80, n = 120 을 계산하라.
+//       세 행렬 묶음은 각각 한 배열에 b 순서로 이어 붙여 저장한다 (A + b*m*k ...).
+//       그리드 (ceil(n/16), ceil(m/16), BATCH), 블록 (16,16,1) → blockIdx.z 가 배치 번호.
+//       비교용으로 for 문으로 커널을 BATCH 번 부르는 방식도 실행해 시간을 비교하라.
+// 실행: ~/hpc/run.sh exam/q/p17_batch_matmul.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define BATCH 64
+#define BLOCK_SIZE 16
+
+__global__ void batchMatMul(float *A, float *B, float *C, int m, int n, int k)
+{
+    // TODO: b = blockIdx.z, 각 행렬의 시작 주소 (A + b*m*k ...) 를 구한 뒤 보통 행렬곱
+}
+
+__global__ void matMul(float *A, float *B, float *C, int m, int n, int k)
+{
+    int col = blockIdx.x * blockDim.x + threadIdx.x;
+    int row = blockIdx.y * blockDim.y + threadIdx.y;
+    if ((row < m) && (col < n)) {
+        float val = 0;
+        for (int o = 0; o < k; o++)
+            val += A[row * k + o] * B[o * n + col];
+        C[row * n + col] = val;
+    }
+}
+
+int main(void)
+{
+    int m = 100, k = 80, n = 120;
+    int sizeA = BATCH * m * k, sizeB = BATCH * k * n, sizeC = BATCH * m * n;
+    float *A, *B, *C, *hC, *dA, *dB, *dC;
+    float ms;
+    cudaEvent_t start, stop;
+
+    A  = (float *)malloc(sizeof(float) * sizeA);
+    B  = (float *)malloc(sizeof(float) * sizeB);
+    C  = (float *)malloc(sizeof(float) * sizeC);
+    hC = (float *)malloc(sizeof(float) * sizeC);
+    memset(hC, 0, sizeof(float) * sizeC);
+    for (int i = 0; i < sizeA; i++) A[i] = rand() % 10;
+    for (int i = 0; i < sizeB; i++) B[i] = rand() % 10;
+    for (int b = 0; b < BATCH; b++)
+        for (int row = 0; row < m; row++)
+            for (int col = 0; col < n; col++)
+                for (int o = 0; o < k; o++)
+                    hC[b * m * n + row * n + col] += A[b * m * k + row * k + o] * B[b * k * n + o * n + col];
+
+    cudaMalloc(&dA, sizeof(float) * sizeA);
+    cudaMalloc(&dB, sizeof(float) * sizeB);
+    cudaMalloc(&dC, sizeof(float) * sizeC);
+    cudaMemcpy(dA, A, sizeof(float) * sizeA, cudaMemcpyHostToDevice);
+    cudaMemcpy(dB, B, sizeof(float) * sizeB, cudaMemcpyHostToDevice);
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    dim3 block(BLOCK_SIZE, BLOCK_SIZE, 1);
+    dim3 grid3(1, 1, 1);   // TODO: z 축 = 배치
+    dim3 grid2(ceil((float)n / BLOCK_SIZE), ceil((float)m / BLOCK_SIZE), 1);
+
+    // (1) 커널 한 번, z 축 = 배치
+    cudaMemset(dC, 0, sizeof(float) * sizeC);
+    cudaEventRecord(start);
+    batchMatMul <<<grid3, block>>> (dA, dB, dC, m, n, k);
+    cudaEventRecord(stop);
+    cudaEventSynchronize(stop);
+    cudaEventElapsedTime(&ms, start, stop);
+    cudaMemcpy(C, dC, sizeof(float) * sizeC, cudaMemcpyDeviceToHost);
+    printf("(1) grid (%d, %d, %d), 1 launch  : %8.3f ms  %s\n", grid3.x, grid3.y, grid3.z, ms,
+           memcmp(C, hC, sizeof(float) * sizeC) == 0 ? "OK" : "WRONG");
+
+    // (2) 커널 BATCH 번
+    cudaMemset(dC, 0, sizeof(float) * sizeC);
+    cudaEventRecord(start);
+    for (int b = 0; b < BATCH; b++)
+        ;   // TODO: b 번째 행렬들의 시작 주소로 matMul 실행
+    cudaEventRecord(stop);
+    cudaEventSynchronize(stop);
+    cudaEventElapsedTime(&ms, start, stop);
+    cudaMemcpy(C, dC, sizeof(float) * sizeC, cudaMemcpyDeviceToHost);
+    printf("(2) grid (%d, %d, 1), %d launches : %8.3f ms  %s\n", grid2.x, grid2.y, BATCH, ms,
+           memcmp(C, hC, sizeof(float) * sizeC) == 0 ? "OK" : "WRONG");
+
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
+    cudaFree(dA); cudaFree(dB); cudaFree(dC);
+    free(A); free(B); free(C); free(hC);
+    return 0;
+}
+```
+
+</details>
 
 <details markdown="1"><summary>정답 보기</summary>
 
@@ -1011,6 +2624,97 @@ z 축은 데이터 축이 아니어도 된다 — **독립적인 작업 번호**
 </details>
 
 **P18.** `[Z][Y][X] = 64 × 256 × 256` 배열에서 `c = a * 2 + b` 를 (1) thread x → X (2) **thread x → Z, thread z → X** 로 축을 바꿔 실행하고 시간을 비교하라. 블록은 `(32, 4, 4)` 로 같게. `[7강·12강]`
+
+<details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
+
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p18_3d_axis_swap.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p18_3d_axis_swap.cu)
+
+```c
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p18_3d_axis_swap.cu
+// P18 [3D 축 매핑] 3차원 배열에서 threadIdx.x 를 어느 축에 붙이느냐에 따른 속도 차이
+// 문제: [Z][Y][X] = 64×256×256 float 배열 c = a * 2 + b 를
+//   (1) thread x → X (가장 안쪽, 연속 축),  y → Y, z → Z
+//   (2) thread x → Z (가장 바깥 축),        y → Y, z → X
+//   로 각각 실행해 시간과 정답 여부를 출력하라. 블록은 (32, 4, 4) 로 같게 두고 그리드만 축에 맞춘다.
+// 예상: (1) 은 워프 32개가 연속 128B 를 읽고, (2) 는 Y*X = 65536 칸 간격으로 흩어져 훨씬 느리다.
+// 실행: ~/hpc/run.sh exam/q/p18_3d_axis_swap.cu
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#define NX 256
+#define NY 256
+#define NZ 64
+#define SIZE (NX * NY * NZ)
+
+__global__ void axisXtoX(float *a, float *b, float *c)
+{
+    // TODO: 스레드 x/y/z → 배열 X/Y/Z, idx = (z * NY + y) * NX + x
+}
+
+__global__ void axisXtoZ(float *a, float *b, float *c)
+{
+    // TODO: 스레드 x → 배열 Z, 스레드 z → 배열 X (idx 식은 같다)
+}
+
+int main(void)
+{
+    size_t memsize = sizeof(float) * SIZE;
+    float *a, *b, *c, *hc, *da, *db, *dc;
+    float ms;
+    cudaEvent_t start, stop;
+
+    a  = (float *)malloc(memsize);
+    b  = (float *)malloc(memsize);
+    c  = (float *)malloc(memsize);
+    hc = (float *)malloc(memsize);
+    for (int i = 0; i < SIZE; i++) {
+        a[i] = rand() % 10;
+        b[i] = rand() % 10;
+        hc[i] = a[i] * 2 + b[i];
+    }
+
+    cudaMalloc(&da, memsize);
+    cudaMalloc(&db, memsize);
+    cudaMalloc(&dc, memsize);
+    cudaMemcpy(da, a, memsize, cudaMemcpyHostToDevice);
+    cudaMemcpy(db, b, memsize, cudaMemcpyHostToDevice);
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    dim3 block(32, 4, 4);                                            // 512 threads
+    dim3 gridA(1, 1, 1);   // TODO: (1) 용
+    dim3 gridB(1, 1, 1);   // TODO: (2) 용 — 그리드 x 축이 무엇을 덮는가?
+
+    axisXtoX <<<gridA, block>>> (da, db, dc);    // 워밍업
+    cudaDeviceSynchronize();
+
+    for (int v = 0; v < 2; v++) {
+        cudaMemset(dc, 0, memsize);
+        cudaEventRecord(start);
+        if (v == 0) axisXtoX <<<gridA, block>>> (da, db, dc);
+        else        axisXtoZ <<<gridB, block>>> (da, db, dc);
+        cudaEventRecord(stop);
+        cudaEventSynchronize(stop);
+        cudaEventElapsedTime(&ms, start, stop);
+        cudaMemcpy(c, dc, memsize, cudaMemcpyDeviceToHost);
+        dim3 g = (v == 0) ? gridA : gridB;
+        printf("%s grid (%3d, %3d, %3d) : %8.3f ms  %s\n", v == 0 ? "(1) x -> X" : "(2) x -> Z",
+               g.x, g.y, g.z, ms, memcmp(c, hc, memsize) == 0 ? "OK" : "WRONG");
+    }
+
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
+    cudaFree(da); cudaFree(db); cudaFree(dc);
+    free(a); free(b); free(c); free(hc);
+    return 0;
+}
+```
+
+</details>
 
 <details markdown="1"><summary>정답 보기</summary>
 

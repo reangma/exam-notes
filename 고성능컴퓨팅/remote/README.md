@@ -42,6 +42,7 @@ Windows에서 옮긴 뒤 `bad interpreter: /bin/bash^M` 이 나오면 줄바꿈 
 | `mid/` | 2~5강: Hello CUDA, 분리 컴파일, 메모리 API, 벡터합, 시간 측정, 내장 변수, 인덱싱 |
 | `final/` | 6~12강: GPU 정보, 행렬곱(global·shared·x→row), 동기화·원자함수, 스트림·이벤트, BLAS·cuBLAS·CuPy |
 | `exam/` | 예상 문제 18개의 정답 코드 (`p01`~`p18`). 맨 위 주석이 문제, CPU 결과와 비교해 `OK`/`WRONG` 출력. 해설은 사이트의 "예상 문제" 페이지 |
+| `exam/q/` | 같은 18문제의 **빈칸 문제 코드**. 커널·그리드·스트림·cuBLAS 호출 등 핵심만 `// TODO` 로 비움. 채워서 `OK` 가 나오면 정답 |
 | `templates/t_matmul.cu` | 답안용 뼈대: global·shared 커널 + 이벤트 측정 + memcmp·최대 오차 비교 |
 | `snippets.cu` | 붙여 넣을 조각 모음 (컴파일하지 않음). `grep -n "^// ──" snippets.cu` 로 목록 |
 | `common/helper_cuda.h` | `lec06_02.cu` 용 최소 대체본 (`_ConvertSMVer2Cores` 만). `run.sh` 가 `-I common` 으로 찾음 |
