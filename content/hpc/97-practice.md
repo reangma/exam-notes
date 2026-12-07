@@ -6,12 +6,12 @@
 |---|---|---|
 | [Part 1 · 계산·출력 예측](#part-1-계산출력-예측-22문항) | C1~C22 | 인덱스·그리드·워프 수를 손으로 계산하기 |
 | [Part 2 · 코드 빈칸·버그 찾기](#part-2-코드-빈칸버그-찾기-16문항) | B1~B16 | API 인자 순서, 자주 틀리는 줄 고치기 |
-| [Part 3 · 실습 코딩](#part-3-실습-코딩-18문항) | P1~P18 | 빈칸 뚫린 **문제 코드**를 채워 서버에서 `OK` 받기 |
+| [Part 3 · 실습 코딩](#part-3-실습-코딩-29문항) | P1~P29 | P1~P18: 빈칸 뚫린 **문제 코드**를 채워 서버에서 `OK` 받기 · P19~P29: 풀린 변형 코드 |
 
 {: .참고 }
 > - 문제 옆 `[n강]` 은 해당 내용이 있는 강입니다. 틀리면 그 강으로 돌아가세요.
-> - Part 3 은 문제마다 **문제 코드**(핵심만 `// TODO` 로 비운 완성 프로그램)가 있습니다. 서버에서 `~/hpc/run.sh exam/q/p05_transpose.cu` 처럼 돌리면 채우기 전엔 `WRONG`, 다 맞게 채우면 `OK` 가 나옵니다.
-> - Part 3 의 정답 코드는 전부 서버에서 바로 돌릴 수 있는 파일로 [GitHub `remote/exam`](https://github.com/reangma/exam-notes/tree/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam) 에 있습니다. `~/hpc/run.sh exam/p05_transpose.cu` 처럼 실행하면 CPU 결과와 비교해 `OK` / `WRONG` 을 찍습니다.
+> - Part 3 은 문제마다 **문제 코드**(핵심만 `// TODO` 로 비운 완성 프로그램)가 있습니다. 서버에서 `~/hpc/run.sh exam/q/p05_행렬전치_naive_shared_패딩.cu` 처럼 돌리면 채우기 전엔 `WRONG`, 다 맞게 채우면 `OK` 가 나옵니다.
+> - Part 3 의 정답 코드는 전부 서버에서 바로 돌릴 수 있는 파일로 [GitHub `remote/exam`](https://github.com/reangma/exam-notes/tree/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam) 에 있습니다. `~/hpc/run.sh exam/p05_행렬전치_naive_shared_패딩.cu` 처럼 실행하면 CPU 결과와 비교해 `OK` / `WRONG` 을 찍습니다.
 > - 정답 코드는 로컬에 nvcc 가 없어 **컴파일 확인을 못 했습니다.** 서버에서 처음 돌릴 때 에러가 나면 그 줄을 고치면서 공부하면 됩니다.
 
 ---
@@ -65,7 +65,7 @@
 - 블록 내 번호 = `z × (Y × X) + y × X + x = 1 × 32 + 3 × 8 + 5 = 61`
 - 워프 번호 = `61 / 32 = 1`, lane = `61 % 32 = 29`
 - 워프 1 의 첫 스레드 = 번호 32 → `z = 32 / 32 = 1`, 나머지 0 → **`(0, 0, 1)`**
-- 워프는 **x 가 가장 빨리 변하는 순서**(x → y → z)로 32 개씩 묶인다. 직접 확인: [p04_warp_id.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p04_warp_id.cu)
+- 워프는 **x 가 가장 빨리 변하는 순서**(x → y → z)로 32 개씩 묶인다. 직접 확인: [p04_워프번호_lane_워프수.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p04_%EC%9B%8C%ED%94%84%EB%B2%88%ED%98%B8_lane_%EC%9B%8C%ED%94%84%EC%88%98.cu)
 
 </details>
 
@@ -145,7 +145,7 @@
 - 블록 내 번호 = `ty × 16 + tx` → 워프 0 = `ty = 0, 1` 의 `tx = 0~15` (32 개), 워프 3 = `ty = 6, 7`
 - 워프 0 은 **두 행**에 16 개씩 → 64 B 연속 구간 **2 개**
 - `(32, 8)` 이면 워프 하나 = 한 행의 연속 32 칸 → 128 B **1 구간** (가장 좋은 coalescing)
-- 그래서 `blockDim.x` 를 32 이상으로 두는 게 유리 → [p10_matmul_blockshape.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p10_matmul_blockshape.cu) 로 직접 측정
+- 그래서 `blockDim.x` 를 32 이상으로 두는 게 유리 → [p10_행렬곱_블록모양비교.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p10_%ED%96%89%EB%A0%AC%EA%B3%B1_%EB%B8%94%EB%A1%9D%EB%AA%A8%EC%96%91%EB%B9%84%EA%B5%90.cu) 로 직접 측정
 
 </details>
 
@@ -239,7 +239,7 @@ end = clock();
 1. GPU 컴파일러가 `C += A * B` 를 **FMA**(곱과 덧셈을 한 번에, 반올림 1 번)로 바꾸고, CPU 는 곱하고 반올림 → 더하고 반올림(2 번) → 마지막 비트가 다르다.
 2. 커널에서 **`__fmul_rn(a, b)`** 로 곱하기(FMA 로 합쳐지지 않음) / 컴파일 옵션 **`--fmad=false`**
 3. **`-Xcompiler "-O3 -mfma"`** 로 CPU 도 FMA 를 쓰게 한다
-- 값을 0~9 정수로 넣으면 결과가 float 에서 정확히 표현돼 FMA 여부와 상관없이 같다. 직접 확인: [p15_fma.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p15_fma.cu)
+- 값을 0~9 정수로 넣으면 결과가 float 에서 정확히 표현돼 FMA 여부와 상관없이 같다. 직접 확인: [p15_FMA_비교.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p15_FMA_%EB%B9%84%EA%B5%90.cu)
 
 </details>
 
@@ -455,7 +455,7 @@ cublasDgemm(handle, CUBLAS_OP_N, CUBLAS_OP_N, n, m, k, &alpha, dB, n, dA, k, &be
 cublasDgemm(handle, CUBLAS_OP_N, CUBLAS_OP_T, n, m, k, &alpha, dB, n, dAt, m, &beta, dC, n);
 ```
 
-leading dimension = **row-major 행렬의 열 수**(한 행의 길이). 확인: [p14_cublas_variants.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p14_cublas_variants.cu)
+leading dimension = **row-major 행렬의 열 수**(한 행의 길이). 확인: [p14_cublas_beta_전치옵션.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p14_cublas_beta_%EC%A0%84%EC%B9%98%EC%98%B5%EC%85%98.cu)
 
 </details>
 
@@ -505,7 +505,7 @@ for (int d = 0; d < nGPU; d++) {
 3. `rowStart[d] * k`
 4. `rows[d]` (m 대신 맡은 행 수)
 
-전체: [p13_multigpu.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p13_multigpu.cu). 서버에서는 `--gres=gpu:2` 로 요청해야 2 개가 보인다.
+전체: [p13_멀티GPU_행렬곱.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p13_%EB%A9%80%ED%8B%B0GPU_%ED%96%89%EB%A0%AC%EA%B3%B1.cu). 서버에서는 `--gres=gpu:2` 로 요청해야 2 개가 보인다.
 
 </details>
 
@@ -602,7 +602,7 @@ out[col * ROWS + row] = in[row * COLS + col];
 
 ---
 
-## Part 3 · 실습 코딩 (18문항)
+## Part 3 · 실습 코딩 (29문항)
 
 ### 문제 푸는 순서 (모든 문제 공통)
 
@@ -622,15 +622,15 @@ out[col * ROWS + row] = in[row * COLS + col];
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p01_add3d.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p01_add3d.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p01_3D그리드_3D블록_배열덧셈.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p01_3D%EA%B7%B8%EB%A6%AC%EB%93%9C_3D%EB%B8%94%EB%A1%9D_%EB%B0%B0%EC%97%B4%EB%8D%A7%EC%85%88.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p01_add3d.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p01_3D그리드_3D블록_배열덧셈.cu
 // P01 [3D 인덱싱] 3차원 배열 덧셈: 3D 그리드 + 3D 블록
 // 문제: NX×NY×NZ = 256×256×64 float 배열 a, b 를 더해 c 에 저장하라.
 //       블록은 (8, 8, 8), 그리드는 각 축을 올림으로 계산. x 가 가장 안쪽(연속) 축.
 //       CPU 결과와 비교하고 커널 시간(이벤트)을 출력하라.
-// 실행: ~/hpc/run.sh exam/q/p01_add3d.cu
+// 실행: ~/hpc/run.sh exam/q/p01_3D그리드_3D블록_배열덧셈.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -726,7 +726,7 @@ dim3 dimBlock(8, 8, 8);                                  // 512 ≤ 1024
 dim3 dimGrid(ceil((float)NX / dimBlock.x), ceil((float)NY / dimBlock.y), ceil((float)NZ / dimBlock.z));
 ```
 
-그리드 `(32, 32, 8)`. 전체: [p01_add3d.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p01_add3d.cu)
+그리드 `(32, 32, 8)`. 전체: [p01_3D그리드_3D블록_배열덧셈.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p01_3D%EA%B7%B8%EB%A6%AC%EB%93%9C_3D%EB%B8%94%EB%A1%9D_%EB%B0%B0%EC%97%B4%EB%8D%A7%EC%85%88.cu)
 
 </details>
 
@@ -734,10 +734,10 @@ dim3 dimGrid(ceil((float)NX / dimBlock.x), ceil((float)NY / dimBlock.y), ceil((f
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p02_layouts.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p02_layouts.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p02_행렬덧셈_레이아웃5가지.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p02_%ED%96%89%EB%A0%AC%EB%8D%A7%EC%85%88_%EB%A0%88%EC%9D%B4%EC%95%84%EC%9B%835%EA%B0%80%EC%A7%80.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p02_layouts.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p02_행렬덧셈_레이아웃5가지.cu
 // P02 [레이아웃 비교] 행렬 덧셈을 5가지 스레드 레이아웃으로 실행하고 시간 비교
 // 문제: ROW×COL = 4096×4096 float 행렬 덧셈을 아래 5가지로 각각 실행하고
 //       커널 시간(이벤트)과 정답 여부를 한 줄씩 출력하라.
@@ -746,7 +746,7 @@ dim3 dimGrid(ceil((float)NX / dimBlock.x), ceil((float)NY / dimBlock.y), ceil((f
 //   (3) 2D 그리드 + 1D 블록 (lec05_04)
 //   (4) 2D 그리드 + 2D 블록, x → col (lec05_05)
 //   (5) 2D 그리드 + 2D 블록, x → row (coalescing 깨짐)
-// 실행: ~/hpc/run.sh exam/q/p02_layouts.cu
+// 실행: ~/hpc/run.sh exam/q/p02_행렬덧셈_레이아웃5가지.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -895,7 +895,7 @@ if (col < COL_SIZE)
 // grid (ceil(ROW / 32), ceil(COL / 32)), block (32, 32)
 ```
 
-예상: (1)·(3)·(4) 가 빠르고, (2) 는 스레드가 4096 개뿐이라 GPU 를 다 못 써서 느리고, (5) 는 coalescing 이 깨져 느리다. 커널마다 `cudaMemset(dc, 0, ...)` 로 지워야 이전 결과로 OK 가 나오는 걸 막는다. 전체: [p02_layouts.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p02_layouts.cu)
+예상: (1)·(3)·(4) 가 빠르고, (2) 는 스레드가 4096 개뿐이라 GPU 를 다 못 써서 느리고, (5) 는 coalescing 이 깨져 느리다. 커널마다 `cudaMemset(dc, 0, ...)` 로 지워야 이전 결과로 OK 가 나오는 걸 막는다. 전체: [p02_행렬덧셈_레이아웃5가지.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p02_%ED%96%89%EB%A0%AC%EB%8D%A7%EC%85%88_%EB%A0%88%EC%9D%B4%EC%95%84%EC%9B%835%EA%B0%80%EC%A7%80.cu)
 
 </details>
 
@@ -903,15 +903,15 @@ if (col < COL_SIZE)
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p03_grid3d_tid.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p03_grid3d_tid.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p03_3D그리드_전역스레드번호.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p03_3D%EA%B7%B8%EB%A6%AC%EB%93%9C_%EC%A0%84%EC%97%AD%EC%8A%A4%EB%A0%88%EB%93%9C%EB%B2%88%ED%98%B8.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p03_grid3d_tid.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p03_3D그리드_전역스레드번호.cu
 // P03 [3D 전역 번호] 1차원 배열을 3D 그리드 + 3D 블록으로 처리 (lec05_01.cuh 의 GRID_3D_TID)
 // 문제: N = 2^24 개의 int 벡터합을 블록 (8, 8, 4), 그리드 (64, 32, gz) 로 처리하라.
 //       gz 는 전체 스레드 수가 N 이상이 되도록 계산한다.
 //       커널에서 3D 블록 안의 번호 → 3D 그리드 안의 블록 번호 → 전역 번호 순으로 구하라.
-// 실행: ~/hpc/run.sh exam/q/p03_grid3d_tid.cu
+// 실행: ~/hpc/run.sh exam/q/p03_3D그리드_전역스레드번호.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -982,7 +982,7 @@ if (gid < NUM_DATA) c[gid] = a[gid] + b[gid];
 int gz = ceil((float)NUM_DATA / (float)(256 * 64 * 32));   // = 32
 ```
 
-전체: [p03_grid3d_tid.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p03_grid3d_tid.cu)
+전체: [p03_3D그리드_전역스레드번호.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p03_3D%EA%B7%B8%EB%A6%AC%EB%93%9C_%EC%A0%84%EC%97%AD%EC%8A%A4%EB%A0%88%EB%93%9C%EB%B2%88%ED%98%B8.cu)
 
 </details>
 
@@ -990,17 +990,17 @@ int gz = ceil((float)NUM_DATA / (float)(256 * 64 * 32));   // = 32
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p04_warp_id.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p04_warp_id.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p04_워프번호_lane_워프수.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p04_%EC%9B%8C%ED%94%84%EB%B2%88%ED%98%B8_lane_%EC%9B%8C%ED%94%84%EC%88%98.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p04_warp_id.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p04_워프번호_lane_워프수.cu
 // P04 [워프 번호] 3D 블록에서 워프 나누기
 // 문제: 그리드 (2, 1, 1), 블록 (8, 4, 2) 으로 커널을 실행한다.
 //       각 스레드의 블록 안 번호 tid, 워프 번호 warpID = tid / 32, lane = tid % 32 를 구하고
 //       각 워프의 첫 스레드(lane 0)만 "blockIdx.x, warpID, threadIdx(x, y, z)" 를 출력하라.
 //       또 전체 워프 수를 atomicAdd 로 세어 host 에서 출력하라.
 // 예상: 블록당 64 스레드 → 워프 2개. 워프 1 의 첫 스레드는 tid 32 = (x 0, y 0, z 1)
-// 실행: ~/hpc/run.sh exam/q/p04_warp_id.cu
+// 실행: ~/hpc/run.sh exam/q/p04_워프번호_lane_워프수.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -1044,7 +1044,7 @@ if (lane == 0) {
 }
 ```
 
-출력 4 줄 (블록 2 × 워프 2), 워프 1 의 첫 스레드는 `(0, 0, 1)`, 총 워프 4. 줄 순서는 실행마다 다를 수 있다. 전체: [p04_warp_id.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p04_warp_id.cu)
+출력 4 줄 (블록 2 × 워프 2), 워프 1 의 첫 스레드는 `(0, 0, 1)`, 총 워프 4. 줄 순서는 실행마다 다를 수 있다. 전체: [p04_워프번호_lane_워프수.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p04_%EC%9B%8C%ED%94%84%EB%B2%88%ED%98%B8_lane_%EC%9B%8C%ED%94%84%EC%88%98.cu)
 
 </details>
 
@@ -1052,10 +1052,10 @@ if (lane == 0) {
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p05_transpose.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p05_transpose.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p05_행렬전치_naive_shared_패딩.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p05_%ED%96%89%EB%A0%AC%EC%A0%84%EC%B9%98_naive_shared_%ED%8C%A8%EB%94%A9.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p05_transpose.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p05_행렬전치_naive_shared_패딩.cu
 // P05 [2D + shared + coalescing] 행렬 전치 (정사각형이 아니고 블록 크기의 배수도 아님)
 // 문제: ROWS×COLS = 3000×5000 float 행렬 in 을 전치해 out (COLS×ROWS) 에 저장하라.
 //   (1) naive, x → in 의 col  : 읽기는 coalesced, 쓰기는 stride ROWS
@@ -1063,7 +1063,7 @@ if (lane == 0) {
 //   (3) shared tile 32×32     : 읽기/쓰기 모두 coalesced (블록 안에서 shared 로 뒤집기)
 //   (4) shared tile 32×33     : (3) + 패딩으로 shared memory bank conflict 제거
 //   네 방식의 커널 시간(이벤트)과 정답 여부를 출력하라.
-// 실행: ~/hpc/run.sh exam/q/p05_transpose.cu
+// 실행: ~/hpc/run.sh exam/q/p05_행렬전치_naive_shared_패딩.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -1186,7 +1186,7 @@ __global__ void transposeSharedPad(float *in, float *out)
 - naive 는 읽기와 쓰기 중 하나가 반드시 띄엄띄엄 → shared 에서 뒤집으면 둘 다 연속
 - `TILE + 1` 패딩: `tile[threadIdx.x][..]` 로 열 방향을 읽을 때 32 스레드가 같은 bank 에 몰리는 **bank conflict** 를 없앤다
 
-전체: [p05_transpose.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p05_transpose.cu)
+전체: [p05_행렬전치_naive_shared_패딩.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p05_%ED%96%89%EB%A0%AC%EC%A0%84%EC%B9%98_naive_shared_%ED%8C%A8%EB%94%A9.cu)
 
 </details>
 
@@ -1194,17 +1194,17 @@ __global__ void transposeSharedPad(float *in, float *out)
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p06_matvec.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p06_matvec.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p06_행렬벡터곱_shared리덕션.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p06_%ED%96%89%EB%A0%AC%EB%B2%A1%ED%84%B0%EA%B3%B1_shared%EB%A6%AC%EB%8D%95%EC%85%98.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p06_matvec.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p06_행렬벡터곱_shared리덕션.cu
 // P06 [행렬-벡터 곱 + shared 리덕션] y = A·x  (A: M×N, x: N, y: M)
 // 문제: (1) 스레드 하나가 행 하나를 맡는 커널 (1D 그리드)
 //       (2) 블록 하나가 행 하나를 맡고, 블록 안 256 스레드가 나눠 더한 뒤 shared memory 로 합치는 커널
 //       두 방식의 시간과 정답 여부를 출력하라. 값은 0~9 정수라 float 이어도 오차가 없다.
 // 포인트: (1) 은 같은 워프의 스레드가 A 를 N 칸 간격으로 읽어 coalescing 이 깨진다.
 //         (2) 는 이웃 스레드가 같은 행의 이웃 칸을 읽는다 (coalesced).
-// 실행: ~/hpc/run.sh exam/q/p06_matvec.cu
+// 실행: ~/hpc/run.sh exam/q/p06_행렬벡터곱_shared리덕션.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -1305,7 +1305,7 @@ __global__ void matVecBlock(float *A, float *x, float *y)
 // launch: matVecBlock <<<M, BLOCK>>>   (BLOCK = 256, 2 의 거듭제곱)
 ```
 
-(1) 은 워프의 스레드들이 서로 다른 행 → 주소가 N 칸씩 떨어짐. (2) 는 이웃 스레드가 같은 행의 이웃 칸 → coalesced. 전체: [p06_matvec.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p06_matvec.cu)
+(1) 은 워프의 스레드들이 서로 다른 행 → 주소가 N 칸씩 떨어짐. (2) 는 이웃 스레드가 같은 행의 이웃 칸 → coalesced. 전체: [p06_행렬벡터곱_shared리덕션.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p06_%ED%96%89%EB%A0%AC%EB%B2%A1%ED%84%B0%EA%B3%B1_shared%EB%A6%AC%EB%8D%95%EC%85%98.cu)
 
 </details>
 
@@ -1313,16 +1313,16 @@ __global__ void matVecBlock(float *A, float *x, float *y)
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p07_reduce_sum.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p07_reduce_sum.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p07_배열합_atomic_트리리덕션.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p07_%EB%B0%B0%EC%97%B4%ED%95%A9_atomic_%ED%8A%B8%EB%A6%AC%EB%A6%AC%EB%8D%95%EC%85%98.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p07_reduce_sum.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p07_배열합_atomic_트리리덕션.cu
 // P07 [atomic + shared 리덕션] 배열 전체 합 구하기
 // 문제: N = 2^24 개의 int (0~9) 의 합을 세 가지로 구하고 시간과 정답 여부를 출력하라.
 //   (1) 모든 스레드가 global 변수 하나에 atomicAdd           → 2^24 번 충돌
 //   (2) 블록마다 shared 변수에 atomicAdd, 블록 대표만 global 에 atomicAdd  (lec11_02 방식)
 //   (3) 블록마다 shared 배열로 트리 리덕션, 블록 대표만 global 에 atomicAdd
-// 실행: ~/hpc/run.sh exam/q/p07_reduce_sum.cu
+// 실행: ~/hpc/run.sh exam/q/p07_배열합_atomic_트리리덕션.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -1411,7 +1411,7 @@ __global__ void sumTree(int *a, int *sum)
 }
 ```
 
-global 원자 연산 횟수: (1) 2²⁴ 번 → (2)(3) 블록 수 65536 번. 매 방식 전에 `cudaMemset(dsum, 0, sizeof(int))`. 전체: [p07_reduce_sum.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p07_reduce_sum.cu)
+global 원자 연산 횟수: (1) 2²⁴ 번 → (2)(3) 블록 수 65536 번. 매 방식 전에 `cudaMemset(dsum, 0, sizeof(int))`. 전체: [p07_배열합_atomic_트리리덕션.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p07_%EB%B0%B0%EC%97%B4%ED%95%A9_atomic_%ED%8A%B8%EB%A6%AC%EB%A6%AC%EB%8D%95%EC%85%98.cu)
 
 </details>
 
@@ -1419,17 +1419,17 @@ global 원자 연산 횟수: (1) 2²⁴ 번 → (2)(3) 블록 수 65536 번. 매
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p08_histogram.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p08_histogram.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p08_히스토그램_shared_atomic.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p08_%ED%9E%88%EC%8A%A4%ED%86%A0%EA%B7%B8%EB%9E%A8_shared_atomic.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p08_histogram.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p08_히스토그램_shared_atomic.cu
 // P08 [2D 인덱싱 + atomic + shared] 이미지 히스토그램
 // 문제: H×W = 4000×3000 int 이미지 (값 0~255) 의 히스토그램 (bin 256개) 을 구하라.
 //       블록 (32, 8), 그리드는 올림. x → col.
 //   (1) global hist 에 바로 atomicAdd
 //   (2) 블록마다 shared hist[256] 에 atomicAdd 후, 블록 끝에 global 로 합치기
 // 포인트: 블록 스레드 수(256) 와 bin 수(256) 가 같지 않아도 되도록 for 로 초기화/합치기.
-// 실행: ~/hpc/run.sh exam/q/p08_histogram.cu
+// 실행: ~/hpc/run.sh exam/q/p08_히스토그램_shared_atomic.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -1519,7 +1519,7 @@ __global__ void histShared(int *img, int *hist)
 // grid (ceil(W / 32), ceil(H / 8))
 ```
 
-블록 스레드 수와 bin 수가 달라도 되도록 `for (b = tid; ...; b += nThreads)`. 전체: [p08_histogram.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p08_histogram.cu)
+블록 스레드 수와 bin 수가 달라도 되도록 `for (b = tid; ...; b += nThreads)`. 전체: [p08_히스토그램_shared_atomic.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p08_%ED%9E%88%EC%8A%A4%ED%86%A0%EA%B7%B8%EB%9E%A8_shared_atomic.cu)
 
 </details>
 
@@ -1527,10 +1527,10 @@ __global__ void histShared(int *img, int *hist)
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p09_matmul_mnk.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p09_matmul_mnk.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p09_행렬곱_mnk다름_global_shared.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p09_%ED%96%89%EB%A0%AC%EA%B3%B1_mnk%EB%8B%A4%EB%A6%84_global_shared.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p09_matmul_mnk.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p09_행렬곱_mnk다름_global_shared.cu
 // P09 [행렬곱 종합] m, n, k 가 모두 다르고 블록 크기의 배수도 아닌 행렬곱: global vs shared
 // 문제: A(m×k) · B(k×n) = C(m×n), m = 1000, k = 700, n = 1500, BLOCK_SIZE 16.
 //   (1) lec07_01 global memory 커널
@@ -1538,7 +1538,7 @@ __global__ void histShared(int *img, int *hist)
 //   CPU 결과와 비교하고, 각 GPU 방식의 [H→D 복사 / 커널 / D→H 복사] 시간을 이벤트로 출력하라.
 // 포인트: 값을 0~9 정수로 넣으면 합이 최대 700×81 = 56700 으로 float 에서 정확 → FMA 가 있어도 memcmp 일치.
 //         소수(0.00~9.99)로 바꾸면 FMA 때문에 달라진다 → max error 로 확인.
-// 실행: ~/hpc/run.sh exam/q/p09_matmul_mnk.cu
+// 실행: ~/hpc/run.sh exam/q/p09_행렬곱_mnk다름_global_shared.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -1637,7 +1637,7 @@ cudaEventElapsedTime(&tD2H, e2, e3);
 // dimGrid(ceil((float)n / 16), ceil((float)m / 16)) = (94, 63)
 ```
 
-커널은 lec07_01 / lec09_01 그대로 (m, n, k 를 인자로 받으므로 크기만 바꾸면 된다). 값을 0~9 정수로 넣으면 FMA 가 있어도 결과가 정확해 memcmp 가 같다. 전체: [p09_matmul_mnk.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p09_matmul_mnk.cu)
+커널은 lec07_01 / lec09_01 그대로 (m, n, k 를 인자로 받으므로 크기만 바꾸면 된다). 값을 0~9 정수로 넣으면 FMA 가 있어도 결과가 정확해 memcmp 가 같다. 전체: [p09_행렬곱_mnk다름_global_shared.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p09_%ED%96%89%EB%A0%AC%EA%B3%B1_mnk%EB%8B%A4%EB%A6%84_global_shared.cu)
 
 </details>
 
@@ -1645,10 +1645,10 @@ cudaEventElapsedTime(&tD2H, e2, e3);
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p10_matmul_blockshape.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p10_matmul_blockshape.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p10_행렬곱_블록모양비교.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p10_%ED%96%89%EB%A0%AC%EA%B3%B1_%EB%B8%94%EB%A1%9D%EB%AA%A8%EC%96%91%EB%B9%84%EA%B5%90.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p10_matmul_blockshape.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p10_행렬곱_블록모양비교.cu
 // P10 [블록 모양 + x/y 매핑] 같은 global 행렬곱을 블록 모양과 축 매핑만 바꿔 비교
 // 문제: m = n = k = 1024 행렬곱을
 //   x → col 커널로 블록 (16,16) (32,8) (8,32) (32,32) (64,4) (4,64)
@@ -1656,7 +1656,7 @@ cudaEventElapsedTime(&tD2H, e2, e3);
 //   에서 실행하고 커널 시간과 정답 여부를 출력하라. 그리드는 블록 모양에 맞춰 매번 다시 계산한다.
 // 예상: x → col 에서 blockDim.x 가 32 이상이면 워프 하나가 B 와 C 의 한 행을 연속으로 접근 → 빠름.
 //       blockDim.x 가 4, 8 이면 워프가 여러 행에 걸쳐 쪼개져 느려지고, x → row 는 가장 느리다.
-// 실행: ~/hpc/run.sh exam/q/p10_matmul_blockshape.cu
+// 실행: ~/hpc/run.sh exam/q/p10_행렬곱_블록모양비교.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -1747,7 +1747,7 @@ if (!xToRow) grid = dim3(ceil((float)n / block.x), ceil((float)m / block.y), 1);
 else         grid = dim3(ceil((float)m / block.x), ceil((float)n / block.y), 1);
 ```
 
-예상: `blockDim.x ≥ 32` 인 x → col 이 가장 빠르고, `blockDim.x` 가 4·8 이면 워프가 여러 행으로 쪼개져 느려지며, x → row 가 가장 느리다. 전체: [p10_matmul_blockshape.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p10_matmul_blockshape.cu)
+예상: `blockDim.x ≥ 32` 인 x → col 이 가장 빠르고, `blockDim.x` 가 4·8 이면 워프가 여러 행으로 쪼개져 느려지며, x → row 가 가장 느리다. 전체: [p10_행렬곱_블록모양비교.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p10_%ED%96%89%EB%A0%AC%EA%B3%B1_%EB%B8%94%EB%A1%9D%EB%AA%A8%EC%96%91%EB%B9%84%EA%B5%90.cu)
 
 </details>
 
@@ -1755,10 +1755,10 @@ else         grid = dim3(ceil((float)m / block.x), ceil((float)n / block.y), 1);
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p11_streams.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p11_streams.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p11_스트림_pinned_비동기복사.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p11_%EC%8A%A4%ED%8A%B8%EB%A6%BC_pinned_%EB%B9%84%EB%8F%99%EA%B8%B0%EB%B3%B5%EC%82%AC.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p11_streams.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p11_스트림_pinned_비동기복사.cu
 // P11 [스트림 + pinned memory] 복사와 커널 겹치기
 // 문제: lec11_03 의 myKernel 로 ARRAY_SIZE 개를 처리하면서 네 가지 시간을 이벤트로 재라.
 //   (1) pageable(malloc) 메모리 + cudaMemcpy + 커널 (스트림 1개)
@@ -1767,7 +1767,7 @@ else         grid = dim3(ceil((float)m / block.x), ceil((float)n / block.y), 1);
 //   (4) pinned + NUM_STREAM 개 스트림, 스트림별 루프 1개 (스트림 i: H→D → 커널 → D→H)
 //   모든 방식의 결과가 CPU 결과와 같은지도 확인하라.
 // 포인트: cudaMemcpyAsync 는 pinned 메모리여야 진짜 비동기. 청크 크기 = ARRAY_SIZE / NUM_STREAM.
-// 실행: ~/hpc/run.sh exam/q/p11_streams.cu
+// 실행: ~/hpc/run.sh exam/q/p11_스트림_pinned_비동기복사.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -1891,7 +1891,7 @@ cudaDeviceSynchronize();
 - 여러 스트림은 스트림 A 의 커널과 스트림 B 의 복사가 **겹쳐** 전체 시간이 준다
 - myKernel 의 정답은 `(256 × 5 × in) % 10 = 0` 이라 전부 0 → 결과 버퍼를 `0xFF`(= −1) 로 채워 두고 검사해야 "안 써도 OK" 를 막는다
 
-전체: [p11_streams.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p11_streams.cu)
+전체: [p11_스트림_pinned_비동기복사.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p11_%EC%8A%A4%ED%8A%B8%EB%A6%BC_pinned_%EB%B9%84%EB%8F%99%EA%B8%B0%EB%B3%B5%EC%82%AC.cu)
 
 </details>
 
@@ -1899,10 +1899,10 @@ cudaDeviceSynchronize();
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p12_conv1d_const.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p12_conv1d_const.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p12_1D컨볼루션_constant메모리.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p12_1D%EC%BB%A8%EB%B3%BC%EB%A3%A8%EC%85%98_constant%EB%A9%94%EB%AA%A8%EB%A6%AC.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p12_conv1d_const.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p12_1D컨볼루션_constant메모리.cu
 // P12 [constant + shared + halo] 1차원 컨볼루션
 // 문제: out[i] = Σ_{j=0..MASK-1} in[i + j - R] · mask[j]   (R = MASK / 2, 범위 밖은 0)
 //       N = 2^24 개의 int 에 MASK = 7 짜리 마스크를 적용하라.
@@ -1910,7 +1910,7 @@ cudaDeviceSynchronize();
 //   (2) mask 를 __constant__ 에 두기 (cudaMemcpyToSymbol)
 //   (3) (2) + 입력을 shared memory 타일로 (블록 앞뒤로 R 칸씩 halo 를 더 읽기)
 //   CPU 결과와 비교하고 커널 시간을 출력하라.
-// 실행: ~/hpc/run.sh exam/q/p12_conv1d_const.cu
+// 실행: ~/hpc/run.sh exam/q/p12_1D컨볼루션_constant메모리.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -2019,7 +2019,7 @@ __global__ void convShared(int *in, int *out)
 // host: cudaMemcpyToSymbol(cMask, mask, sizeof(int) * MASK);
 ```
 
-constant memory 는 **워프의 모든 스레드가 같은 주소**를 읽을 때(여기선 `cMask[j]`) 한 번 읽어 broadcast → 빠르다. 전체: [p12_conv1d_const.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p12_conv1d_const.cu)
+constant memory 는 **워프의 모든 스레드가 같은 주소**를 읽을 때(여기선 `cMask[j]`) 한 번 읽어 broadcast → 빠르다. 전체: [p12_1D컨볼루션_constant메모리.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p12_1D%EC%BB%A8%EB%B3%BC%EB%A3%A8%EC%85%98_constant%EB%A9%94%EB%AA%A8%EB%A6%AC.cu)
 
 </details>
 
@@ -2027,16 +2027,16 @@ constant memory 는 **워프의 모든 스레드가 같은 주소**를 읽을 �
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p13_multigpu.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p13_multigpu.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p13_멀티GPU_행렬곱.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p13_%EB%A9%80%ED%8B%B0GPU_%ED%96%89%EB%A0%AC%EA%B3%B1.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p13_multigpu.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p13_멀티GPU_행렬곱.cu
 // P13 [멀티 GPU] 행렬곱을 GPU 개수만큼 행(row) 으로 나눠 계산
 // 문제: C = A·B (m = n = k = 1024) 를 cudaGetDeviceCount 로 얻은 GPU 수 nGPU 로 나눠 계산하라.
 //       GPU d 는 A 의 행 [rowStart, rowStart + rows) 와 B 전체를 받아 C 의 같은 행들을 만든다.
 //       나머지 행은 마지막 GPU 가 맡는다. 결과를 CPU 와 비교하라.
 // 서버: job_gpu.sh 의 --gres=gpu:1 을 gpu:2 로 바꿔야 GPU 2개가 보인다 (1개여도 정상 동작).
-// 실행: ~/hpc/run.sh exam/q/p13_multigpu.cu
+// 실행: ~/hpc/run.sh exam/q/p13_멀티GPU_행렬곱.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -2118,7 +2118,7 @@ for (int d = 0; d < nGPU; d++) {
 }
 ```
 
-커널 실행은 비동기라 첫 루프에서 모든 GPU 가 동시에 일한다. 전체: [p13_multigpu.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p13_multigpu.cu)
+커널 실행은 비동기라 첫 루프에서 모든 GPU 가 동시에 일한다. 전체: [p13_멀티GPU_행렬곱.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p13_%EB%A9%80%ED%8B%B0GPU_%ED%96%89%EB%A0%AC%EA%B3%B1.cu)
 
 </details>
 
@@ -2126,10 +2126,10 @@ for (int d = 0; d < nGPU; d++) {
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p14_cublas_variants.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p14_cublas_variants.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p14_cublas_beta_전치옵션.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p14_cublas_beta_%EC%A0%84%EC%B9%98%EC%98%B5%EC%85%98.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p14_cublas_variants.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p14_cublas_beta_전치옵션.cu
 // P14 [cuBLAS 변형] row-major 행렬로 cublasDgemm 네 가지 부르기
 // 문제: double 행렬, m = 300, n = 500, k = 200 (전부 달라야 ld 실수가 드러난다)
 //   (a) C = A·B                A: m×k, B: k×n
@@ -2140,7 +2140,7 @@ for (int d = 0; d < nGPU; d++) {
 // 원리: row-major X(r×c) 메모리 = column-major Xᵀ(c×r), ld = c.
 //       C = op(A)·op(B) 대신 Cᵀ = op(B)ᵀ·op(A)ᵀ 를 cuBLAS 에 시키면 메모리상 C 가 row-major 로 나온다.
 //       → 첫 행렬 자리에 B, 두 번째에 A, 크기는 (n, m, k), ldc = n.
-// 실행: module load gnu15 openblas cuda nvhpc 후 ~/hpc/run.sh exam/q/p14_cublas_variants.cu  (run.sh 가 -lcublas 추가)
+// 실행: module load gnu15 openblas cuda nvhpc 후 ~/hpc/run.sh exam/q/p14_cublas_beta_전치옵션.cu  (run.sh 가 -lcublas 추가)
 #include "cuda_runtime.h"
 #include <cublas_v2.h>
 #include <stdio.h>
@@ -2254,7 +2254,7 @@ cublasDgemm(handle, CUBLAS_OP_N, CUBLAS_OP_T, n, m, k, &alpha, dB, n, dAt, m, &b
 cublasDgemm(handle, CUBLAS_OP_T, CUBLAS_OP_N, n, m, k, &alpha, dBt, k, dA, k, &beta, dC, n);
 ```
 
-규칙: **B 쪽이 첫 번째 행렬, 크기 (n, m, k), ld = 저장된 row-major 행렬의 열 수, ldc = n.** 전치된 채로 저장돼 있으면 그 자리에 `CUBLAS_OP_T`. 컴파일에 `-lcublas` (run.sh 가 파일명에 cublas 가 있으면 자동 추가). 전체: [p14_cublas_variants.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p14_cublas_variants.cu)
+규칙: **B 쪽이 첫 번째 행렬, 크기 (n, m, k), ld = 저장된 row-major 행렬의 열 수, ldc = n.** 전치된 채로 저장돼 있으면 그 자리에 `CUBLAS_OP_T`. 컴파일에 `-lcublas` (run.sh 가 파일명에 cublas 가 있으면 자동 추가). 전체: [p14_cublas_beta_전치옵션.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p14_cublas_beta_%EC%A0%84%EC%B9%98%EC%98%B5%EC%85%98.cu)
 
 </details>
 
@@ -2262,18 +2262,18 @@ cublasDgemm(handle, CUBLAS_OP_T, CUBLAS_OP_N, n, m, k, &alpha, dBt, k, dA, k, &b
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p15_fma.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p15_fma.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p15_FMA_비교.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p15_FMA_%EB%B9%84%EA%B5%90.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p15_fma.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p15_FMA_비교.cu
 // P15 [FMA] GPU 결과가 CPU 와 왜 다른가, 어떻게 같게 만드나
 // 문제: 512×512 행렬곱 (값 0.00~9.99) 을 세 커널로 계산하고 CPU 와 memcmp / 최대 오차를 비교하라.
 //   (1) val += a * b               기본: nvcc 가 FMA(곱+덧셈 한 번에 반올림) 로 바꾼다
 //   (2) val = __fadd_rn(val, __fmul_rn(a, b))   곱과 덧셈을 따로 반올림 → FMA 금지
 //   (3) val = __fmaf_rn(a, b, val)              명시적 FMA
-// 실험: ./run.sh exam/q/p15_fma.cu                      → (2) 만 same
-//       ./run.sh exam/q/p15_fma.cu --fmad=false         → (1) 도 same (GPU 전체 FMA 끔)
-//       ./run.sh exam/q/p15_fma.cu -Xcompiler "-O3 -mfma" → CPU 도 FMA → (1)(3) 이 same, (2) 가 diff
+// 실험: ./run.sh exam/q/p15_FMA_비교.cu                      → (2) 만 same
+//       ./run.sh exam/q/p15_FMA_비교.cu --fmad=false         → (1) 도 same (GPU 전체 FMA 끔)
+//       ./run.sh exam/q/p15_FMA_비교.cu -Xcompiler "-O3 -mfma" → CPU 도 FMA → (1)(3) 이 same, (2) 가 diff
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -2373,7 +2373,7 @@ val = __fmaf_rn(A[row * SIZE + o], B[o * SIZE + col], val);         // (3) 명�
 | `--fmad=false` | **same** | **same** | diff (명시적 FMA 는 안 꺼짐) |
 | `-Xcompiler "-O3 -mfma"` (CPU 도 FMA) | 대개 same | diff | 대개 same |
 
-CPU 를 GPU 와 **같은 순서로 float 누적**해야 비교가 의미 있다. 전체: [p15_fma.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p15_fma.cu)
+CPU 를 GPU 와 **같은 순서로 float 누적**해야 비교가 의미 있다. 전체: [p15_FMA_비교.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p15_FMA_%EB%B9%84%EA%B5%90.cu)
 
 </details>
 
@@ -2381,10 +2381,10 @@ CPU 를 GPU 와 **같은 순서로 float 누적**해야 비교가 의미 있다.
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p16_stencil2d.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p16_stencil2d.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p16_2D스텐실_shared_halo.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p16_2D%EC%8A%A4%ED%85%90%EC%8B%A4_shared_halo.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p16_stencil2d.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p16_2D스텐실_shared_halo.cu
 // P16 [2D + shared + halo] 5점 스텐실 (상하좌우 + 자기 자신의 합)
 // 문제: H×W = 3001×4001 int 격자에서 out[r][c] = in[r][c] + in[r-1][c] + in[r+1][c] + in[r][c-1] + in[r][c+1]
 //       (격자 밖은 0). 블록 16×16, 그리드 올림.
@@ -2393,7 +2393,7 @@ CPU 를 GPU 와 **같은 순서로 float 누적**해야 비교가 의미 있다.
 //   CPU 결과와 비교하고 커널 시간을 출력하라.
 // 포인트: 크기가 16 의 배수가 아니므로 범위 밖 스레드도 tile 은 채우고(0), 쓰기만 막는다.
 //         __syncthreads() 앞에서 return 하면 안 된다.
-// 실행: ~/hpc/run.sh exam/q/p16_stencil2d.cu
+// 실행: ~/hpc/run.sh exam/q/p16_2D스텐실_shared_halo.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -2490,7 +2490,7 @@ if ((r < H) && (c < W))
     out[r * W + c] = tile[ly][lx] + tile[ly - 1][lx] + tile[ly + 1][lx] + tile[ly][lx - 1] + tile[ly][lx + 1];
 ```
 
-범위 밖 스레드도 **tile 은 채우고**(0) 쓰기만 막는다 → `__syncthreads()` 앞에서 return 금지. 전체: [p16_stencil2d.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p16_stencil2d.cu)
+범위 밖 스레드도 **tile 은 채우고**(0) 쓰기만 막는다 → `__syncthreads()` 앞에서 return 금지. 전체: [p16_2D스텐실_shared_halo.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p16_2D%EC%8A%A4%ED%85%90%EC%8B%A4_shared_halo.cu)
 
 </details>
 
@@ -2498,16 +2498,16 @@ if ((r < H) && (c < W))
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p17_batch_matmul.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p17_batch_matmul.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p17_배치행렬곱_blockIdx_z.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p17_%EB%B0%B0%EC%B9%98%ED%96%89%EB%A0%AC%EA%B3%B1_blockIdx_z.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p17_batch_matmul.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p17_배치행렬곱_blockIdx_z.cu
 // P17 [blockIdx.z 활용] 배치 행렬곱: 작은 행렬곱 BATCH 개를 커널 한 번에
 // 문제: BATCH = 64 개의 A_b(m×k) · B_b(k×n) = C_b(m×n), m = 100, k = 80, n = 120 을 계산하라.
 //       세 행렬 묶음은 각각 한 배열에 b 순서로 이어 붙여 저장한다 (A + b*m*k ...).
 //       그리드 (ceil(n/16), ceil(m/16), BATCH), 블록 (16,16,1) → blockIdx.z 가 배치 번호.
 //       비교용으로 for 문으로 커널을 BATCH 번 부르는 방식도 실행해 시간을 비교하라.
-// 실행: ~/hpc/run.sh exam/q/p17_batch_matmul.cu
+// 실행: ~/hpc/run.sh exam/q/p17_배치행렬곱_blockIdx_z.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -2619,7 +2619,7 @@ __global__ void batchMatMul(float *A, float *B, float *C, int m, int n, int k)
 // grid (ceil(n / 16), ceil(m / 16), BATCH) = (8, 7, 64)
 ```
 
-z 축은 데이터 축이 아니어도 된다 — **독립적인 작업 번호**로 쓸 수 있다. 작은 커널을 여러 번 부르면 실행 오버헤드가 쌓여 느리다. 전체: [p17_batch_matmul.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p17_batch_matmul.cu)
+z 축은 데이터 축이 아니어도 된다 — **독립적인 작업 번호**로 쓸 수 있다. 작은 커널을 여러 번 부르면 실행 오버헤드가 쌓여 느리다. 전체: [p17_배치행렬곱_blockIdx_z.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p17_%EB%B0%B0%EC%B9%98%ED%96%89%EB%A0%AC%EA%B3%B1_blockIdx_z.cu)
 
 </details>
 
@@ -2627,17 +2627,17 @@ z 축은 데이터 축이 아니어도 된다 — **독립적인 작업 번호**
 
 <details markdown="1"><summary>문제 코드 (빈칸) 보기</summary>
 
-`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p18_3d_axis_swap.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p18_3d_axis_swap.cu)
+`// TODO` 자리만 채우면 된다. 서버: `~/hpc/run.sh exam/q/p18_3D축바꾸기_x를X_x를Z.cu` → 다 맞으면 `OK` · [GitHub](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/q/p18_3D%EC%B6%95%EB%B0%94%EA%BE%B8%EA%B8%B0_x%EB%A5%BCX_x%EB%A5%BCZ.cu)
 
 ```c
-// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p18_3d_axis_swap.cu
+// [문제 코드] // TODO 자리를 채워라. 데이터 준비·CPU 정답·OK/WRONG 검사는 이미 있다. 정답: exam/p18_3D축바꾸기_x를X_x를Z.cu
 // P18 [3D 축 매핑] 3차원 배열에서 threadIdx.x 를 어느 축에 붙이느냐에 따른 속도 차이
 // 문제: [Z][Y][X] = 64×256×256 float 배열 c = a * 2 + b 를
 //   (1) thread x → X (가장 안쪽, 연속 축),  y → Y, z → Z
 //   (2) thread x → Z (가장 바깥 축),        y → Y, z → X
 //   로 각각 실행해 시간과 정답 여부를 출력하라. 블록은 (32, 4, 4) 로 같게 두고 그리드만 축에 맞춘다.
 // 예상: (1) 은 워프 32개가 연속 128B 를 읽고, (2) 는 Y*X = 65536 칸 간격으로 흩어져 훨씬 느리다.
-// 실행: ~/hpc/run.sh exam/q/p18_3d_axis_swap.cu
+// 실행: ~/hpc/run.sh exam/q/p18_3D축바꾸기_x를X_x를Z.cu
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
@@ -2730,6 +2730,226 @@ if ((x < NX) && (y < NY) && (z < NZ)) {
 // grid (ceil(NZ / 32), ceil(NY / 4), ceil(NX / 4)) = (2, 64, 64)
 ```
 
-(2) 는 워프의 32 스레드가 Z 방향으로 `Y × X = 65536` 칸씩 떨어진 주소를 읽어 **훨씬 느리다**. 3D 에서도 규칙은 같다: **`threadIdx.x` 는 가장 안쪽(연속) 축에.** 전체: [p18_3d_axis_swap.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p18_3d_axis_swap.cu)
+(2) 는 워프의 32 스레드가 Z 방향으로 `Y × X = 65536` 칸씩 떨어진 주소를 읽어 **훨씬 느리다**. 3D 에서도 규칙은 같다: **`threadIdx.x` 는 가장 안쪽(연속) 축에.** 전체: [p18_3D축바꾸기_x를X_x를Z.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p18_3D%EC%B6%95%EB%B0%94%EA%BE%B8%EA%B8%B0_x%EB%A5%BCX_x%EB%A5%BCZ.cu)
+
+</details>
+
+---
+
+### 추가 변형 P19~P29 (풀린 코드 — 바로 실행)
+
+{: .참고 }
+> 아래 11 문제는 **빈칸 없이 정답 코드만** 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 `~/hpc/run.sh exam/p19_*.cu` 처럼 번호 + `*` 로 실행하면 됩니다.
+
+**P19.** m = 1000, k = 700, n = 1500 행렬곱을 (1) global x→col (2) global x→row (3) shared x→col (4) shared x→row 네 커널로 돌리고 시간 비교. `[7강·9강·10강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+// x → row 로 바꿀 때 바뀌는 줄 (global 은 위 두 줄, shared 는 네 줄 모두)
+int row = (blockIdx.x * blockDim.x) + threadIdx.x;
+int col = (blockIdx.y * blockDim.y) + threadIdx.y;
+int localRow = threadIdx.x;
+int localCol = threadIdx.y;
+
+dim3 gridXCol(ceil((float)n / BLOCK_SIZE), ceil((float)m / BLOCK_SIZE), 1);   // x 축 = n
+dim3 gridXRow(ceil((float)m / BLOCK_SIZE), ceil((float)n / BLOCK_SIZE), 1);   // x 축 = m
+```
+
+커널 본문(타일 로드·곱셈 루프)은 그대로. 그리드의 x 자리에는 **x 가 덮는 쪽의 개수**가 들어간다. 전체: [p19_행렬곱_x행_x열_global_shared.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p19_%ED%96%89%EB%A0%AC%EA%B3%B1_x%ED%96%89_x%EC%97%B4_global_shared.cu)
+
+</details>
+
+**P20.** shared 행렬곱(lec09_01)을 타일 크기 8 / 16 / 32 로 실행하고 시간 비교. `[9강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+template <int TS>
+__global__ void matMulShared(float *A, float *B, float *C, int m, int n, int k)
+{   // lec09_01 에서 BLOCK_SIZE → TS 로만 바꿈
+    __shared__ float subA[TS][TS];
+    __shared__ float subB[TS][TS];
+    ...
+}
+matMulShared<32> <<<dim3(ceil(n / 32.0), ceil(m / 32.0)), dim3(32, 32)>>> (dA, dB, dC, m, n, k);
+```
+
+시험에서는 `#define BLOCK_SIZE 32` 로 바꾸기만 하면 된다. 32 × 32 = 1024 가 블록당 최대 스레드 수라 64 는 안 된다. shared 는 타일 2 개 × TS² × 4 B. 전체: [p20_행렬곱_타일크기_8_16_32.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p20_%ED%96%89%EB%A0%AC%EA%B3%B1_%ED%83%80%EC%9D%BC%ED%81%AC%EA%B8%B0_8_16_32.cu)
+
+</details>
+
+**P21.** 전치된 행렬이 저장돼 있을 때 C = A·Bᵀ, C = Aᵀ·B, C = Aᵀ·Bᵀ 를 커널 인덱스만 바꿔 계산. `[7강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+val += A[row * k + o] * B[o * n + col];      // A·B          A: m×k, B: k×n
+val += A[row * k + o] * Bt[col * k + o];     // Bt 가 n×k 로 저장
+val += At[o * m + row] * B[o * n + col];     // At 가 k×m 로 저장
+val += At[o * m + row] * Bt[col * k + o];    // 둘 다 전치
+```
+
+저장된 행렬의 (행 수 × 열 수) 를 먼저 적고 `[행 * 열수 + 열]` 규칙대로 쓴다. 전체: [p21_행렬곱_전치입력_ABt_AtB.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p21_%ED%96%89%EB%A0%AC%EA%B3%B1_%EC%A0%84%EC%B9%98%EC%9E%85%EB%A0%A5_ABt_AtB.cu)
+
+</details>
+
+**P22.** 행렬곱 A(2048×512)·B(512×1024) 를 스트림 4 개로 나눠 실행. B 는 통째로 먼저, A 와 C 는 행 방향 4 조각. 스트림별 시간도 출력. `[11강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+cudaMemcpy(dB, B, sizeof(float) * k * n, cudaMemcpyHostToDevice);     // 공통
+for (int i = 0; i < NUM_STREAM; i++) {
+    int off = i * rowsPerStream;
+    cudaEventRecord(startS[i], stream[i]);
+    cudaMemcpyAsync(dA + off * k, A + off * k, sizeof(float) * rowsPerStream * k, cudaMemcpyHostToDevice, stream[i]);
+    matMul <<<gridPart, dimBlock, 0, stream[i]>>> (dA + off * k, dB, dC + off * n, rowsPerStream, n, k);
+    cudaMemcpyAsync(C + off * n, dC + off * n, sizeof(float) * rowsPerStream * n, cudaMemcpyDeviceToHost, stream[i]);
+    cudaEventRecord(stopS[i], stream[i]);
+}
+cudaDeviceSynchronize();
+// gridPart = (ceil(n / 16), ceil(rowsPerStream / 16)), A·B·C 는 cudaMallocHost (pinned)
+```
+
+커널은 lec07_01 그대로 — 포인터를 조각 시작으로, m 자리에 조각 행 수를 넘긴다. 전체: [p22_스트림_행렬곱_행나누기.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p22_%EC%8A%A4%ED%8A%B8%EB%A6%BC_%ED%96%89%EB%A0%AC%EA%B3%B1_%ED%96%89%EB%82%98%EB%88%84%EA%B8%B0.cu)
+
+</details>
+
+**P23.** 2²⁴ 개 int 의 최댓값·최솟값·짝수 개수를 (1) global atomic (2) shared atomic 으로. `[11강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+__shared__ int sMax, sMin, sCnt;
+if (threadIdx.x == 0) { sMax = INT_MIN; sMin = INT_MAX; sCnt = 0; }
+__syncthreads();
+if (i < N) {
+    atomicMax(&sMax, a[i]);
+    atomicMin(&sMin, a[i]);
+    if (a[i] % 2 == 0) atomicAdd(&sCnt, 1);
+}
+__syncthreads();
+if (threadIdx.x == 0) {
+    atomicMax(&res[0], sMax);
+    atomicMin(&res[1], sMin);
+    atomicAdd(&res[2], sCnt);
+}
+// host: int init[3] = {INT_MIN, INT_MAX, 0}; cudaMemcpy(dres, init, ...)  (cudaMemset 으로는 INT_MAX 못 넣음)
+```
+
+전체: [p23_atomic_최대최소_짝수개수.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p23_atomic_%EC%B5%9C%EB%8C%80%EC%B5%9C%EC%86%8C_%EC%A7%9D%EC%88%98%EA%B0%9C%EC%88%98.cu)
+
+</details>
+
+**P24.** 각 워프의 마스터(lane 0)가 `__syncwarp()` 후 워프 32 값의 합을, 블록 스레드 0 이 `__syncthreads()` 후 블록 합을 구하라. `[11강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+s[tID] = a[gID];
+__syncwarp();                              // 내 워프 32 개만 기다리면 됨
+if (lane == 0) {
+    int sum = 0;
+    for (int i = 0; i < 32; i++) sum += s[warpID * 32 + i];
+    ws[warpID] = sum;
+    warpSum[blockIdx.x * NUM_WARP + warpID] = sum;
+}
+__syncthreads();                           // 다른 워프의 ws 를 읽으므로 블록 전체
+if (tID == 0) {
+    int sum = 0;
+    for (int w = 0; w < NUM_WARP; w++) sum += ws[w];
+    blockSum[blockIdx.x] = sum;
+}
+```
+
+전체: [p24_워프마스터_syncwarp_합.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p24_%EC%9B%8C%ED%94%84%EB%A7%88%EC%8A%A4%ED%84%B0_syncwarp_%ED%95%A9.cu)
+
+</details>
+
+**P25.** lec11_02 의 스레드 세기를 그리드 (8, 4, 2) · 블록 (8, 8, 4) 로. noSync / global atomic / shared atomic, 그리고 전역 번호 < 10000 인 스레드만 세기. `[11강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+if ((threadIdx.x == 0) && (threadIdx.y == 0) && (threadIdx.z == 0))   // 3D 는 z 까지
+    sa = 0;
+// 전역 번호 (p03 과 같은 공식)
+int bID = blockIdx.z * (gridDim.y * gridDim.x) + blockIdx.y * gridDim.x + blockIdx.x;
+int tID = threadIdx.z * (blockDim.y * blockDim.x) + threadIdx.y * blockDim.x + threadIdx.x;
+int gID = bID * (blockDim.x * blockDim.y * blockDim.z) + tID;
+```
+
+정답: 8·4·2 블록 × 8·8·4 스레드 = 64 × 256 = **16384**. noSync 는 이보다 작고 매번 다르다. 전체: [p25_스레드세기_3D_atomic.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p25_%EC%8A%A4%EB%A0%88%EB%93%9C%EC%84%B8%EA%B8%B0_3D_atomic.cu)
+
+</details>
+
+**P26.** float 행렬곱을 global 커널 · shared 커널 · `cublasSgemm` 으로 돌려 시간과 최대 오차 비교. `[12강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+float alpha = 1.0f, beta = 0.0f;
+cublasHandle_t handle;
+cublasCreate(&handle);
+cublasSgemm(handle, CUBLAS_OP_N, CUBLAS_OP_N, n, m, k, &alpha, dB, n, dA, k, &beta, dC, n);
+cublasDestroy(handle);
+```
+
+float → `Sgemm`, double → `Dgemm`. row-major 그대로 쓰려면 **B 를 먼저, 크기는 (n, m, k)**. 파일명에 `cublas` 가 들어 있어서 run.sh 가 `-lcublas` 를 붙인다. 전체: [p26_cublas_Sgemm_vs_커널.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p26_cublas_Sgemm_vs_%EC%BB%A4%EB%84%90.cu)
+
+</details>
+
+**P27.** ROW = 3000, COL = 5000 행렬 덧셈을 6 가지로: colLoop, rowLoop, 2D 그리드 + 1D 블록, 2D/2D x→col, 2D/2D x→row, 2D/2D 전역 1D 번호. `[6강·7강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+dim3 gridColLoop(ceil((float)COL / 256));                                    // 스레드 = 열
+dim3 gridRowLoop(ceil((float)ROW / 256));                                    // 스레드 = 행
+dim3 gridG2D_B1D(ceil((float)COL / 256), ROW);                               // blockIdx.y = 행
+dim3 gridXCol(ceil((float)COL / 32), ceil((float)ROW / 8));                  // block (32, 8)
+dim3 gridXRow(ceil((float)ROW / 32), ceil((float)COL / 8));
+dim3 grid1Dlike(ceil((float)SIZE / 256), 1);                                 // 전역 번호만 쓰면 블록 수만 맞으면 됨
+```
+
+인덱스는 항상 `[row * COL + col]`. colLoop 는 이웃 스레드가 이웃 열이라 빠르고 rowLoop 는 COL 칸씩 떨어져 느리다. 전체: [p27_행렬덧셈_직사각형_6가지.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p27_%ED%96%89%EB%A0%AC%EB%8D%A7%EC%85%88_%EC%A7%81%EC%82%AC%EA%B0%81%ED%98%95_6%EA%B0%80%EC%A7%80.cu)
+
+</details>
+
+**P28.** 같은 행렬곱 커널을 float · double 로 실행해 CPU(double) 정답과의 최대 오차와 시간을 비교. 원소는 0~1 실수. `[9강·12강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+template <typename T>
+__global__ void matMul(T *A, T *B, T *C, int m, int n, int k)
+{   // lec07_01 에서 float → T
+    ...
+    T val = 0;
+    ...
+}
+matMul<float>  <<<dimGrid, dimBlock>>> (...);
+matMul<double> <<<dimGrid, dimBlock>>> (...);
+```
+
+실수 값이면 float 은 오차가 남으므로 `memcmp` 대신 **최대 오차**로 비교. double 은 오차가 훨씬 작지만 GPU 에 따라 훨씬 느리다. 전체: [p28_float_vs_double_행렬곱.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p28_float_vs_double_%ED%96%89%EB%A0%AC%EA%B3%B1.cu)
+
+</details>
+
+**P29.** 장치 정보(블록·그리드 한계)를 출력하고, 블록 2048 · (32, 32, 2) · z = 128 · grid.y = 70000 · shared 초과 실행을 넣어 `cudaGetLastError` 로 에러 문자열을 출력. `[3강·6강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+countThreads <<<grid, block, sharedBytes>>> (dcnt);
+cudaError_t err = cudaGetLastError();             // 실행 설정 에러
+if (err != cudaSuccess) printf("%s\n", cudaGetErrorString(err));
+cudaDeviceSynchronize();                          // 실행 중 에러는 여기서
+
+cudaMemGetInfo(&freeB, &totalB);
+```
+
+한계: 블록 총 스레드 ≤ 1024, block.z ≤ 64, grid.y·z ≤ 65535, grid.x ≤ 2³¹−1. 잘못된 실행은 **커널이 아예 안 돌고** 에러만 남는다 (세어진 스레드 0). 전체: [p29_실행설정_에러확인.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p29_%EC%8B%A4%ED%96%89%EC%84%A4%EC%A0%95_%EC%97%90%EB%9F%AC%ED%99%95%EC%9D%B8.cu)
 
 </details>
