@@ -9,7 +9,15 @@
 // 원리: row-major X(r×c) 메모리 = column-major Xᵀ(c×r), ld = c.
 //       C = op(A)·op(B) 대신 Cᵀ = op(B)ᵀ·op(A)ᵀ 를 cuBLAS 에 시키면 메모리상 C 가 row-major 로 나온다.
 //       → 첫 행렬 자리에 B, 두 번째에 A, 크기는 (n, m, k), ldc = n.
-// 실행: module load gnu15 openblas cuda nvhpc 후 ~/hpc/run.sh exam/q/p14_cublas_beta_전치옵션.cu  (run.sh 가 -lcublas 추가)
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  모듈   : module purge; module load gnu15 openblas cuda nvhpc
+//  간단히 : ~/hpc/run.sh exam/q/p14_cublas_beta_전치옵션.cu
+//  직접   : cd ~/hpc/exam/q
+//           nvcc -o p14_cublas_beta_전치옵션 p14_cublas_beta_전치옵션.cu -lcublas                    ← cuBLAS 링크
+//           sbatch ~/hpc/job_gpu.sh ./p14_cublas_beta_전치옵션      ← 끝날 때까지 기다림
+//           cat p14_cublas_beta_전치옵션.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p14_cublas_beta_전치옵션)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include <cublas_v2.h>
 #include <stdio.h>

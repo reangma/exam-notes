@@ -6,7 +6,14 @@
 //   CPU 결과와 비교하고, 각 GPU 방식의 [H→D 복사 / 커널 / D→H 복사] 시간을 이벤트로 출력하라.
 // 포인트: 값을 0~9 정수로 넣으면 합이 최대 700×81 = 56700 으로 float 에서 정확 → FMA 가 있어도 memcmp 일치.
 //         소수(0.00~9.99)로 바꾸면 FMA 때문에 달라진다 → max error 로 확인.
-// 실행: ~/hpc/run.sh exam/q/p09_행렬곱_mnk다름_global_shared.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/q/p09_행렬곱_mnk다름_global_shared.cu
+//  직접   : cd ~/hpc/exam/q
+//           nvcc -o p09_행렬곱_mnk다름_global_shared p09_행렬곱_mnk다름_global_shared.cu
+//           sbatch ~/hpc/job_gpu.sh ./p09_행렬곱_mnk다름_global_shared      ← 끝날 때까지 기다림
+//           cat p09_행렬곱_mnk다름_global_shared.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p09_행렬곱_mnk다름_global_shared)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

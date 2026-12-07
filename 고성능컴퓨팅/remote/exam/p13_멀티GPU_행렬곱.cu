@@ -2,8 +2,14 @@
 // 문제: C = A·B (m = n = k = 1024) 를 cudaGetDeviceCount 로 얻은 GPU 수 nGPU 로 나눠 계산하라.
 //       GPU d 는 A 의 행 [rowStart, rowStart + rows) 와 B 전체를 받아 C 의 같은 행들을 만든다.
 //       나머지 행은 마지막 GPU 가 맡는다. 결과를 CPU 와 비교하라.
-// 서버: job_gpu.sh 의 --gres=gpu:1 을 gpu:2 로 바꿔야 GPU 2개가 보인다 (1개여도 정상 동작).
-// 실행: ~/hpc/run.sh exam/p13_멀티GPU_행렬곱.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p13_멀티GPU_행렬곱.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p13_멀티GPU_행렬곱 p13_멀티GPU_행렬곱.cu
+//           sbatch --gres=gpu:2 ~/hpc/job_gpu.sh ./p13_멀티GPU_행렬곱   ← GPU 2개 요청 (명령줄이 #SBATCH 보다 우선), 끝날 때까지 기다림
+//           cat p13_멀티GPU_행렬곱.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p13_멀티GPU_행렬곱)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

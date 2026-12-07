@@ -6,7 +6,15 @@
 //         cublasSgemm(h, CUBLAS_OP_N, CUBLAS_OP_N, n, m, k, &alpha, dB, n, dA, k, &beta, dC, n)
 //         float → Sgemm, double → Dgemm. alpha/beta 도 같은 타입의 "포인터" 로 넘긴다.
 //         파일 이름에 cublas 가 있으면 run.sh 가 -lcublas 를 붙인다.
-// 실행: (필요하면 module load cuda) ~/hpc/run.sh exam/p26_cublas_Sgemm_vs_커널.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  모듈   : module purge; module load gnu15 openblas cuda nvhpc
+//  간단히 : ~/hpc/run.sh exam/p26_cublas_Sgemm_vs_커널.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p26_cublas_Sgemm_vs_커널 p26_cublas_Sgemm_vs_커널.cu -lcublas                    ← cuBLAS 링크
+//           sbatch ~/hpc/job_gpu.sh ./p26_cublas_Sgemm_vs_커널      ← 끝날 때까지 기다림
+//           cat p26_cublas_Sgemm_vs_커널.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p26_cublas_Sgemm_vs_커널)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include "cublas_v2.h"

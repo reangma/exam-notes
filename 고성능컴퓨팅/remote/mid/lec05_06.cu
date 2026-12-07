@@ -1,5 +1,14 @@
 // lec05_06: 1차원 배열 / 2D 그리드 + 2D 블록 (lec05_01.cuh 의 GRID_2D_TID 매크로 사용)
 // 커널·호출부는 슬라이드 그대로, main() 은 lec03_07 형식(시간 측정 + 결과 비교)으로 채움
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh mid/lec05_06.cu
+//  직접   : cd ~/hpc/mid
+//           nvcc -o lec05_06 lec05_06.cu
+//           sbatch ~/hpc/job_gpu.sh ./lec05_06      ← 끝날 때까지 기다림
+//           cat lec05_06.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec05_06)
+//  옵션   : lec05_01.cuh 를 #include 하므로 같은 폴더에 있어야 한다 (복사할 때 같이)
+// ──────────────────────────────────────────────────────────────────
 
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"

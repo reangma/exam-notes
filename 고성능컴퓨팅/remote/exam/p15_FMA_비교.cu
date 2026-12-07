@@ -6,6 +6,16 @@
 // 실험: ./run.sh exam/p15_FMA_비교.cu                      → (2) 만 same
 //       ./run.sh exam/p15_FMA_비교.cu --fmad=false         → (1) 도 same (GPU 전체 FMA 끔)
 //       ./run.sh exam/p15_FMA_비교.cu -Xcompiler "-O3 -mfma" → CPU 도 FMA → (1)(3) 이 same, (2) 가 diff
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p15_FMA_비교.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p15_FMA_비교 p15_FMA_비교.cu
+//           sbatch ~/hpc/job_gpu.sh ./p15_FMA_비교      ← 끝날 때까지 기다림
+//           cat p15_FMA_비교.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p15_FMA_비교)
+//  옵션   : nvcc -o p15_FMA_비교 p15_FMA_비교.cu -Xcompiler "-O3 -mfma"   ← CPU 도 FMA → 결과 같아짐
+//           nvcc -o p15_FMA_비교 p15_FMA_비교.cu --fmad=false              ← GPU FMA 끄기 → 결과 같아짐
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

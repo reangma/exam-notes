@@ -6,7 +6,14 @@
 //   (3) 2D 그리드 + 1D 블록 (lec05_04)
 //   (4) 2D 그리드 + 2D 블록, x → col (lec05_05)
 //   (5) 2D 그리드 + 2D 블록, x → row (coalescing 깨짐)
-// 실행: ~/hpc/run.sh exam/p02_행렬덧셈_레이아웃5가지.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p02_행렬덧셈_레이아웃5가지.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p02_행렬덧셈_레이아웃5가지 p02_행렬덧셈_레이아웃5가지.cu
+//           sbatch ~/hpc/job_gpu.sh ./p02_행렬덧셈_레이아웃5가지      ← 끝날 때까지 기다림
+//           cat p02_행렬덧셈_레이아웃5가지.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p02_행렬덧셈_레이아웃5가지)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

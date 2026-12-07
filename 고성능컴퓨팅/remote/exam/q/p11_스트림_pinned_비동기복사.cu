@@ -7,7 +7,14 @@
 //   (4) pinned + NUM_STREAM 개 스트림, 스트림별 루프 1개 (스트림 i: H→D → 커널 → D→H)
 //   모든 방식의 결과가 CPU 결과와 같은지도 확인하라.
 // 포인트: cudaMemcpyAsync 는 pinned 메모리여야 진짜 비동기. 청크 크기 = ARRAY_SIZE / NUM_STREAM.
-// 실행: ~/hpc/run.sh exam/q/p11_스트림_pinned_비동기복사.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/q/p11_스트림_pinned_비동기복사.cu
+//  직접   : cd ~/hpc/exam/q
+//           nvcc -o p11_스트림_pinned_비동기복사 p11_스트림_pinned_비동기복사.cu
+//           sbatch ~/hpc/job_gpu.sh ./p11_스트림_pinned_비동기복사      ← 끝날 때까지 기다림
+//           cat p11_스트림_pinned_비동기복사.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p11_스트림_pinned_비동기복사)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

@@ -1,4 +1,16 @@
 // lec12_01_cblas: CPU for vs cblas_dgemm (GNU+OpenBLAS 또는 Intel+MKL, run.sh 가 모듈 보고 고름)
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  모듈   : module purge; module load gnu15 openblas;  export OMP_NUM_THREADS=8
+//  간단히 : ~/hpc/run.sh final/lec12_01_cblas.c
+//  직접   : cd ~/hpc/final
+//           gcc -o lec12_01_cblas lec12_01_cblas.c -O3 -mfma -I$OPENBLAS_INC -L$OPENBLAS_LIB -lopenblas
+//           sbatch ~/hpc/job_gpu.sh ./lec12_01_cblas      ← 끝날 때까지 기다림
+//           cat lec12_01_cblas.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec12_01_cblas)
+//  옵션   : (Intel + MKL) module purge; module load intel
+//                         source /opt/intel/oneapi/setvars.sh --force
+//                         icx -o lec12_01_cblas lec12_01_cblas.c -qmkl -xCORE-AVX512
+// ──────────────────────────────────────────────────────────────────
 
 #include <time.h>
 #include <stdio.h>

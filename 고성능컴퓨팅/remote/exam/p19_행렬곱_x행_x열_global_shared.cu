@@ -4,7 +4,14 @@
 //   (3) shared, x → col  (lec09_01)      (4) shared, x → row  (lec10_02_x_row)
 //   그리드는 x 축이 덮는 것(col 이면 n, row 면 m)에 맞춰 다시 계산. 시간과 정답 여부 출력.
 // 포인트: x → row 로 바꿀 때 커널에서 바뀌는 건 row/col (와 localRow/localCol) 두 줄씩, 그리드의 m·n 자리뿐.
-// 실행: ~/hpc/run.sh exam/p19_행렬곱_x행_x열_global_shared.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p19_행렬곱_x행_x열_global_shared.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p19_행렬곱_x행_x열_global_shared p19_행렬곱_x행_x열_global_shared.cu
+//           sbatch ~/hpc/job_gpu.sh ./p19_행렬곱_x행_x열_global_shared      ← 끝날 때까지 기다림
+//           cat p19_행렬곱_x행_x열_global_shared.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p19_행렬곱_x행_x열_global_shared)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

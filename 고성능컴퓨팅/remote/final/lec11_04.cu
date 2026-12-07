@@ -1,5 +1,13 @@
 // lec11_04: 이벤트로 단일/다중 스트림 시간 측정
 // 할당·초기화 부분은 lec11_03.cu 와 동일하게 채움
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh final/lec11_04.cu
+//  직접   : cd ~/hpc/final
+//           nvcc -o lec11_04 lec11_04.cu
+//           sbatch ~/hpc/job_gpu.sh ./lec11_04      ← 끝날 때까지 기다림
+//           cat lec11_04.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec11_04)
+// ──────────────────────────────────────────────────────────────────
 
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"

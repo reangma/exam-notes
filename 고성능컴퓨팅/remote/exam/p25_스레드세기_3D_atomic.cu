@@ -7,7 +7,14 @@
 //   (4) 전역 번호 gid < N (N = 10000) 인 스레드만 세기 (shared 방식)
 //   각각 결과와 정답 (전체 스레드 수 = 64 블록 × 256 = 16384, (4) 는 10000) 을 출력하라.
 // 포인트: 2D 의 (x==0 && y==0) 조건이 3D 에서는 z 까지 3 개. 전역 번호는 p03 과 같은 공식.
-// 실행: ~/hpc/run.sh exam/p25_스레드세기_3D_atomic.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p25_스레드세기_3D_atomic.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p25_스레드세기_3D_atomic p25_스레드세기_3D_atomic.cu
+//           sbatch ~/hpc/job_gpu.sh ./p25_스레드세기_3D_atomic      ← 끝날 때까지 기다림
+//           cat p25_스레드세기_3D_atomic.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p25_스레드세기_3D_atomic)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

@@ -4,7 +4,14 @@
 //   (1) 모든 스레드가 global 변수 하나에 atomicAdd           → 2^24 번 충돌
 //   (2) 블록마다 shared 변수에 atomicAdd, 블록 대표만 global 에 atomicAdd  (lec11_02 방식)
 //   (3) 블록마다 shared 배열로 트리 리덕션, 블록 대표만 global 에 atomicAdd
-// 실행: ~/hpc/run.sh exam/q/p07_배열합_atomic_트리리덕션.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/q/p07_배열합_atomic_트리리덕션.cu
+//  직접   : cd ~/hpc/exam/q
+//           nvcc -o p07_배열합_atomic_트리리덕션 p07_배열합_atomic_트리리덕션.cu
+//           sbatch ~/hpc/job_gpu.sh ./p07_배열합_atomic_트리리덕션      ← 끝날 때까지 기다림
+//           cat p07_배열합_atomic_트리리덕션.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p07_배열합_atomic_트리리덕션)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

@@ -4,7 +4,14 @@
 //       세 행렬 묶음은 각각 한 배열에 b 순서로 이어 붙여 저장한다 (A + b*m*k ...).
 //       그리드 (ceil(n/16), ceil(m/16), BATCH), 블록 (16,16,1) → blockIdx.z 가 배치 번호.
 //       비교용으로 for 문으로 커널을 BATCH 번 부르는 방식도 실행해 시간을 비교하라.
-// 실행: ~/hpc/run.sh exam/q/p17_배치행렬곱_blockIdx_z.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/q/p17_배치행렬곱_blockIdx_z.cu
+//  직접   : cd ~/hpc/exam/q
+//           nvcc -o p17_배치행렬곱_blockIdx_z p17_배치행렬곱_blockIdx_z.cu
+//           sbatch ~/hpc/job_gpu.sh ./p17_배치행렬곱_blockIdx_z      ← 끝날 때까지 기다림
+//           cat p17_배치행렬곱_blockIdx_z.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p17_배치행렬곱_blockIdx_z)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

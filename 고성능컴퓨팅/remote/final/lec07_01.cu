@@ -1,4 +1,14 @@
 // lec07_01: 행렬곱 global memory - 이후 모든 행렬곱의 뼈대 (FMA 때문에 CPU 결과와 다름)
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh final/lec07_01.cu
+//  직접   : cd ~/hpc/final
+//           nvcc -o lec07_01 lec07_01.cu
+//           sbatch ~/hpc/job_gpu.sh ./lec07_01      ← 끝날 때까지 기다림
+//           cat lec07_01.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec07_01)
+//  옵션   : nvcc -o lec07_01 lec07_01.cu -Xcompiler "-O3 -mfma"   ← CPU 도 FMA → 결과 같아짐
+//           nvcc -o lec07_01 lec07_01.cu --fmad=false              ← GPU FMA 끄기 → 결과 같아짐
+// ──────────────────────────────────────────────────────────────────
 
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"

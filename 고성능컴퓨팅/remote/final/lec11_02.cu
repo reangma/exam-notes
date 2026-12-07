@@ -1,4 +1,12 @@
 // lec11_02: 원자함수로 스레드 수 세기 (noSync / global atomicAdd / shared atomicAdd)
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh final/lec11_02.cu
+//  직접   : cd ~/hpc/final
+//           nvcc -o lec11_02 lec11_02.cu
+//           sbatch ~/hpc/job_gpu.sh ./lec11_02      ← 끝날 때까지 기다림
+//           cat lec11_02.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec11_02)
+// ──────────────────────────────────────────────────────────────────
 
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"

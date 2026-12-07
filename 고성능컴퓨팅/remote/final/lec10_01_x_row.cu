@@ -1,6 +1,16 @@
 // lec10_01_x_row: global memory, 최적화 미적용 (x → row)
 // 커널·그리드는 슬라이드 그대로, 나머지 main() 은 lec07_01.cu 와 동일
 // 비교 대상: lec07_01_fmul.cu(global, 최적화 적용) / lec09_01.cu(shared, 최적화 적용)
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh final/lec10_01_x_row.cu
+//  직접   : cd ~/hpc/final
+//           nvcc -o lec10_01_x_row lec10_01_x_row.cu
+//           sbatch ~/hpc/job_gpu.sh ./lec10_01_x_row      ← 끝날 때까지 기다림
+//           cat lec10_01_x_row.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec10_01_x_row)
+//  옵션   : nvcc -o lec10_01_x_row lec10_01_x_row.cu -Xcompiler "-O3 -mfma"   ← CPU 도 FMA → 결과 같아짐
+//           nvcc -o lec10_01_x_row lec10_01_x_row.cu --fmad=false              ← GPU FMA 끄기 → 결과 같아짐
+// ──────────────────────────────────────────────────────────────────
 
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"

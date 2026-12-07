@@ -7,7 +7,14 @@
 //   네 결과가 모두 CPU 의 A·B 와 같은지 확인하고 시간을 비교하라.
 // 포인트: "전치" 는 데이터를 옮기지 않고 읽는 인덱스만 바꾸면 된다. 저장된 행렬의 (행 수 × 열 수) 를 먼저 적고
 //         [행 * 열수 + 열] 규칙을 그대로 적용. 연속으로 읽히는 쪽(같은 워프 = col 이 연속)이 바뀌므로 속도도 바뀐다.
-// 실행: ~/hpc/run.sh exam/p21_행렬곱_전치입력_ABt_AtB.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p21_행렬곱_전치입력_ABt_AtB.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p21_행렬곱_전치입력_ABt_AtB p21_행렬곱_전치입력_ABt_AtB.cu
+//           sbatch ~/hpc/job_gpu.sh ./p21_행렬곱_전치입력_ABt_AtB      ← 끝날 때까지 기다림
+//           cat p21_행렬곱_전치입력_ABt_AtB.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p21_행렬곱_전치입력_ABt_AtB)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

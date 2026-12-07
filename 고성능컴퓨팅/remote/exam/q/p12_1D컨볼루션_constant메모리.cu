@@ -6,7 +6,14 @@
 //   (2) mask 를 __constant__ 에 두기 (cudaMemcpyToSymbol)
 //   (3) (2) + 입력을 shared memory 타일로 (블록 앞뒤로 R 칸씩 halo 를 더 읽기)
 //   CPU 결과와 비교하고 커널 시간을 출력하라.
-// 실행: ~/hpc/run.sh exam/q/p12_1D컨볼루션_constant메모리.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/q/p12_1D컨볼루션_constant메모리.cu
+//  직접   : cd ~/hpc/exam/q
+//           nvcc -o p12_1D컨볼루션_constant메모리 p12_1D컨볼루션_constant메모리.cu
+//           sbatch ~/hpc/job_gpu.sh ./p12_1D컨볼루션_constant메모리      ← 끝날 때까지 기다림
+//           cat p12_1D컨볼루션_constant메모리.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p12_1D컨볼루션_constant메모리)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

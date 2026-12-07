@@ -3,7 +3,14 @@
 // 문제: NX×NY×NZ = 256×256×64 float 배열 a, b 를 더해 c 에 저장하라.
 //       블록은 (8, 8, 8), 그리드는 각 축을 올림으로 계산. x 가 가장 안쪽(연속) 축.
 //       CPU 결과와 비교하고 커널 시간(이벤트)을 출력하라.
-// 실행: ~/hpc/run.sh exam/q/p01_3D그리드_3D블록_배열덧셈.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/q/p01_3D그리드_3D블록_배열덧셈.cu
+//  직접   : cd ~/hpc/exam/q
+//           nvcc -o p01_3D그리드_3D블록_배열덧셈 p01_3D그리드_3D블록_배열덧셈.cu
+//           sbatch ~/hpc/job_gpu.sh ./p01_3D그리드_3D블록_배열덧셈      ← 끝날 때까지 기다림
+//           cat p01_3D그리드_3D블록_배열덧셈.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p01_3D그리드_3D블록_배열덧셈)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

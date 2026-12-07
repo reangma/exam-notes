@@ -1,5 +1,14 @@
 // lec07_01 의 __fmul_rn 버전 (곱셈을 FMA 로 합치지 않음 → CPU 결과와 같아짐)
-// 컴파일: nvcc -o lec07_01_fmul lec07_01_fmul.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh final/lec07_01_fmul.cu
+//  직접   : cd ~/hpc/final
+//           nvcc -o lec07_01_fmul lec07_01_fmul.cu
+//           sbatch ~/hpc/job_gpu.sh ./lec07_01_fmul      ← 끝날 때까지 기다림
+//           cat lec07_01_fmul.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec07_01_fmul)
+//  옵션   : nvcc -o lec07_01_fmul lec07_01_fmul.cu -Xcompiler "-O3 -mfma"   ← CPU 도 FMA → 결과 같아짐
+//           nvcc -o lec07_01_fmul lec07_01_fmul.cu --fmad=false              ← GPU FMA 끄기 → 결과 같아짐
+// ──────────────────────────────────────────────────────────────────
 
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"

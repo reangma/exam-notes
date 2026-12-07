@@ -21,6 +21,8 @@
   ./run.sh final/lec09_01.cu --maxrregcount 32     레지스터 제한
   ./run.sh -c final/lec09_01.cu                    컴파일만
   (직접)  nvcc -o prog prog.cu  →  sbatch ~/hpc/job_gpu.sh ./prog  →  cat prog.log
+  ※ 파일마다 맨 위 주석 "서버 (리눅스) 명령" 에 그 파일 전용 module / nvcc / sbatch 줄이 있다
+     → head -n 20 파일 로 보고 그대로 복사
 
   [답안은 복사해서 고치기 — 원본은 그대로 두기]
   mkdir -p ~/answer && cd ~/answer

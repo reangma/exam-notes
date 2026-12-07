@@ -4,7 +4,14 @@
 //       두 방식의 시간과 정답 여부를 출력하라. 값은 0~9 정수라 float 이어도 오차가 없다.
 // 포인트: (1) 은 같은 워프의 스레드가 A 를 N 칸 간격으로 읽어 coalescing 이 깨진다.
 //         (2) 는 이웃 스레드가 같은 행의 이웃 칸을 읽는다 (coalesced).
-// 실행: ~/hpc/run.sh exam/p06_행렬벡터곱_shared리덕션.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p06_행렬벡터곱_shared리덕션.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p06_행렬벡터곱_shared리덕션 p06_행렬벡터곱_shared리덕션.cu
+//           sbatch ~/hpc/job_gpu.sh ./p06_행렬벡터곱_shared리덕션      ← 끝날 때까지 기다림
+//           cat p06_행렬벡터곱_shared리덕션.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p06_행렬벡터곱_shared리덕션)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

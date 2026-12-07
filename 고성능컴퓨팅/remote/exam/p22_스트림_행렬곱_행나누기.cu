@@ -7,7 +7,14 @@
 // 포인트: 행 조각 i 의 시작 = A + off*k, C + off*n  (off = i * rowsPerStream)
 //         커널에는 m 자리에 rowsPerStream, 포인터는 조각 시작 주소를 넘긴다 → 커널은 lec07_01 그대로.
 //         cudaMemcpyAsync 는 pinned(cudaMallocHost) 메모리여야 겹친다.
-// 실행: ~/hpc/run.sh exam/p22_스트림_행렬곱_행나누기.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p22_스트림_행렬곱_행나누기.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p22_스트림_행렬곱_행나누기 p22_스트림_행렬곱_행나누기.cu
+//           sbatch ~/hpc/job_gpu.sh ./p22_스트림_행렬곱_행나누기      ← 끝날 때까지 기다림
+//           cat p22_스트림_행렬곱_행나누기.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p22_스트림_행렬곱_행나누기)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

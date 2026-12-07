@@ -7,7 +7,14 @@
 //       (2) cudaMemGetInfo 로 남은/전체 메모리를 출력.
 // 포인트: 블록 스레드 총합 ≤ 1024, block.z ≤ 64, grid.y/z ≤ 65535, grid.x ≤ 2^31-1.
 //         잘못된 실행은 커널이 아예 안 돌고 에러만 남는다 → 결과가 틀렸는데 원인을 모를 때 제일 먼저 확인.
-// 실행: ~/hpc/run.sh exam/p29_실행설정_에러확인.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p29_실행설정_에러확인.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p29_실행설정_에러확인 p29_실행설정_에러확인.cu
+//           sbatch ~/hpc/job_gpu.sh ./p29_실행설정_에러확인      ← 끝날 때까지 기다림
+//           cat p29_실행설정_에러확인.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p29_실행설정_에러확인)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

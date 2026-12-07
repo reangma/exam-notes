@@ -6,7 +6,14 @@
 //   에서 실행하고 커널 시간과 정답 여부를 출력하라. 그리드는 블록 모양에 맞춰 매번 다시 계산한다.
 // 예상: x → col 에서 blockDim.x 가 32 이상이면 워프 하나가 B 와 C 의 한 행을 연속으로 접근 → 빠름.
 //       blockDim.x 가 4, 8 이면 워프가 여러 행에 걸쳐 쪼개져 느려지고, x → row 는 가장 느리다.
-// 실행: ~/hpc/run.sh exam/q/p10_행렬곱_블록모양비교.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/q/p10_행렬곱_블록모양비교.cu
+//  직접   : cd ~/hpc/exam/q
+//           nvcc -o p10_행렬곱_블록모양비교 p10_행렬곱_블록모양비교.cu
+//           sbatch ~/hpc/job_gpu.sh ./p10_행렬곱_블록모양비교      ← 끝날 때까지 기다림
+//           cat p10_행렬곱_블록모양비교.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p10_행렬곱_블록모양비교)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

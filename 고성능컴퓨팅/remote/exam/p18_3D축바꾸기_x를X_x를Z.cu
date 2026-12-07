@@ -4,7 +4,14 @@
 //   (2) thread x → Z (가장 바깥 축),        y → Y, z → X
 //   로 각각 실행해 시간과 정답 여부를 출력하라. 블록은 (32, 4, 4) 로 같게 두고 그리드만 축에 맞춘다.
 // 예상: (1) 은 워프 32개가 연속 128B 를 읽고, (2) 는 Y*X = 65536 칸 간격으로 흩어져 훨씬 느리다.
-// 실행: ~/hpc/run.sh exam/p18_3D축바꾸기_x를X_x를Z.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p18_3D축바꾸기_x를X_x를Z.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p18_3D축바꾸기_x를X_x를Z p18_3D축바꾸기_x를X_x를Z.cu
+//           sbatch ~/hpc/job_gpu.sh ./p18_3D축바꾸기_x를X_x를Z      ← 끝날 때까지 기다림
+//           cat p18_3D축바꾸기_x를X_x를Z.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p18_3D축바꾸기_x를X_x를Z)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

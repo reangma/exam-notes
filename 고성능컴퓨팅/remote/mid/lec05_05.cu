@@ -1,5 +1,13 @@
 // lec05_05: 2차원 배열 / 2D 그리드 + 2D 블록 (row, col 둘 다 스레드 번호로)
 // 커널·호출부는 슬라이드 그대로, main() 은 lec03_07 형식(시간 측정 + 결과 비교)으로 채움
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh mid/lec05_05.cu
+//  직접   : cd ~/hpc/mid
+//           nvcc -o lec05_05 lec05_05.cu
+//           sbatch ~/hpc/job_gpu.sh ./lec05_05      ← 끝날 때까지 기다림
+//           cat lec05_05.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec05_05)
+// ──────────────────────────────────────────────────────────────────
 
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"

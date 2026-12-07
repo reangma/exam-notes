@@ -9,7 +9,14 @@
 // 포인트: 행렬이 정사각이 아니면 ROW/COL 이 어디 들어가는지 헷갈린다.
 //         인덱스는 항상 [row * COL + col], x 가 덮는 쪽 개수로 grid.x 를 계산.
 //         (1) 은 이웃 스레드가 이웃 열 → coalesced, (2) 는 이웃 스레드가 COL 칸 떨어짐 → 느림.
-// 실행: ~/hpc/run.sh exam/p27_행렬덧셈_직사각형_6가지.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p27_행렬덧셈_직사각형_6가지.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p27_행렬덧셈_직사각형_6가지 p27_행렬덧셈_직사각형_6가지.cu
+//           sbatch ~/hpc/job_gpu.sh ./p27_행렬덧셈_직사각형_6가지      ← 끝날 때까지 기다림
+//           cat p27_행렬덧셈_직사각형_6가지.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p27_행렬덧셈_직사각형_6가지)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

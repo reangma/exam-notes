@@ -5,7 +5,14 @@
 //   CPU 결과와 비교하고 시간을 출력하라.
 // 포인트: global 결과 변수의 초기값 — max 는 INT_MIN, min 은 INT_MAX, 개수는 0 → host 에서 cudaMemcpy 로 넣는다
 //         (cudaMemset 은 바이트 단위라 INT_MAX 같은 값은 못 넣는다).
-// 실행: ~/hpc/run.sh exam/p23_atomic_최대최소_짝수개수.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p23_atomic_최대최소_짝수개수.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p23_atomic_최대최소_짝수개수 p23_atomic_최대최소_짝수개수.cu
+//           sbatch ~/hpc/job_gpu.sh ./p23_atomic_최대최소_짝수개수      ← 끝날 때까지 기다림
+//           cat p23_atomic_최대최소_짝수개수.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p23_atomic_최대최소_짝수개수)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

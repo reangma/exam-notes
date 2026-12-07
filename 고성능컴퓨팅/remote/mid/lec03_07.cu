@@ -1,5 +1,13 @@
 // lec03_07: lec03_06 + 구간별 시간 측정 (clock)
 // NUM_DATA 를 1024 → 1048576 으로 바꿔 보면 GPU 결과가 틀려진다 (블록 1개당 스레드 최대 1024)
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh mid/lec03_07.cu
+//  직접   : cd ~/hpc/mid
+//           nvcc -o lec03_07 lec03_07.cu
+//           sbatch ~/hpc/job_gpu.sh ./lec03_07      ← 끝날 때까지 기다림
+//           cat lec03_07.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec03_07)
+// ──────────────────────────────────────────────────────────────────
 
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"

@@ -2,12 +2,19 @@
 //  t_matmul.cu ─ 행렬곱 답안용 뼈대 (lec07_01 + lec09_01 + 이벤트 측정 + 오차 비교)
 //
 //  복사해서 고치기:  cp ~/hpc/templates/t_matmul.cu ~/answer/q1.cu
-//  실행:            ~/hpc/run.sh ~/answer/q1.cu
 //
 //  - 커널 두 개: matMulGlobal (lec07_01), matMulShared (lec09_01 타일링)
 //  - 시간: CPU 는 clock(), GPU 는 cudaEvent (H→D 복사 + 커널 + D→H 복사)
 //  - 결과: memcmp(완전히 같은지) + 최대 오차(FMA 때문에 조금 다를 수 있음)
 // =====================================================================
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh ~/answer/q1.cu
+//  직접   : cd ~/answer   (복사본에서: cp ~/hpc/templates/t_matmul.cu ~/answer/q1.cu)
+//           nvcc -o q1 q1.cu
+//           sbatch ~/hpc/job_gpu.sh ./q1      ← 끝날 때까지 기다림
+//           cat q1.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./q1)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <time.h>

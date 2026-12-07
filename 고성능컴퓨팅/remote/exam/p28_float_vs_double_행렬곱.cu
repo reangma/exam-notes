@@ -5,7 +5,14 @@
 // 포인트: 실수 값이면 float 결과는 정답과 조금 다르다 (memcmp 대신 최대 오차로 비교).
 //         소비자용 GPU 는 double 연산 유닛이 적어서 double 이 훨씬 느릴 수 있다 (lec12 의 Dgemm 과 같은 이야기).
 //         한 커널로 두 타입을 쓰려고 template 을 썼다. 시험에서는 float 을 double 로 바꿔 적기만 하면 된다.
-// 실행: ~/hpc/run.sh exam/p28_float_vs_double_행렬곱.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p28_float_vs_double_행렬곱.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p28_float_vs_double_행렬곱 p28_float_vs_double_행렬곱.cu
+//           sbatch ~/hpc/job_gpu.sh ./p28_float_vs_double_행렬곱      ← 끝날 때까지 기다림
+//           cat p28_float_vs_double_행렬곱.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p28_float_vs_double_행렬곱)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

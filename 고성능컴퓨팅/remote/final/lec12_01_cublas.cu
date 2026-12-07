@@ -1,4 +1,13 @@
 // lec12_01_cublas: CUDA kernel vs cublasDgemm (column-major → B, A 순서) / module load gnu15 openblas cuda nvhpc
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  모듈   : module purge; module load gnu15 openblas cuda nvhpc
+//  간단히 : ~/hpc/run.sh final/lec12_01_cublas.cu
+//  직접   : cd ~/hpc/final
+//           nvcc -o lec12_01_cublas lec12_01_cublas.cu -lcublas -Xcompiler "-O3 -mfma -I$OPENBLAS_INC -L$OPENBLAS_LIB -lopenblas"
+//           sbatch ~/hpc/job_gpu.sh ./lec12_01_cublas      ← 끝날 때까지 기다림
+//           cat lec12_01_cublas.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec12_01_cublas)
+// ──────────────────────────────────────────────────────────────────
 
 #include <cuda_runtime.h>
 #include <cublas_v2.h>

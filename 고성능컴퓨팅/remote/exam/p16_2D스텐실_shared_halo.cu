@@ -6,7 +6,14 @@
 //   CPU 결과와 비교하고 커널 시간을 출력하라.
 // 포인트: 크기가 16 의 배수가 아니므로 범위 밖 스레드도 tile 은 채우고(0), 쓰기만 막는다.
 //         __syncthreads() 앞에서 return 하면 안 된다.
-// 실행: ~/hpc/run.sh exam/p16_2D스텐실_shared_halo.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p16_2D스텐실_shared_halo.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p16_2D스텐실_shared_halo p16_2D스텐실_shared_halo.cu
+//           sbatch ~/hpc/job_gpu.sh ./p16_2D스텐실_shared_halo      ← 끝날 때까지 기다림
+//           cat p16_2D스텐실_shared_halo.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p16_2D스텐실_shared_halo)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

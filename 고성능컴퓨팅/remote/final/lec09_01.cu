@@ -1,5 +1,14 @@
 // lec09_01: shared memory 타일링 행렬곱
 // 커널은 슬라이드 그대로, main() 은 lec07_01.cu 와 동일 (슬라이드: "main()은 lec07_01.cu와 동일")
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh final/lec09_01.cu
+//  직접   : cd ~/hpc/final
+//           nvcc -o lec09_01 lec09_01.cu
+//           sbatch ~/hpc/job_gpu.sh ./lec09_01      ← 끝날 때까지 기다림
+//           cat lec09_01.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./lec09_01)
+//  옵션   : nvcc -o lec09_01 lec09_01.cu --maxrregcount 32         ← 스레드당 레지스터 제한
+// ──────────────────────────────────────────────────────────────────
 
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"

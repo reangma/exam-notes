@@ -5,7 +5,14 @@
 //   (3) shared tile 32×32     : 읽기/쓰기 모두 coalesced (블록 안에서 shared 로 뒤집기)
 //   (4) shared tile 32×33     : (3) + 패딩으로 shared memory bank conflict 제거
 //   네 방식의 커널 시간(이벤트)과 정답 여부를 출력하라.
-// 실행: ~/hpc/run.sh exam/p05_행렬전치_naive_shared_패딩.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p05_행렬전치_naive_shared_패딩.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p05_행렬전치_naive_shared_패딩 p05_행렬전치_naive_shared_패딩.cu
+//           sbatch ~/hpc/job_gpu.sh ./p05_행렬전치_naive_shared_패딩      ← 끝날 때까지 기다림
+//           cat p05_행렬전치_naive_shared_패딩.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p05_행렬전치_naive_shared_패딩)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

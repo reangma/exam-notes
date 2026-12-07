@@ -6,7 +6,14 @@
 //   3) __syncthreads() 후 블록의 스레드 0 이 ws 8 개를 더해 blockSum[blockIdx.x] 에 쓴다
 //   warpSum (N/32 개), blockSum (N/256 개) 을 CPU 와 비교하라. 첫 블록의 마스터 번호도 lec11_01 처럼 출력.
 // 포인트: 워프 안에서만 기다리면 될 때 __syncwarp, 블록 전체(다른 워프 결과)를 볼 때 __syncthreads.
-// 실행: ~/hpc/run.sh exam/p24_워프마스터_syncwarp_합.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p24_워프마스터_syncwarp_합.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p24_워프마스터_syncwarp_합 p24_워프마스터_syncwarp_합.cu
+//           sbatch ~/hpc/job_gpu.sh ./p24_워프마스터_syncwarp_합      ← 끝날 때까지 기다림
+//           cat p24_워프마스터_syncwarp_합.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p24_워프마스터_syncwarp_합)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

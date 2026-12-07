@@ -4,7 +4,14 @@
 //       각 워프의 첫 스레드(lane 0)만 "blockIdx.x, warpID, threadIdx(x, y, z)" 를 출력하라.
 //       또 전체 워프 수를 atomicAdd 로 세어 host 에서 출력하라.
 // 예상: 블록당 64 스레드 → 워프 2개. 워프 1 의 첫 스레드는 tid 32 = (x 0, y 0, z 1)
-// 실행: ~/hpc/run.sh exam/p04_워프번호_lane_워프수.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/p04_워프번호_lane_워프수.cu
+//  직접   : cd ~/hpc/exam
+//           nvcc -o p04_워프번호_lane_워프수 p04_워프번호_lane_워프수.cu
+//           sbatch ~/hpc/job_gpu.sh ./p04_워프번호_lane_워프수      ← 끝날 때까지 기다림
+//           cat p04_워프번호_lane_워프수.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p04_워프번호_lane_워프수)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>

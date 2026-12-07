@@ -5,7 +5,14 @@
 //   (1) global hist 에 바로 atomicAdd
 //   (2) 블록마다 shared hist[256] 에 atomicAdd 후, 블록 끝에 global 로 합치기
 // 포인트: 블록 스레드 수(256) 와 bin 수(256) 가 같지 않아도 되도록 for 로 초기화/합치기.
-// 실행: ~/hpc/run.sh exam/q/p08_히스토그램_shared_atomic.cu
+// ── 서버 (리눅스) 명령 ─────────────────────────────────────────────
+//  간단히 : ~/hpc/run.sh exam/q/p08_히스토그램_shared_atomic.cu
+//  직접   : cd ~/hpc/exam/q
+//           nvcc -o p08_히스토그램_shared_atomic p08_히스토그램_shared_atomic.cu
+//           sbatch ~/hpc/job_gpu.sh ./p08_히스토그램_shared_atomic      ← 끝날 때까지 기다림
+//           cat p08_히스토그램_shared_atomic.log      ← 출력 (에러는 cat job_stderr.*.log)
+//           (sbatch 없는 GPU PC 면 그냥 ./p08_히스토그램_shared_atomic)
+// ──────────────────────────────────────────────────────────────────
 #include "cuda_runtime.h"
 #include "device_launch_parameters.h"
 #include <stdio.h>
