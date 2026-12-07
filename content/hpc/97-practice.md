@@ -6,7 +6,7 @@
 |---|---|---|
 | [Part 1 · 계산·출력 예측](#part-1-계산출력-예측-22문항) | C1~C22 | 인덱스·그리드·워프 수를 손으로 계산하기 |
 | [Part 2 · 코드 빈칸·버그 찾기](#part-2-코드-빈칸버그-찾기-16문항) | B1~B16 | API 인자 순서, 자주 틀리는 줄 고치기 |
-| [Part 3 · 실습 코딩](#part-3-실습-코딩-35문항) | P1~P35 | P1~P18: 빈칸 뚫린 **문제 코드**를 채워 서버에서 `OK` 받기 · P19~P35: 풀린 변형 코드 |
+| [Part 3 · 실습 코딩](#part-3-실습-코딩-38문항) | P1~P38 | P1~P18: 빈칸 뚫린 **문제 코드**를 채워 서버에서 `OK` 받기 · P19~P38: 풀린 변형 코드 |
 
 {: .참고 }
 > - 문제 옆 `[n강]` 은 해당 내용이 있는 강입니다. 틀리면 그 강으로 돌아가세요.
@@ -602,7 +602,7 @@ out[col * ROWS + row] = in[row * COLS + col];
 
 ---
 
-## Part 3 · 실습 코딩 (35문항)
+## Part 3 · 실습 코딩 (38문항)
 
 ### 문제 푸는 순서 (모든 문제 공통)
 
@@ -2736,10 +2736,10 @@ if ((x < NX) && (y < NY) && (z < NZ)) {
 
 ---
 
-### 추가 변형 P19~P35 (풀린 코드 — 바로 실행)
+### 추가 변형 P19~P38 (풀린 코드 — 바로 실행)
 
 {: .참고 }
-> 아래 17 문제는 **빈칸 없이 정답 코드만** 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01 · lec12_02)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 `~/hpc/run.sh exam/p19_*.cu` 처럼 번호 + `*` 로 실행하면 됩니다.
+> 아래 20 문제는 **빈칸 없이 정답 코드만** 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01 · lec12_02)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 `~/hpc/run.sh exam/p19_*.cu` 처럼 번호 + `*` 로 실행하면 됩니다.
 
 **P19.** m = 1000, k = 700, n = 1500 행렬곱을 (1) global x→col (2) global x→row (3) shared x→col (4) shared x→row 네 커널로 돌리고 시간 비교. `[7강·9강·10강]`
 
@@ -3084,5 +3084,70 @@ print(np.allclose(R, A @ B, rtol=1e-9))
 ```
 
 CuPy 연산은 커널처럼 **비동기**라 `synchronize()` 후에 시간을 재야 한다. lec12_02 는 NumPy 와 CuPy 가 서로 다른 난수라 결과 비교가 안 된다 → 같은 NumPy 배열을 `cp.asarray` 로 보내서 비교. float32 는 빠르지만 오차가 커서 `rtol=1e-3`. 서버에서는 `module load cuda nvhpc-byo-compiler cupy` 후 `~/hpc/run.sh exam/p35_*.py`. 전체: [p35_cupy_동기화_float32_전송_검증.py](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p35_cupy_%EB%8F%99%EA%B8%B0%ED%99%94_float32_%EC%A0%84%EC%86%A1_%EA%B2%80%EC%A6%9D.py)
+
+</details>
+
+**P36.** N = 2²⁰ 스레드로 `atomicSub` · `atomicExch` · `atomicInc(…, 9)` · `atomicDec(…, 9)` · `atomicCAS` 를 실행하고 CPU 기댓값과 비교. `atomicCAS` 반복으로 `atomicAdd` 를 직접 만들어라. `[11강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+atomicSub(&g[0], 1);                              // N → 0
+int old = atomicExch(&g[1], i);                   // 넣고 이전 값 받기
+unsigned int oc = atomicInc(&u[0], 9);            // old >= 9 ? 0 : old + 1   (0~9 주기)
+atomicDec(&u[1], 9);                              // (old == 0 || old > 9) ? 9 : old - 1
+if (atomicCAS(&flag, -1, i) == -1) winners++;     // 처음 한 명만 성공
+
+__device__ int myAtomicAdd(int *addr, int val)    // CAS 로 원자함수 만들기
+{
+    int old = *addr, assumed;
+    do {
+        assumed = old;
+        old = atomicCAS(addr, assumed, assumed + val);
+    } while (assumed != old);                     // 그 사이 누가 바꿨으면 다시
+    return old;
+}
+```
+
+원자함수는 모두 **이전 값**을 돌려준다. Inc / Dec 는 `unsigned int` 전용이고 val 이 주기의 최댓값. N 번 Inc 하면 결과 = N % (val + 1). 전체: [p36_atomic함수_Sub_Exch_Inc_Dec_CAS.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p36_atomic%ED%95%A8%EC%88%98_Sub_Exch_Inc_Dec_CAS.cu)
+
+</details>
+
+**P37.** 스트림 4개에 (i+1)×50 ms 커널을 넣고 `cudaStreamQuery` 로 폴링하며 끝나는 순서 출력, `cudaStreamSynchronize(stream[0])` 와 `cudaDeviceSynchronize()` 시간 비교, `cudaEventQuery` / `cudaEventSynchronize`, `cudaGetDevice`. `[11강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+for (int i = 0; i < 4; i++) {
+    spin <<<1, 1, 0, stream[i]>>> ((i + 1) * 50 * cyclesPerMs, dDone, i);
+    cudaEventRecord(event[i], stream[i]);
+}
+while (nFinished < 4) {                                  // 기다리지 않고 확인만
+    for (int i = 0; i < 4; i++)
+        if (!finished[i] && cudaStreamQuery(stream[i]) == cudaSuccess) { ... }
+    hostWork++;                                          // 그동안 호스트는 다른 일
+}
+cudaStreamSynchronize(stream[0]);     // 스트림 0 만 (≈ 50 ms)
+cudaDeviceSynchronize();              // 전부 (≈ 200 ms)
+cudaEventSynchronize(event[3]);       // 이벤트 3 까지
+```
+
+Query 는 완료 `cudaSuccess (0)` / 미완료 `cudaErrorNotReady (600)`. 동기화 범위: Device = 모든 스트림, Stream = 그 스트림, Event = 그 이벤트까지. 전체: [p37_스트림_Query_Synchronize_3종.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p37_%EC%8A%A4%ED%8A%B8%EB%A6%BC_Query_Synchronize_3%EC%A2%85.cu)
+
+</details>
+
+**P38.** BLAS 레벨 1·2: `cblas_ddot` / `cblas_sdot` 내적, `cblas_dgemv` 로 A·v, `CblasTrans` 로 Aᵀ·u, alpha = 2 · beta = 1 을 for 문과 비교. `[12강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+double d = cblas_ddot(n, x, 1, y, 1);                                        // 레벨 1, incX = 1
+float  f = cblas_sdot(n, xf, 1, yf, 1);
+cblas_dgemv(CblasRowMajor, CblasNoTrans, M, K, 1.0, A, K, v, 1, 0.0, w, 1);  // 레벨 2: w = A·v
+cblas_dgemv(CblasRowMajor, CblasTrans,   M, K, 1.0, A, K, u, 1, 0.0, z, 1);  // z = Aᵀ·u (M, K 그대로)
+cblas_dgemv(CblasRowMajor, CblasNoTrans, M, K, 2.0, A, K, v, 1, 1.0, w, 1);  // w = 2·A·v + w
+```
+
+gemv 의 M, K, lda 는 **저장된 A** 기준이라 전치해도 그대로 (gemm 은 op(A) 기준 → 다름). 서버에서는 `module load gnu15 openblas` 후 `~/hpc/run.sh exam/p38_*.c`. 전체: [p38_cblas_ddot_dgemv_레벨1_2.c](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p38_cblas_ddot_dgemv_%EB%A0%88%EB%B2%A81_2.c)
 
 </details>

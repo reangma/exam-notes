@@ -93,7 +93,7 @@
   2D 스텐실 shared + halo ............... exam/p16_2D스텐실_shared_halo.cu
   배치 행렬곱 (blockIdx.z = 배치) ....... exam/p17_배치행렬곱_blockIdx_z.cu
   3D 축 바꾸기 (x→X vs x→Z) ............. exam/p18_3D축바꾸기_x를X_x를Z.cu
-  -- 아래 p19~p35 는 빈칸 없는 풀린 변형 (한글 치기 어려우면 ./run.sh exam/p19_*.cu) --
+  -- 아래 p19~p38 는 빈칸 없는 풀린 변형 (한글 치기 어려우면 ./run.sh exam/p19_*.cu) --
   행렬곱 global/shared × x→col/x→row .... exam/p19_행렬곱_x행_x열_global_shared.cu
   shared 타일 크기 8 / 16 / 32 ........... exam/p20_행렬곱_타일크기_8_16_32.cu
   전치 입력 행렬곱 A·Bᵀ, Aᵀ·B, Aᵀ·Bᵀ ... exam/p21_행렬곱_전치입력_ABt_AtB.cu
@@ -111,6 +111,9 @@
   워프 분기 i%2 vs (i/32)%2 ............ exam/p33_워프분기_divergence_시간비교.cu
   cblas alpha/beta·전치·ColMajor·sgemm . exam/p34_cblas_dgemm_sgemm_alpha_beta_전치.c  (module: gnu15 openblas)
   CuPy 동기화·float32·전송·검증 ........ exam/p35_cupy_동기화_float32_전송_검증.py  (module: cuda nvhpc-byo-compiler cupy)
+  atomicSub/Exch/Inc/Dec/CAS (+CAS 응용) exam/p36_atomic함수_Sub_Exch_Inc_Dec_CAS.cu
+  StreamQuery/EventQuery/동기화 3종 ..... exam/p37_스트림_Query_Synchronize_3종.cu
+  cblas_ddot/sdot/dgemv (레벨 1·2) ...... exam/p38_cblas_ddot_dgemv_레벨1_2.c  (module: gnu15 openblas)
 
  [답안용]
   행렬곱 global+shared+이벤트+오차 비교 . templates/t_matmul.cu

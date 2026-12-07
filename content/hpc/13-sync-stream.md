@@ -106,7 +106,7 @@ int main(void)
 > | `int atomicMin(int* addr, int val)` | `*addr = (*addr > val ? val : *addr)` |
 > | `int atomicMax(int* addr, int val)` | `*addr = (*addr > val ? *addr : val)` |
 > | `unsigned int atomicInc(unsigned int* addr, unsigned int val)` | `*addr = (*addr >= val ? 0 : *addr + 1)` |
-> | <code>unsigned int atomicDec(unsigned int&#42; addr, unsigned int val)</code> | <code>&#42;addr = (&#42;addr == 0 &#124;&#124; &#42;addr &gt; val ? &#42;addr : &#42;addr - 1)</code> |
+> | <code>unsigned int atomicDec(unsigned int&#42; addr, unsigned int val)</code> | <code>&#42;addr = (&#42;addr == 0 &#124;&#124; &#42;addr &gt; val ? val : &#42;addr - 1)</code> (0 에서 빼면 val 로 돌아감) |
 > | `int atomicCAS(int* addr, int compare, int val)` | `*addr = (*addr == compare ? val : *addr)` (compare and swap) |
 
 | | 내용 |

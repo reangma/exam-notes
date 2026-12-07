@@ -131,9 +131,9 @@
 <td>API 인자 순서, 자주 틀리는 줄 고치기</td>
 </tr>
 <tr>
-<td><a href="#part-3-실습-코딩-35문항">Part 3 · 실습 코딩</a></td>
-<td>P1~P35</td>
-<td>P1~P18: 빈칸 뚫린 <strong>문제 코드</strong>를 채워 서버에서 <code>OK</code> 받기 · P19~P35: 풀린 변형 코드</td>
+<td><a href="#part-3-실습-코딩-38문항">Part 3 · 실습 코딩</a></td>
+<td>P1~P38</td>
+<td>P1~P18: 빈칸 뚫린 <strong>문제 코드</strong>를 채워 서버에서 <code>OK</code> 받기 · P19~P38: 풀린 변형 코드</td>
 </tr>
 </tbody>
 </table>
@@ -675,7 +675,7 @@
 
 </details>
 <hr />
-<h2 id="part-3-실습-코딩-35문항">Part 3 · 실습 코딩 (35문항)<a class="headerlink" href="#part-3-실습-코딩-35문항" title="Permanent link">#</a></h2>
+<h2 id="part-3-실습-코딩-38문항">Part 3 · 실습 코딩 (38문항)<a class="headerlink" href="#part-3-실습-코딩-38문항" title="Permanent link">#</a></h2>
 <h3 id="문제-푸는-순서-모든-문제-공통">문제 푸는 순서 (모든 문제 공통)<a class="headerlink" href="#문제-푸는-순서-모든-문제-공통" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>스레드 하나가 무엇을 맡나?</strong> 원소 하나 / 행 하나 / 열 하나 / 블록 하나가 행 하나</li>
@@ -2707,10 +2707,10 @@
 <p>(2) 는 워프의 32 스레드가 Z 방향으로 <code>Y × X = 65536</code> 칸씩 떨어진 주소를 읽어 <strong>훨씬 느리다</strong>. 3D 에서도 규칙은 같다: <strong><code>threadIdx.x</code> 는 가장 안쪽(연속) 축에.</strong> 전체: <a href="https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p18_3D%EC%B6%95%EB%B0%94%EA%BE%B8%EA%B8%B0_x%EB%A5%BCX_x%EB%A5%BCZ.cu">p18_3D축바꾸기_x를X_x를Z.cu</a></p>
 </details>
 <hr />
-<h3 id="추가-변형-p19p35-풀린-코드-바로-실행">추가 변형 P19~P35 (풀린 코드 — 바로 실행)<a class="headerlink" href="#추가-변형-p19p35-풀린-코드-바로-실행" title="Permanent link">#</a></h3>
+<h3 id="추가-변형-p19p38-풀린-코드-바로-실행">추가 변형 P19~P38 (풀린 코드 — 바로 실행)<a class="headerlink" href="#추가-변형-p19p38-풀린-코드-바로-실행" title="Permanent link">#</a></h3>
 <div class="callout callout-note">
 <p class="callout-title">참고</p>
-<p>아래 17 문제는 <strong>빈칸 없이 정답 코드만</strong> 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01 · lec12_02)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 <code>~/hpc/run.sh exam/p19_*.cu</code> 처럼 번호 + <code>*</code> 로 실행하면 됩니다.</p>
+<p>아래 20 문제는 <strong>빈칸 없이 정답 코드만</strong> 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01 · lec12_02)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 <code>~/hpc/run.sh exam/p19_*.cu</code> 처럼 번호 + <code>*</code> 로 실행하면 됩니다.</p>
 </div>
 <p><strong>P19.</strong> m = 1000, k = 700, n = 1500 행렬곱을 (1) global x→col (2) global x→row (3) shared x→col (4) shared x→row 네 커널로 돌리고 시간 비교. <code>[7강·9강·10강]</code></p>
 <details>
@@ -2990,15 +2990,68 @@
 
 <p>CuPy 연산은 커널처럼 <strong>비동기</strong>라 <code>synchronize()</code> 후에 시간을 재야 한다. lec12_02 는 NumPy 와 CuPy 가 서로 다른 난수라 결과 비교가 안 된다 → 같은 NumPy 배열을 <code>cp.asarray</code> 로 보내서 비교. float32 는 빠르지만 오차가 커서 <code>rtol=1e-3</code>. 서버에서는 <code>module load cuda nvhpc-byo-compiler cupy</code> 후 <code>~/hpc/run.sh exam/p35_*.py</code>. 전체: <a href="https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p35_cupy_%EB%8F%99%EA%B8%B0%ED%99%94_float32_%EC%A0%84%EC%86%A1_%EA%B2%80%EC%A6%9D.py">p35_cupy_동기화_float32_전송_검증.py</a></p>
 </details>
+<p><strong>P36.</strong> N = 2²⁰ 스레드로 <code>atomicSub</code> · <code>atomicExch</code> · <code>atomicInc(…, 9)</code> · <code>atomicDec(…, 9)</code> · <code>atomicCAS</code> 를 실행하고 CPU 기댓값과 비교. <code>atomicCAS</code> 반복으로 <code>atomicAdd</code> 를 직접 만들어라. <code>[11강]</code></p>
+<details>
+<summary>정답 보기</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">atomicSub</span><span class="p">(</span><span class="o">&amp;</span><span class="n">g</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">                              </span><span class="c1">// N → 0</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">atomicExch</span><span class="p">(</span><span class="o">&amp;</span><span class="n">g</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">i</span><span class="p">);</span><span class="w">                   </span><span class="c1">// 넣고 이전 값 받기</span>
+<span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">oc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">atomicInc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">u</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span><span class="w">            </span><span class="c1">// old &gt;= 9 ? 0 : old + 1   (0~9 주기)</span>
+<span class="n">atomicDec</span><span class="p">(</span><span class="o">&amp;</span><span class="n">u</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="mi">9</span><span class="p">);</span><span class="w">                              </span><span class="c1">// (old == 0 || old &gt; 9) ? 9 : old - 1</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">atomicCAS</span><span class="p">(</span><span class="o">&amp;</span><span class="n">flag</span><span class="p">,</span><span class="w"> </span><span class="mi">-1</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">-1</span><span class="p">)</span><span class="w"> </span><span class="n">winners</span><span class="o">++</span><span class="p">;</span><span class="w">     </span><span class="c1">// 처음 한 명만 성공</span>
+
+<span class="n">__device__</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">myAtomicAdd</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">val</span><span class="p">)</span><span class="w">    </span><span class="c1">// CAS 로 원자함수 만들기</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">*</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">assumed</span><span class="p">;</span>
+<span class="w">    </span><span class="k">do</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">assumed</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">old</span><span class="p">;</span>
+<span class="w">        </span><span class="n">old</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">atomicCAS</span><span class="p">(</span><span class="n">addr</span><span class="p">,</span><span class="w"> </span><span class="n">assumed</span><span class="p">,</span><span class="w"> </span><span class="n">assumed</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">val</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">assumed</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">old</span><span class="p">);</span><span class="w">                     </span><span class="c1">// 그 사이 누가 바꿨으면 다시</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">old</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>원자함수는 모두 <strong>이전 값</strong>을 돌려준다. Inc / Dec 는 <code>unsigned int</code> 전용이고 val 이 주기의 최댓값. N 번 Inc 하면 결과 = N % (val + 1). 전체: <a href="https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p36_atomic%ED%95%A8%EC%88%98_Sub_Exch_Inc_Dec_CAS.cu">p36_atomic함수_Sub_Exch_Inc_Dec_CAS.cu</a></p>
+</details>
+<p><strong>P37.</strong> 스트림 4개에 (i+1)×50 ms 커널을 넣고 <code>cudaStreamQuery</code> 로 폴링하며 끝나는 순서 출력, <code>cudaStreamSynchronize(stream[0])</code> 와 <code>cudaDeviceSynchronize()</code> 시간 비교, <code>cudaEventQuery</code> / <code>cudaEventSynchronize</code>, <code>cudaGetDevice</code>. <code>[11강]</code></p>
+<details>
+<summary>정답 보기</summary>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">spin</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">stream</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">&gt;&gt;&gt;</span><span class="w"> </span><span class="p">((</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">cyclesPerMs</span><span class="p">,</span><span class="w"> </span><span class="n">dDone</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaEventRecord</span><span class="p">(</span><span class="n">event</span><span class="p">[</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">stream</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+<span class="p">}</span>
+<span class="k">while</span><span class="w"> </span><span class="p">(</span><span class="n">nFinished</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">                                  </span><span class="c1">// 기다리지 않고 확인만</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">4</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">finished</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">cudaStreamQuery</span><span class="p">(</span><span class="n">stream</span><span class="p">[</span><span class="n">i</span><span class="p">])</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">cudaSuccess</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">...</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="n">hostWork</span><span class="o">++</span><span class="p">;</span><span class="w">                                          </span><span class="c1">// 그동안 호스트는 다른 일</span>
+<span class="p">}</span>
+<span class="n">cudaStreamSynchronize</span><span class="p">(</span><span class="n">stream</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span><span class="w">     </span><span class="c1">// 스트림 0 만 (≈ 50 ms)</span>
+<span class="n">cudaDeviceSynchronize</span><span class="p">();</span><span class="w">              </span><span class="c1">// 전부 (≈ 200 ms)</span>
+<span class="n">cudaEventSynchronize</span><span class="p">(</span><span class="n">event</span><span class="p">[</span><span class="mi">3</span><span class="p">]);</span><span class="w">       </span><span class="c1">// 이벤트 3 까지</span>
+</code></pre></div>
+
+<p>Query 는 완료 <code>cudaSuccess (0)</code> / 미완료 <code>cudaErrorNotReady (600)</code>. 동기화 범위: Device = 모든 스트림, Stream = 그 스트림, Event = 그 이벤트까지. 전체: <a href="https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p37_%EC%8A%A4%ED%8A%B8%EB%A6%BC_Query_Synchronize_3%EC%A2%85.cu">p37_스트림_Query_Synchronize_3종.cu</a></p>
+</details>
+<p><strong>P38.</strong> BLAS 레벨 1·2: <code>cblas_ddot</code> / <code>cblas_sdot</code> 내적, <code>cblas_dgemv</code> 로 A·v, <code>CblasTrans</code> 로 Aᵀ·u, alpha = 2 · beta = 1 을 for 문과 비교. <code>[12강]</code></p>
+<details>
+<summary>정답 보기</summary>
+<div class="codehilite"><pre><span></span><code><span class="kt">double</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cblas_ddot</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">                                        </span><span class="c1">// 레벨 1, incX = 1</span>
+<span class="kt">float</span><span class="w">  </span><span class="n">f</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cblas_sdot</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">xf</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">yf</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">cblas_dgemv</span><span class="p">(</span><span class="n">CblasRowMajor</span><span class="p">,</span><span class="w"> </span><span class="n">CblasNoTrans</span><span class="p">,</span><span class="w"> </span><span class="n">M</span><span class="p">,</span><span class="w"> </span><span class="n">K</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">K</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">  </span><span class="c1">// 레벨 2: w = A·v</span>
+<span class="n">cblas_dgemv</span><span class="p">(</span><span class="n">CblasRowMajor</span><span class="p">,</span><span class="w"> </span><span class="n">CblasTrans</span><span class="p">,</span><span class="w">   </span><span class="n">M</span><span class="p">,</span><span class="w"> </span><span class="n">K</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">K</span><span class="p">,</span><span class="w"> </span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="n">z</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">  </span><span class="c1">// z = Aᵀ·u (M, K 그대로)</span>
+<span class="n">cblas_dgemv</span><span class="p">(</span><span class="n">CblasRowMajor</span><span class="p">,</span><span class="w"> </span><span class="n">CblasNoTrans</span><span class="p">,</span><span class="w"> </span><span class="n">M</span><span class="p">,</span><span class="w"> </span><span class="n">K</span><span class="p">,</span><span class="w"> </span><span class="mf">2.0</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">K</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">  </span><span class="c1">// w = 2·A·v + w</span>
+</code></pre></div>
+
+<p>gemv 의 M, K, lda 는 <strong>저장된 A</strong> 기준이라 전치해도 그대로 (gemm 은 op(A) 기준 → 다름). 서버에서는 <code>module load gnu15 openblas</code> 후 <code>~/hpc/run.sh exam/p38_*.c</code>. 전체: <a href="https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p38_cblas_ddot_dgemv_%EB%A0%88%EB%B2%A81_2.c">p38_cblas_ddot_dgemv_레벨1_2.c</a></p>
+</details>
   <footer class="page-footer"><code>content/hpc/97-practice.md</code> 에서 생성됨</footer>
   </main>
   <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
 <ul>
 <li><a href="#part-1-계산출력-예측-22문항">Part 1 · 계산·출력 예측 (22문항)</a></li>
 <li><a href="#part-2-코드-빈칸버그-찾기-16문항">Part 2 · 코드 빈칸·버그 찾기 (16문항)</a></li>
-<li><a href="#part-3-실습-코딩-35문항">Part 3 · 실습 코딩 (35문항)</a><ul>
+<li><a href="#part-3-실습-코딩-38문항">Part 3 · 실습 코딩 (38문항)</a><ul>
 <li><a href="#문제-푸는-순서-모든-문제-공통">문제 푸는 순서 (모든 문제 공통)</a></li>
-<li><a href="#추가-변형-p19p35-풀린-코드-바로-실행">추가 변형 P19~P35 (풀린 코드 — 바로 실행)</a></li>
+<li><a href="#추가-변형-p19p38-풀린-코드-바로-실행">추가 변형 P19~P38 (풀린 코드 — 바로 실행)</a></li>
 </ul>
 </li>
 </ul>

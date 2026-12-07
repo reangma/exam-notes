@@ -267,7 +267,7 @@
 </tr>
 <tr>
 <td><code>unsigned int atomicDec(unsigned int&#42; addr, unsigned int val)</code></td>
-<td><code>&#42;addr = (&#42;addr == 0 &#124;&#124; &#42;addr &gt; val ? &#42;addr : &#42;addr - 1)</code></td>
+<td><code>&#42;addr = (&#42;addr == 0 &#124;&#124; &#42;addr &gt; val ? val : &#42;addr - 1)</code> (0 에서 빼면 val 로 돌아감)</td>
 </tr>
 <tr>
 <td><code>int atomicCAS(int* addr, int compare, int val)</code></td>
