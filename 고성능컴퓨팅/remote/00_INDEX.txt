@@ -1,0 +1,99 @@
+=====================================================================
+ 00_INDEX.txt ─ 시험 때 제일 먼저 여는 파일      less ~/hpc/00_INDEX.txt
+ (q 나가기, /단어 검색, n 다음 결과)
+=====================================================================
+
+── 0. 찾는 법 ─────────────────────────────────────────────────────────
+  cd ~/hpc
+  ls mid final templates                   ← 전체 파일
+  head -n 3 mid/*.cu final/*.cu            ← 파일마다 첫 줄에 무엇인지 적혀 있음
+  grep -rl "atomicAdd" .                   ← 단어가 들어간 파일
+  grep -rn "cudaMemcpyAsync" final/        ← 줄 번호까지
+  grep -n "^// ──" snippets.cu             ← 코드 조각 목록
+  diff final/lec07_01.cu final/lec09_01.cu ← 두 코드에서 바뀐 부분만
+
+── 1. 실행 ────────────────────────────────────────────────────────────
+  ./run.sh final/lec07_01.cu                       컴파일 + sbatch + 로그 출력
+  ./run.sh final/lec07_01.cu -Xcompiler "-O3 -mfma" CPU 도 FMA → 결과 같아짐
+  ./run.sh final/lec07_01.cu --fmad=false          GPU FMA 끄기 → 결과 같아짐
+  ./run.sh final/lec09_01.cu --maxrregcount 32     레지스터 제한
+  ./run.sh -c final/lec09_01.cu                    컴파일만
+  (직접)  nvcc -o prog prog.cu  →  sbatch ~/hpc/job_gpu.sh ./prog  →  cat prog.log
+
+  [답안은 복사해서 고치기 — 원본은 그대로 두기]
+  mkdir -p ~/answer && cd ~/answer
+  cp ~/hpc/templates/t_matmul.cu q1.cu     (또는 cp ~/hpc/final/lec11_03.cu q2.cu)
+  vi q1.cu   /   nano q1.cu
+  ~/hpc/run.sh q1.cu
+  ⚠ lec05_06 은 lec05_01.cuh 를, lec02_02 는 .cuh/.cu/.cpp 세 파일을 같이 복사
+
+── 2. 모듈 (lec12) ───────────────────────────────────────────────────
+  module purge; module load gnu15 openblas                  cblas (GNU + OpenBLAS)
+  module purge; module load intel
+      source /opt/intel/oneapi/setvars.sh --force           cblas (Intel + MKL)
+  module purge; module load gnu15 openblas cuda nvhpc       cuBLAS
+  module purge; module load cuda nvhpc-byo-compiler cupy    CuPy
+  export OMP_NUM_THREADS=8                                  BLAS 스레드 수
+  module list   /   module avail                            지금 로드된 것 / 쓸 수 있는 것
+
+── 3. 문제 키워드 → 파일 ─────────────────────────────────────────────
+ [중간 범위 — mid/]
+  Hello CUDA / 커널 첫 호출 ............. mid/lec02_01.cu
+  .cu/.cpp 분리 컴파일 .................. mid/lec02_02_*  (run.sh 로 아무 파일이나 주면 셋 다 컴파일)
+  cudaMalloc/Memset/Free ................ mid/lec03_02.cu
+  cudaMemGetInfo / 에러 코드 ............ mid/lec03_03.cu
+  cudaMemcpy 방향 ....................... mid/lec03_04.cu
+  CPU 벡터합 ............................ mid/lec03_05.cu
+  GPU 벡터합 (블록 1개) ................. mid/lec03_06.cu
+  구간별 시간 측정 / 1024 넘으면 틀림 ... mid/lec03_07.cu   (NUM_DATA 바꿔 보기)
+  gridDim blockDim blockIdx threadIdx ... mid/lec04_01.cu
+  GRID_2D_TID 등 인덱스 매크로 .......... mid/lec05_01.cuh
+  1D 데이터, 블록 여러 개 (ceil) ........ mid/lec05_02.cu
+  2D 행렬, 1D 그리드 1D 블록 ............ mid/lec05_03.cu   (가장 느림 — 스레드가 for)
+  2D 행렬, 2D 그리드 1D 블록 ............ mid/lec05_04.cu
+  2D 행렬, 2D 그리드 2D 블록 ............ mid/lec05_05.cu
+  1D 데이터, 2D 그리드 2D 블록 (매크로) . mid/lec05_06.cu
+
+ [기말 범위 — final/]
+  GPU 정보 / SM 수 / 코어 수 ............ final/lec06_02.cu
+  행렬곱 global (기본 뼈대) ............. final/lec07_01.cu        ★ 모든 행렬곱의 main
+  FMA 끄기 / __fmul_rn .................. final/lec07_01_fmul.cu
+  행렬곱 shared 타일링 / __syncthreads .. final/lec09_01.cu        ★
+  coalescing 미적용 (x → row) global .... final/lec10_01_x_row.cu
+  coalescing 미적용 (x → row) shared .... final/lec10_02_x_row.cu
+  __syncwarp / 워프 마스터 .............. final/lec11_01.cu
+  원자함수 atomicAdd / 스레드 수 세기 ... final/lec11_02.cu
+  스트림 / cudaMemcpyAsync / pinned ..... final/lec11_03.cu        ★
+  이벤트로 스트림별 시간 ................ final/lec11_04.cu
+  cblas_dgemm (CPU BLAS) ................ final/lec12_01_cblas.c
+  cuBLAS cublasDgemm (C = BA 트릭) ...... final/lec12_01_cublas.cu  ★
+  NumPy vs CuPy ......................... final/lec12_02_cupy.py
+
+ [답안용]
+  행렬곱 global+shared+이벤트+오차 비교 . templates/t_matmul.cu
+  조각 (에러 매크로, 이벤트, 원자함수,
+        스트림 루프, cublas, constant …) . snippets.cu
+
+── 4. 강의 실행 결과 (비교용, 1024×1024) ─────────────────────────────
+  lec07_01         global  x→col   CUDA Total   6.556 ms   (CPU 7403 ms, 결과 다름: 반올림·FMA)
+  lec10_01_x_row   global  x→row   CUDA Total  18.375 ms   2.8배 느림
+  lec09_01         shared  x→col   CUDA Total   3.023 ms
+  lec10_02_x_row   shared  x→row   CUDA Total   5.143 ms   1.7배 느림
+  lec11_02         noSync 47 / atomicGlobal 1048576 (0.041) / atomicShared 1048576 (0.020)
+  lec11_03         Single 72.297 ms  vs  Multiple 40.248 ms
+  lec11_04         Single 73.318 / stream[0..3] 18.76 25.89 33.12 40.68 ms
+  lec12_01_cblas   GNU for 959.97 vs OpenBLAS 5.86 ms  |  Intel for 72.45 vs MKL 25.28 ms
+  lec12_01_cublas  CUDA kernel 12.69 ms  vs  cuBLAS 34.43 ms (작은 행렬은 cuBLAS 오버헤드)
+  lec12_02_cupy    numpy 8.959 ms  vs  cupy 38.078 ms
+
+── 5. 자주 하는 실수 ─────────────────────────────────────────────────
+  커널 뒤 cudaDeviceSynchronize() 없이 clock() → 시간 0 근처
+  if (row < m && col < n) 범위 검사 빠뜨림 → 블록 올림 때문에 메모리 침범
+  타일링에서 __syncthreads() 를 두 번 다 넣었는지 (복사 후 / 계산 후)
+  threadIdx.x → col  (row 로 주면 coalescing 깨짐)
+  스트림 커널 호출 <<<g, b, 0, stream[i]>>>  ─ 3번째 인자 shared 크기 0
+  cudaMemcpyAsync 로 겹치려면 host 는 pinned (cudaMallocHost / cudaFreeHost)
+  cudaStreamDestroy 철자 (슬라이드 오타: Destory)
+  cuBLAS 는 column-major → cublasDgemm(..., n, m, k, &alpha, dB, n, dA, k, &beta, dC, n)
+  float 결과 memcmp 는 FMA 때문에 다를 수 있음 → 오차로도 확인 (templates/t_matmul.cu)
+  sbatch 결과는 화면이 아니라 이름.log / job_stdout.*.log / job_stderr.*.log
