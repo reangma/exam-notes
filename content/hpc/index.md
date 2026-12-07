@@ -20,7 +20,7 @@ HPC 클러스터와 CUDA를 이용한 CPU·GPU 병렬 프로그래밍 정리.
 | [12. 메모리 접근 성능 최적화](12-memory-access.html) | 14주차 | row-major, 워프 연속 접근, threadIdx.x → col |
 | [13. 동기화와 동시 실행](13-sync-stream.html) | 15주차 | 원자함수, 스트림, pinned memory, 이벤트, 다중 GPU |
 | [14. cuBLAS 기반 행렬 곱셈](14-cublas.html) | 15주차 | BLAS/cuBLAS gemm, column-major 트릭, CuPy |
-| [예상 문제](97-practice.html) | — | 계산·빈칸·버그 찾기 + 실습 코딩 29문제 (x/y/z 변형, 기법 조합) |
+| [예상 문제](97-practice.html) | — | 계산·빈칸·버그 찾기 + 실습 코딩 31문제 (x/y/z 변형, 기법 조합) |
 | [코드 모음](98-code.html) | — | API 레퍼런스 + 전체 소스코드 |
 | [CUDA 치트시트](99-cheatsheet.html) | — | 시험 직전 훑어보기 |
 
@@ -64,6 +64,6 @@ HPC 클러스터와 CUDA를 이용한 CPU·GPU 병렬 프로그래밍 정리.
 
 → [코드 모음](98-code.html)에 기말 실습 코드 전부, [CUDA 치트시트](99-cheatsheet.html) 10번 이후에 기말 핵심 요약을 모아뒀습니다.
 
-→ 시험 직전 연습: [예상 문제](97-practice.html) — 계산 22 · 빈칸/버그 16 · 실습 코딩 29 (빈칸 문제 코드는 서버 폴더의 `exam/q/`, 정답 코드는 `exam/`)
+→ 시험 직전 연습: [예상 문제](97-practice.html) — 계산 22 · 빈칸/버그 16 · 실습 코딩 31 (빈칸 문제 코드는 서버 폴더의 `exam/q/`, 정답 코드는 `exam/`)
 
 → 서버에 그대로 올려서 `./run.sh final/lec07_01.cu` 처럼 바로 돌릴 수 있는 중간+기말 코드 폴더: [GitHub `고성능컴퓨팅/remote`](https://github.com/reangma/exam-notes/tree/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote) (올리는 법은 폴더의 README, 시험 때는 `00_INDEX.txt` 부터)

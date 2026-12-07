@@ -6,7 +6,7 @@
 |---|---|---|
 | [Part 1 · 계산·출력 예측](#part-1-계산출력-예측-22문항) | C1~C22 | 인덱스·그리드·워프 수를 손으로 계산하기 |
 | [Part 2 · 코드 빈칸·버그 찾기](#part-2-코드-빈칸버그-찾기-16문항) | B1~B16 | API 인자 순서, 자주 틀리는 줄 고치기 |
-| [Part 3 · 실습 코딩](#part-3-실습-코딩-29문항) | P1~P29 | P1~P18: 빈칸 뚫린 **문제 코드**를 채워 서버에서 `OK` 받기 · P19~P29: 풀린 변형 코드 |
+| [Part 3 · 실습 코딩](#part-3-실습-코딩-31문항) | P1~P31 | P1~P18: 빈칸 뚫린 **문제 코드**를 채워 서버에서 `OK` 받기 · P19~P31: 풀린 변형 코드 |
 
 {: .참고 }
 > - 문제 옆 `[n강]` 은 해당 내용이 있는 강입니다. 틀리면 그 강으로 돌아가세요.
@@ -602,7 +602,7 @@ out[col * ROWS + row] = in[row * COLS + col];
 
 ---
 
-## Part 3 · 실습 코딩 (29문항)
+## Part 3 · 실습 코딩 (31문항)
 
 ### 문제 푸는 순서 (모든 문제 공통)
 
@@ -2736,10 +2736,10 @@ if ((x < NX) && (y < NY) && (z < NZ)) {
 
 ---
 
-### 추가 변형 P19~P29 (풀린 코드 — 바로 실행)
+### 추가 변형 P19~P31 (풀린 코드 — 바로 실행)
 
 {: .참고 }
-> 아래 11 문제는 **빈칸 없이 정답 코드만** 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 `~/hpc/run.sh exam/p19_*.cu` 처럼 번호 + `*` 로 실행하면 됩니다.
+> 아래 13 문제는 **빈칸 없이 정답 코드만** 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 `~/hpc/run.sh exam/p19_*.cu` 처럼 번호 + `*` 로 실행하면 됩니다.
 
 **P19.** m = 1000, k = 700, n = 1500 행렬곱을 (1) global x→col (2) global x→row (3) shared x→col (4) shared x→row 네 커널로 돌리고 시간 비교. `[7강·9강·10강]`
 
@@ -2951,5 +2951,48 @@ cudaMemGetInfo(&freeB, &totalB);
 ```
 
 한계: 블록 총 스레드 ≤ 1024, block.z ≤ 64, grid.y·z ≤ 65535, grid.x ≤ 2³¹−1. 잘못된 실행은 **커널이 아예 안 돌고** 에러만 남는다 (세어진 스레드 0). 전체: [p29_실행설정_에러확인.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p29_%EC%8B%A4%ED%96%89%EC%84%A4%EC%A0%95_%EC%97%90%EB%9F%AC%ED%99%95%EC%9D%B8.cu)
+
+</details>
+
+**P30.** m = n = 256, k = 8192 행렬곱을 lec09_01 shared 타일링 커널로 계산하되, 그리드를 (ceil(n/16), ceil(m/16), KSPLIT) 3차원으로 만들어 `blockIdx.z` 가 k 방향 타일 구간을 나눠 맡게 하라 (split-K). KSPLIT = 1, 2, 4, 8, 16 시간 비교. `[9강·11강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+int nTiles = (k + BLOCK_SIZE - 1) / BLOCK_SIZE;          // k 방향 전체 타일 수
+int per    = (nTiles + gridDim.z - 1) / gridDim.z;       // z 블록 하나가 맡는 타일 수
+int tBeg   = blockIdx.z * per;
+int tEnd   = min(tBeg + per, nTiles);
+
+for (int bID = tBeg; bID < tEnd; bID++) {                // ① 0 ~ 끝 → tBeg ~ tEnd
+    ...                                                  // 타일 복사 · 곱셈은 lec09_01 그대로
+}
+if ((row < m) && (col < n))
+    atomicAdd(&C[row * n + col], val);                   // ② = 대신 atomicAdd
+
+cudaMemset(dC, 0, sizeof(float) * sizeC);                // ③ 실행 전 0 으로
+dim3 grid(ceil((float)n / BLOCK_SIZE), ceil((float)m / BLOCK_SIZE), KSPLIT);
+```
+
+m, n 이 작고 k 가 크면 2D 그리드 블록 수(16×16 = 256)가 적어 GPU 가 덜 찬다. z 로 k 를 나누면 블록이 256 × KSPLIT 개로 늘어난다. `tBeg`, `tEnd` 는 블록 안에서 모두 같으므로 `__syncthreads()` 는 안전하다. 실수 데이터면 atomic 더하는 순서가 매번 달라 `memcmp` 대신 최대 오차로 비교한다. 전체: [p30_행렬곱_shared_3D그리드_splitK.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p30_%ED%96%89%EB%A0%AC%EA%B3%B1_shared_3D%EA%B7%B8%EB%A6%AC%EB%93%9C_splitK.cu)
+
+</details>
+
+**P31.** P17 배치 행렬곱(BATCH = 64, m = 100, k = 80, n = 120)을 lec09_01 shared 타일링 커널로 바꿔 global 버전과 시간 비교. `[9강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+__global__ void batchMatMulShared(float *A, float *B, float *C, int m, int n, int k)
+{
+    A += blockIdx.z * m * k;      // ← 이 3줄만 추가: b 번째 행렬로 포인터 이동
+    B += blockIdx.z * k * n;
+    C += blockIdx.z * m * n;
+    ...                           // 나머지는 lec09_01 커널 그대로
+}
+dim3 grid(ceil((float)n / BLOCK_SIZE), ceil((float)m / BLOCK_SIZE), BATCH);
+```
+
+블록 하나는 한 배치 안에서만 일하므로 shared 타일도 그 배치 것만 담는다. 100, 80, 120 처럼 16 의 배수가 아니어도 타일 바깥을 0 으로 채우므로 맞다. 전체: [p31_배치행렬곱_shared타일링_blockIdx_z.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p31_%EB%B0%B0%EC%B9%98%ED%96%89%EB%A0%AC%EA%B3%B1_shared%ED%83%80%EC%9D%BC%EB%A7%81_blockIdx_z.cu)
 
 </details>

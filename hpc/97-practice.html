@@ -131,9 +131,9 @@
 <td>API 인자 순서, 자주 틀리는 줄 고치기</td>
 </tr>
 <tr>
-<td><a href="#part-3-실습-코딩-29문항">Part 3 · 실습 코딩</a></td>
-<td>P1~P29</td>
-<td>P1~P18: 빈칸 뚫린 <strong>문제 코드</strong>를 채워 서버에서 <code>OK</code> 받기 · P19~P29: 풀린 변형 코드</td>
+<td><a href="#part-3-실습-코딩-31문항">Part 3 · 실습 코딩</a></td>
+<td>P1~P31</td>
+<td>P1~P18: 빈칸 뚫린 <strong>문제 코드</strong>를 채워 서버에서 <code>OK</code> 받기 · P19~P31: 풀린 변형 코드</td>
 </tr>
 </tbody>
 </table>
@@ -675,7 +675,7 @@
 
 </details>
 <hr />
-<h2 id="part-3-실습-코딩-29문항">Part 3 · 실습 코딩 (29문항)<a class="headerlink" href="#part-3-실습-코딩-29문항" title="Permanent link">#</a></h2>
+<h2 id="part-3-실습-코딩-31문항">Part 3 · 실습 코딩 (31문항)<a class="headerlink" href="#part-3-실습-코딩-31문항" title="Permanent link">#</a></h2>
 <h3 id="문제-푸는-순서-모든-문제-공통">문제 푸는 순서 (모든 문제 공통)<a class="headerlink" href="#문제-푸는-순서-모든-문제-공통" title="Permanent link">#</a></h3>
 <ol>
 <li><strong>스레드 하나가 무엇을 맡나?</strong> 원소 하나 / 행 하나 / 열 하나 / 블록 하나가 행 하나</li>
@@ -2707,10 +2707,10 @@
 <p>(2) 는 워프의 32 스레드가 Z 방향으로 <code>Y × X = 65536</code> 칸씩 떨어진 주소를 읽어 <strong>훨씬 느리다</strong>. 3D 에서도 규칙은 같다: <strong><code>threadIdx.x</code> 는 가장 안쪽(연속) 축에.</strong> 전체: <a href="https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p18_3D%EC%B6%95%EB%B0%94%EA%BE%B8%EA%B8%B0_x%EB%A5%BCX_x%EB%A5%BCZ.cu">p18_3D축바꾸기_x를X_x를Z.cu</a></p>
 </details>
 <hr />
-<h3 id="추가-변형-p19p29-풀린-코드-바로-실행">추가 변형 P19~P29 (풀린 코드 — 바로 실행)<a class="headerlink" href="#추가-변형-p19p29-풀린-코드-바로-실행" title="Permanent link">#</a></h3>
+<h3 id="추가-변형-p19p31-풀린-코드-바로-실행">추가 변형 P19~P31 (풀린 코드 — 바로 실행)<a class="headerlink" href="#추가-변형-p19p31-풀린-코드-바로-실행" title="Permanent link">#</a></h3>
 <div class="callout callout-note">
 <p class="callout-title">참고</p>
-<p>아래 11 문제는 <strong>빈칸 없이 정답 코드만</strong> 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 <code>~/hpc/run.sh exam/p19_*.cu</code> 처럼 번호 + <code>*</code> 로 실행하면 됩니다.</p>
+<p>아래 13 문제는 <strong>빈칸 없이 정답 코드만</strong> 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 <code>~/hpc/run.sh exam/p19_*.cu</code> 처럼 번호 + <code>*</code> 로 실행하면 됩니다.</p>
 </div>
 <p><strong>P19.</strong> m = 1000, k = 700, n = 1500 행렬곱을 (1) global x→col (2) global x→row (3) shared x→col (4) shared x→row 네 커널로 돌리고 시간 비교. <code>[7강·9강·10강]</code></p>
 <details>
@@ -2881,15 +2881,50 @@
 
 <p>한계: 블록 총 스레드 ≤ 1024, block.z ≤ 64, grid.y·z ≤ 65535, grid.x ≤ 2³¹−1. 잘못된 실행은 <strong>커널이 아예 안 돌고</strong> 에러만 남는다 (세어진 스레드 0). 전체: <a href="https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p29_%EC%8B%A4%ED%96%89%EC%84%A4%EC%A0%95_%EC%97%90%EB%9F%AC%ED%99%95%EC%9D%B8.cu">p29_실행설정_에러확인.cu</a></p>
 </details>
+<p><strong>P30.</strong> m = n = 256, k = 8192 행렬곱을 lec09_01 shared 타일링 커널로 계산하되, 그리드를 (ceil(n/16), ceil(m/16), KSPLIT) 3차원으로 만들어 <code>blockIdx.z</code> 가 k 방향 타일 구간을 나눠 맡게 하라 (split-K). KSPLIT = 1, 2, 4, 8, 16 시간 비교. <code>[9강·11강]</code></p>
+<details>
+<summary>정답 보기</summary>
+<div class="codehilite"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="n">nTiles</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">;</span><span class="w">          </span><span class="c1">// k 방향 전체 타일 수</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">per</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">nTiles</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">gridDim</span><span class="p">.</span><span class="n">z</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">gridDim</span><span class="p">.</span><span class="n">z</span><span class="p">;</span><span class="w">       </span><span class="c1">// z 블록 하나가 맡는 타일 수</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">tBeg</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">blockIdx</span><span class="p">.</span><span class="n">z</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">per</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">tEnd</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">min</span><span class="p">(</span><span class="n">tBeg</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">per</span><span class="p">,</span><span class="w"> </span><span class="n">nTiles</span><span class="p">);</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tBeg</span><span class="p">;</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">tEnd</span><span class="p">;</span><span class="w"> </span><span class="n">bID</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">                </span><span class="c1">// ① 0 ~ 끝 → tBeg ~ tEnd</span>
+<span class="w">    </span><span class="p">...</span><span class="w">                                                  </span><span class="c1">// 타일 복사 · 곱셈은 lec09_01 그대로</span>
+<span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">col</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">))</span>
+<span class="w">    </span><span class="n">atomicAdd</span><span class="p">(</span><span class="o">&amp;</span><span class="n">C</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">],</span><span class="w"> </span><span class="n">val</span><span class="p">);</span><span class="w">                   </span><span class="c1">// ② = 대신 atomicAdd</span>
+
+<span class="n">cudaMemset</span><span class="p">(</span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span><span class="w">                </span><span class="c1">// ③ 실행 전 0 으로</span>
+<span class="n">dim3</span><span class="w"> </span><span class="n">grid</span><span class="p">(</span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">),</span><span class="w"> </span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">m</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">),</span><span class="w"> </span><span class="n">KSPLIT</span><span class="p">);</span>
+</code></pre></div>
+
+<p>m, n 이 작고 k 가 크면 2D 그리드 블록 수(16×16 = 256)가 적어 GPU 가 덜 찬다. z 로 k 를 나누면 블록이 256 × KSPLIT 개로 늘어난다. <code>tBeg</code>, <code>tEnd</code> 는 블록 안에서 모두 같으므로 <code>__syncthreads()</code> 는 안전하다. 실수 데이터면 atomic 더하는 순서가 매번 달라 <code>memcmp</code> 대신 최대 오차로 비교한다. 전체: <a href="https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p30_%ED%96%89%EB%A0%AC%EA%B3%B1_shared_3D%EA%B7%B8%EB%A6%AC%EB%93%9C_splitK.cu">p30_행렬곱_shared_3D그리드_splitK.cu</a></p>
+</details>
+<p><strong>P31.</strong> P17 배치 행렬곱(BATCH = 64, m = 100, k = 80, n = 120)을 lec09_01 shared 타일링 커널로 바꿔 global 버전과 시간 비교. <code>[9강]</code></p>
+<details>
+<summary>정답 보기</summary>
+<div class="codehilite"><pre><span></span><code><span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">batchMatMulShared</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">A</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">blockIdx</span><span class="p">.</span><span class="n">z</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="p">;</span><span class="w">      </span><span class="c1">// ← 이 3줄만 추가: b 번째 행렬로 포인터 이동</span>
+<span class="w">    </span><span class="n">B</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">blockIdx</span><span class="p">.</span><span class="n">z</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="w">    </span><span class="n">C</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">blockIdx</span><span class="p">.</span><span class="n">z</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="w">    </span><span class="p">...</span><span class="w">                           </span><span class="c1">// 나머지는 lec09_01 커널 그대로</span>
+<span class="p">}</span>
+<span class="n">dim3</span><span class="w"> </span><span class="n">grid</span><span class="p">(</span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">),</span><span class="w"> </span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">m</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">),</span><span class="w"> </span><span class="n">BATCH</span><span class="p">);</span>
+</code></pre></div>
+
+<p>블록 하나는 한 배치 안에서만 일하므로 shared 타일도 그 배치 것만 담는다. 100, 80, 120 처럼 16 의 배수가 아니어도 타일 바깥을 0 으로 채우므로 맞다. 전체: <a href="https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p31_%EB%B0%B0%EC%B9%98%ED%96%89%EB%A0%AC%EA%B3%B1_shared%ED%83%80%EC%9D%BC%EB%A7%81_blockIdx_z.cu">p31_배치행렬곱_shared타일링_blockIdx_z.cu</a></p>
+</details>
   <footer class="page-footer"><code>content/hpc/97-practice.md</code> 에서 생성됨</footer>
   </main>
   <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
 <ul>
 <li><a href="#part-1-계산출력-예측-22문항">Part 1 · 계산·출력 예측 (22문항)</a></li>
 <li><a href="#part-2-코드-빈칸버그-찾기-16문항">Part 2 · 코드 빈칸·버그 찾기 (16문항)</a></li>
-<li><a href="#part-3-실습-코딩-29문항">Part 3 · 실습 코딩 (29문항)</a><ul>
+<li><a href="#part-3-실습-코딩-31문항">Part 3 · 실습 코딩 (31문항)</a><ul>
 <li><a href="#문제-푸는-순서-모든-문제-공통">문제 푸는 순서 (모든 문제 공통)</a></li>
-<li><a href="#추가-변형-p19p29-풀린-코드-바로-실행">추가 변형 P19~P29 (풀린 코드 — 바로 실행)</a></li>
+<li><a href="#추가-변형-p19p31-풀린-코드-바로-실행">추가 변형 P19~P31 (풀린 코드 — 바로 실행)</a></li>
 </ul>
 </li>
 </ul>
