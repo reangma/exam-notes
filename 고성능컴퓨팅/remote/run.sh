@@ -51,6 +51,8 @@ case "$file" in
     lec12_01_cublas.cu)
         need_openblas "gnu15 openblas cuda nvhpc"
         cmd=(nvcc -o "$name" "$file" -lcublas -Xcompiler "-O3 -mfma -I$OPENBLAS_INC -L$OPENBLAS_LIB -lopenblas" "$@") ;;
+    *cublas*.cu)
+        cmd=(nvcc -o "$name" "$file" -I"$HERE/common" -lcublas "$@") ;;
     *.py)
         cmd=() ;;
     *.cu)

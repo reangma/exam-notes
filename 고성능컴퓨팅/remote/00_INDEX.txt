@@ -5,8 +5,9 @@
 
 ── 0. 찾는 법 ─────────────────────────────────────────────────────────
   cd ~/hpc
-  ls mid final templates                   ← 전체 파일
+  ls mid final exam templates              ← 전체 파일
   head -n 3 mid/*.cu final/*.cu            ← 파일마다 첫 줄에 무엇인지 적혀 있음
+  head -n 12 exam/p05_transpose.cu          ← 예상 문제는 맨 위 주석이 문제
   grep -rl "atomicAdd" .                   ← 단어가 들어간 파일
   grep -rn "cudaMemcpyAsync" final/        ← 줄 번호까지
   grep -n "^// ──" snippets.cu             ← 코드 조각 목록
@@ -68,6 +69,26 @@
   cblas_dgemm (CPU BLAS) ................ final/lec12_01_cblas.c
   cuBLAS cublasDgemm (C = BA 트릭) ...... final/lec12_01_cublas.cu  ★
   NumPy vs CuPy ......................... final/lec12_02_cupy.py
+
+ [예상 문제 — exam/]  문제는 각 파일 맨 위 주석, 해설은 사이트 "예상 문제" 페이지
+  3D 그리드 + 3D 블록 배열 덧셈 ......... exam/p01_add3d.cu
+  행렬 덧셈 레이아웃 5가지 비교 ......... exam/p02_layouts.cu
+  3D 그리드·블록 → 전역 번호 ............ exam/p03_grid3d_tid.cu
+  워프 번호 / lane / 워프 수 세기 ....... exam/p04_warp_id.cu
+  전치 (naive x→col/x→row, shared, 패딩) exam/p05_transpose.cu
+  행렬-벡터 곱 + shared 리덕션 .......... exam/p06_matvec.cu
+  배열 합 (atomic global/shared, 트리) .. exam/p07_reduce_sum.cu
+  히스토그램 (2D + shared atomic) ....... exam/p08_histogram.cu
+  m≠n≠k 행렬곱 global/shared + 이벤트 4개 exam/p09_matmul_mnk.cu
+  블록 모양 (32,8)(8,32)… + x→row 비교 .. exam/p10_matmul_blockshape.cu
+  pageable/pinned/스트림 2가지 루프 ..... exam/p11_streams.cu
+  1D 컨볼루션 (__constant__ + halo) ..... exam/p12_conv1d_const.cu
+  멀티 GPU 행 나누기 행렬곱 ............. exam/p13_multigpu.cu
+  cuBLAS: beta=1, OP_T 두 가지 .......... exam/p14_cublas_variants.cu  (module: gnu15 openblas cuda nvhpc)
+  FMA: __fmul_rn/__fadd_rn/__fmaf_rn .... exam/p15_fma.cu
+  2D 스텐실 shared + halo ............... exam/p16_stencil2d.cu
+  배치 행렬곱 (blockIdx.z = 배치) ....... exam/p17_batch_matmul.cu
+  3D 축 바꾸기 (x→X vs x→Z) ............. exam/p18_3d_axis_swap.cu
 
  [답안용]
   행렬곱 global+shared+이벤트+오차 비교 . templates/t_matmul.cu
