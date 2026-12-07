@@ -6,7 +6,7 @@
 |---|---|---|
 | [Part 1 · 계산·출력 예측](#part-1-계산출력-예측-22문항) | C1~C22 | 인덱스·그리드·워프 수를 손으로 계산하기 |
 | [Part 2 · 코드 빈칸·버그 찾기](#part-2-코드-빈칸버그-찾기-16문항) | B1~B16 | API 인자 순서, 자주 틀리는 줄 고치기 |
-| [Part 3 · 실습 코딩](#part-3-실습-코딩-31문항) | P1~P31 | P1~P18: 빈칸 뚫린 **문제 코드**를 채워 서버에서 `OK` 받기 · P19~P31: 풀린 변형 코드 |
+| [Part 3 · 실습 코딩](#part-3-실습-코딩-35문항) | P1~P35 | P1~P18: 빈칸 뚫린 **문제 코드**를 채워 서버에서 `OK` 받기 · P19~P35: 풀린 변형 코드 |
 
 {: .참고 }
 > - 문제 옆 `[n강]` 은 해당 내용이 있는 강입니다. 틀리면 그 강으로 돌아가세요.
@@ -602,7 +602,7 @@ out[col * ROWS + row] = in[row * COLS + col];
 
 ---
 
-## Part 3 · 실습 코딩 (31문항)
+## Part 3 · 실습 코딩 (35문항)
 
 ### 문제 푸는 순서 (모든 문제 공통)
 
@@ -2736,10 +2736,10 @@ if ((x < NX) && (y < NY) && (z < NZ)) {
 
 ---
 
-### 추가 변형 P19~P31 (풀린 코드 — 바로 실행)
+### 추가 변형 P19~P35 (풀린 코드 — 바로 실행)
 
 {: .참고 }
-> 아래 13 문제는 **빈칸 없이 정답 코드만** 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 `~/hpc/run.sh exam/p19_*.cu` 처럼 번호 + `*` 로 실행하면 됩니다.
+> 아래 17 문제는 **빈칸 없이 정답 코드만** 있습니다. 수업 코드(lec07_01 · lec09_01 · lec10_02 · lec11_01~04 · lec12_01 · lec12_02)와 함수 이름·인자를 맞춰 놨으니, 시험에서 비슷한 게 나오면 커널이나 함수를 그대로 가져다 쓰면 됩니다. 파일 이름만 보고 무슨 문제인지 알 수 있게 한글로 붙였습니다. 서버 터미널에서 한글을 치기 어려우면 `~/hpc/run.sh exam/p19_*.cu` 처럼 번호 + `*` 로 실행하면 됩니다.
 
 **P19.** m = 1000, k = 700, n = 1500 행렬곱을 (1) global x→col (2) global x→row (3) shared x→col (4) shared x→row 네 커널로 돌리고 시간 비교. `[7강·9강·10강]`
 
@@ -2994,5 +2994,95 @@ dim3 grid(ceil((float)n / BLOCK_SIZE), ceil((float)m / BLOCK_SIZE), BATCH);
 ```
 
 블록 하나는 한 배치 안에서만 일하므로 shared 타일도 그 배치 것만 담는다. 100, 80, 120 처럼 16 의 배수가 아니어도 타일 바깥을 0 으로 채우므로 맞다. 전체: [p31_배치행렬곱_shared타일링_blockIdx_z.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p31_%EB%B0%B0%EC%B9%98%ED%96%89%EB%A0%AC%EA%B3%B1_shared%ED%83%80%EC%9D%BC%EB%A7%81_blockIdx_z.cu)
+
+</details>
+
+**P32.** lec09_01 을 **동적 shared memory** 로 바꿔라: `extern __shared__ float sPool[]` 하나를 subA / subB 로 나눠 쓰고, 타일 크기 TS = `blockDim.x` 를 실행 시 정한다 (8 / 16 / 32). TS = 16 에서 `cudaFuncSetCacheConfig` 4가지 시간도 비교. `[10강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+extern __shared__ float sPool[];                 // 크기 없는 [] — 하나만 가능
+
+__global__ void matMulDyn(float *A, float *B, float *C, int m, int n, int k)
+{
+    int TS = blockDim.x;
+    float *subA = sPool;                         // 앞 TS*TS
+    float *subB = sPool + TS * TS;               // 뒤 TS*TS
+    ...
+    subA[localRow * TS + localCol] = A[row * k + (stride + localCol)];   // [r][c] → [r*TS + c]
+    ...
+    for (int i = 0; i < TS; i++)
+        val += subA[localRow * TS + i] * subB[i * TS + localCol];
+}
+
+size_t sharedBytes = 2 * TS * TS * sizeof(float);
+matMulDyn <<<grid, block, sharedBytes>>> (dA, dB, dC, m, n, k);       // 세 번째 인자 = 바이트
+
+cudaFuncSetCacheConfig(matMulDyn, cudaFuncCachePreferShared);          // host 에서, 실행 전에
+```
+
+동적 할당은 커널당 하나 → 전체 크기로 잡고 포인터로 나눈다. 크기가 실행 시 정해지므로 2차원 `[ ][ ]` 대신 1차원 인덱스. 세 번째 인자를 빼먹으면 크기 0 이라 에러. 전체: [p32_행렬곱_동적shared_extern_캐시설정.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p32_%ED%96%89%EB%A0%AC%EA%B3%B1_%EB%8F%99%EC%A0%81shared_extern_%EC%BA%90%EC%8B%9C%EC%84%A4%EC%A0%95.cu)
+
+</details>
+
+**P33.** 짝수 그룹은 workA, 홀수 그룹은 workB 를 실행하는 커널을 (1) 분기 없음 (2) `if (i % 2 == 0)` (3) `if ((i / 32) % 2 == 0)` 세 가지로 만들어 시간 비교. `[8강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+__global__ void divergent(unsigned int *out)        // 워프 분기 O
+{
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i % 2 == 0) out[i] = workA(i);              // 한 워프에 짝 16 · 홀 16 → A, B 순서대로 실행
+    else            out[i] = workB(i);
+}
+
+__global__ void warpUniform(unsigned int *out)      // 워프 분기 X
+{
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if ((i / 32) % 2 == 0) out[i] = workA(i);       // 워프 번호 기준 → 워프 전체가 한쪽만
+    else                   out[i] = workB(i);
+}
+```
+
+일 양은 (2), (3) 이 같지만 (2) 는 한 워프가 두 경로를 **차례로** 실행해 거의 두 배 느리다. 분기 조건을 **워프 단위**(i / 32)로 맞추면 분기 비용이 사라진다. 전체: [p33_워프분기_divergence_시간비교.cu](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p33_%EC%9B%8C%ED%94%84%EB%B6%84%EA%B8%B0_divergence_%EC%8B%9C%EA%B0%84%EB%B9%84%EA%B5%90.cu)
+
+</details>
+
+**P34.** m = 500, k = 300, n = 400 에서 `cblas_dgemm` 을 (1) 기본 (2) alpha = 2, beta = 1 (3) 전치 저장된 At + `CblasTrans` (4) `CblasColMajor` (5) `cblas_sgemm` 으로 호출하고 for 문 결과와 상대 오차 비교. `[12강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```c
+cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans, m, n, k, 1.0, A,  k, B, n, 0.0, C, n);  // (1)
+cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans, m, n, k, 2.0, A,  k, B, n, 1.0, C, n);  // (2) C 에 C0 미리
+cblas_dgemm(CblasRowMajor, CblasTrans,   CblasNoTrans, m, n, k, 1.0, At, m, B, n, 0.0, C, n);  // (3) At 는 k×m → lda = m
+cblas_dgemm(CblasColMajor, CblasNoTrans, CblasNoTrans, n, m, k, 1.0, B,  n, A, k, 0.0, C, n);  // (4) n,m / B,A
+cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans, m, n, k, 1.0f, Af, k, Bf, n, 0.0f, Cf, n); // (5) float
+```
+
+lda / ldb / ldc = **저장된 배열의 한 줄 길이**. 전치 옵션을 줘도 lda 는 저장된 모양 기준(At 는 k×m → m). ColMajor 는 cuBLAS 와 같은 요령으로 Cᵀ = Bᵀ·Aᵀ 를 구하면 C 와 같은 메모리가 된다. 서버에서는 `module load gnu15 openblas` 후 `~/hpc/run.sh exam/p34_*.c`. 전체: [p34_cblas_dgemm_sgemm_alpha_beta_전치.c](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p34_cblas_dgemm_sgemm_alpha_beta_%EC%A0%84%EC%B9%98.c)
+
+</details>
+
+**P35.** N = 2048 에서 NumPy float64, CuPy float64 (동기화 없이 / `synchronize()` 후), CuPy float32, `cp.asarray` / `cp.asnumpy` 전송 시간을 재고, 같은 데이터로 `np.allclose` 검증. `A.T @ B`, `2 * A @ B + C` 도. `[12강]`
+
+<details markdown="1"><summary>정답 보기</summary>
+
+```python
+dA = cp.asarray(A)                 # host → device (cudaMemcpy H→D)
+dA @ dB; cp.cuda.Device().synchronize()      # 워밍업 (cuBLAS 초기화)
+
+start = time.perf_counter()
+dR = dA @ dB
+cp.cuda.Device().synchronize()     # ← 없으면 실행 요청 시간만 잰다 (비동기)
+end = time.perf_counter()
+
+R = cp.asnumpy(dR)                 # device → host
+print(np.allclose(R, A @ B, rtol=1e-9))
+```
+
+CuPy 연산은 커널처럼 **비동기**라 `synchronize()` 후에 시간을 재야 한다. lec12_02 는 NumPy 와 CuPy 가 서로 다른 난수라 결과 비교가 안 된다 → 같은 NumPy 배열을 `cp.asarray` 로 보내서 비교. float32 는 빠르지만 오차가 커서 `rtol=1e-3`. 서버에서는 `module load cuda nvhpc-byo-compiler cupy` 후 `~/hpc/run.sh exam/p35_*.py`. 전체: [p35_cupy_동기화_float32_전송_검증.py](https://github.com/reangma/exam-notes/blob/main/%EA%B3%A0%EC%84%B1%EB%8A%A5%EC%BB%B4%ED%93%A8%ED%8C%85/remote/exam/p35_cupy_%EB%8F%99%EA%B8%B0%ED%99%94_float32_%EC%A0%84%EC%86%A1_%EA%B2%80%EC%A6%9D.py)
 
 </details>

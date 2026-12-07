@@ -41,7 +41,7 @@ case "$file" in
     lec02_02_*)
         name=lec02_02
         cmd=(nvcc -o lec02_02 lec02_02_device.cu lec02_02_host.cpp "$@") ;;
-    lec12_01_cblas.c)
+    *cblas*.c)
         if command -v icx >/dev/null 2>&1 && [ -n "$MKLROOT" ]; then
             cmd=(icx -o "$name" "$file" -qmkl -xCORE-AVX512 "$@")          # Intel + MKL
         else
