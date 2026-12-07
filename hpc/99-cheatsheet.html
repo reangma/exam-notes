@@ -46,6 +46,13 @@
 <li><a href="05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
 <li><a href="06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
 <li><a href="07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="08-execution-model.html">8. CUDA 실행 모델</a></li>
+<li><a href="09-matmul.html">9. CUDA 기반 행렬 곱셈</a></li>
+<li><a href="10-memory-hierarchy.html">10. CUDA 메모리 계층</a></li>
+<li><a href="11-shared-matmul.html">11. 공유 메모리 기반 행렬 곱셈</a></li>
+<li><a href="12-memory-access.html">12. 메모리 접근 성능 최적화</a></li>
+<li><a href="13-sync-stream.html">13. 동기화와 동시 실행</a></li>
+<li><a href="14-cublas.html">14. cuBLAS 기반 행렬 곱셈</a></li>
 <li><a href="98-code.html">코드 모음</a></li>
 <li><a href="99-cheatsheet.html" class="active">CUDA 치트시트</a></li>
 </ul>
@@ -454,6 +461,421 @@ $<span class="w"> </span>passwd<span class="w">                                 
 <li>quota 표에서 <strong><code>quota</code> 열 = soft, <code>limit</code> 열 = hard</strong></li>
 </ul>
 </div>
+<hr />
+<h2 id="10-기말-실행-모델-대응">10. [기말] 실행 모델 대응<a class="headerlink" href="#10-기말-실행-모델-대응" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>SW</th>
+<th>HW</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>스레드</td>
+<td><strong>CUDA core</strong></td>
+<td>컨텍스트를 <strong>레지스터</strong>에 둠 → 스위칭 오버헤드 거의 없음</td>
+</tr>
+<tr>
+<td>워프 (32 스레드)</td>
+<td>워프 스케줄러</td>
+<td><strong>SIMT</strong>, 분기하면 경로를 <strong>순차</strong> 실행 (워프 분기)</td>
+</tr>
+<tr>
+<td>블록</td>
+<td><strong>SM</strong></td>
+<td>블록은 SM들에 <strong>균등 분배</strong></td>
+</tr>
+<tr>
+<td>그리드</td>
+<td><strong>GPU</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>코어보다 많은 스레드 → 메모리 대기 중인 워프 대신 다른 워프 실행 → <strong>지연 숨기기 (latency hiding)</strong></li>
+<li>RTX 3070: CC <strong>8.6</strong>, SM <strong>46</strong>개 × SM당 <strong>128</strong> core = <strong>5888</strong> core, 8191.50 MB</li>
+</ul>
+<hr />
+<h2 id="11-기말-행렬곱-커널-외울-것">11. [기말] 행렬곱 커널 (외울 것)<a class="headerlink" href="#11-기말-행렬곱-커널-외울-것" title="Permanent link">#</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="c1">// lec07_01 — global memory</span>
+<span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">matMul</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span><span class="w">    </span><span class="c1">// x → col (최적화!)</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">;</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">col</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">C</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">k</span><span class="p">;</span><span class="w"> </span><span class="n">offset</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="n">C</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">B</span><span class="p">[</span><span class="n">offset</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">];</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">dim3</span><span class="w"> </span><span class="n">dimBlock</span><span class="p">(</span><span class="n">BLOCK_SIZE</span><span class="p">,</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">dim3</span><span class="w"> </span><span class="n">dimGrid</span><span class="p">(</span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">dimBlock</span><span class="p">.</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">m</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">dimBlock</span><span class="p">.</span><span class="n">y</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">   </span><span class="c1">// x ↔ n, y ↔ m</span>
+<span class="n">matMul</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="n">dimGrid</span><span class="p">,</span><span class="w"> </span><span class="n">dimBlock</span><span class="o">&gt;&gt;&gt;</span><span class="w"> </span><span class="p">(</span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1">// lec09_01 — shared memory 타일링 (커널만 교체)</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">localCol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">localRow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+<span class="kt">float</span><span class="w"> </span><span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">__shared__</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">subA</span><span class="p">[</span><span class="n">BLOCK_SIZE</span><span class="p">][</span><span class="n">BLOCK_SIZE</span><span class="p">];</span>
+<span class="n">__shared__</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">subB</span><span class="p">[</span><span class="n">BLOCK_SIZE</span><span class="p">][</span><span class="n">BLOCK_SIZE</span><span class="p">];</span>
+
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">k</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">BLOCK_SIZE</span><span class="p">);</span><span class="w"> </span><span class="n">bID</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">stride</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">;</span>
+<span class="w">    </span><span class="n">subA</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">localCol</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">row</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localCol</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">k</span><span class="p">))</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localCol</span><span class="p">)];</span>
+<span class="w">    </span><span class="n">subB</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">localCol</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">col</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localRow</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">k</span><span class="p">))</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mf">0.0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">B</span><span class="p">[(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localRow</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">];</span>
+<span class="w">    </span><span class="n">__syncthreads</span><span class="p">();</span><span class="w">                       </span><span class="c1">// ① 복사 끝날 때까지</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="n">val</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">subA</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">subB</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">localCol</span><span class="p">];</span>
+<span class="w">    </span><span class="n">__syncthreads</span><span class="p">();</span><span class="w">                       </span><span class="c1">// ② 계산 끝날 때까지 (덮어쓰기 전)</span>
+<span class="p">}</span>
+<span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">col</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">))</span>
+<span class="w">    </span><span class="n">C</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">val</span><span class="p">;</span>
+</code></pre></div>
+
+<p>(슬라이드는 <code>if/else</code>로 씀. 위는 줄인 표기)</p>
+<hr />
+<h2 id="12-기말-fma-반올림">12. [기말] FMA · 반올림<a class="headerlink" href="#12-기말-fma-반올림" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>FMA 기본값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU (gcc)</td>
+<td><strong>사용 안 함</strong></td>
+</tr>
+<tr>
+<td>NVCC host 코드</td>
+<td><strong>사용 안 함</strong></td>
+</tr>
+<tr>
+<td>NVCC device 코드</td>
+<td><strong>사용함</strong></td>
+</tr>
+</tbody>
+</table>
+<p>→ GPU만 <code>a*b+c</code> 를 한 번에 반올림 → CPU와 결과가 <strong>"not the same"</strong></p>
+<table>
+<thead>
+<tr>
+<th>해결</th>
+<th>방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU도 FMA</td>
+<td><code>nvcc ... -Xcompiler "-O3 -mfma"</code></td>
+</tr>
+<tr>
+<td>GPU FMA 끄기</td>
+<td><code>nvcc ... --fmad=false</code></td>
+</tr>
+<tr>
+<td>커널에서 막기</td>
+<td><code>C[index] += __fmul_rn(a, b);</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>float 유효 7자리 / 4B, double 15자리 / 8B, <strong>(a+b)+c ≠ a+(b+c)</strong></li>
+</ul>
+<hr />
+<h2 id="13-기말-메모리-계층">13. [기말] 메모리 계층<a class="headerlink" href="#13-기말-메모리-계층" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>메모리</th>
+<th>범위</th>
+<th>위치</th>
+<th>속도</th>
+<th>선언</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Register</td>
+<td>스레드</td>
+<td>on-chip</td>
+<td><strong>가장 빠름</strong></td>
+<td>지역 변수</td>
+</tr>
+<tr>
+<td>Local</td>
+<td>스레드</td>
+<td><strong>off-chip</strong> (device)</td>
+<td>느림</td>
+<td>레지스터 넘친 지역 변수</td>
+</tr>
+<tr>
+<td>Shared</td>
+<td><strong>블록</strong></td>
+<td>on-chip</td>
+<td>빠름</td>
+<td><code>__shared__</code> / <code>extern __shared__</code></td>
+</tr>
+<tr>
+<td>Global</td>
+<td>그리드</td>
+<td>off-chip</td>
+<td>느림</td>
+<td><code>cudaMalloc</code></td>
+</tr>
+<tr>
+<td>Constant</td>
+<td>그리드</td>
+<td>off-chip + 전용 캐시</td>
+<td>빠름, <strong>읽기 전용</strong></td>
+<td><code>__constant__</code> + <code>cudaMemcpyToSymbol</code></td>
+</tr>
+<tr>
+<td>Texture</td>
+<td>그리드</td>
+<td>off-chip + 전용 캐시</td>
+<td>빠름, 읽기 전용</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>숫자</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SM당 레지스터</td>
+<td><strong>64K</strong> (블록 1024 스레드면 스레드당 64개), 스레드당 최대 <strong>255</strong></td>
+</tr>
+<tr>
+<td>SM당 L1 + shared</td>
+<td><strong>228 KB</strong></td>
+</tr>
+<tr>
+<td>constant memory</td>
+<td><strong>64 KB</strong></td>
+</tr>
+<tr>
+<td>cache line</td>
+<td><strong>128 B</strong></td>
+</tr>
+<tr>
+<td>워프</td>
+<td><strong>32</strong> 스레드</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>캐시: <strong>L1은 SM마다</strong>, <strong>L2는 모든 SM이 공유</strong> / <code>cudaFuncSetCacheConfig(kernel, cudaFuncCachePreferShared)</code></li>
+<li><strong>Occupancy = 활성 워프 수 / SM당 최대 워프 수</strong></li>
+</ul>
+<hr />
+<h2 id="14-기말-메모리-접근-최적화-coalescing">14. [기말] 메모리 접근 최적화 (coalescing)<a class="headerlink" href="#14-기말-메모리-접근-최적화-coalescing" title="Permanent link">#</a></h2>
+<ul>
+<li>C는 <strong>row-major</strong> → 메모리에서 연속인 방향 = <strong>col</strong></li>
+<li>워프는 <strong>threadIdx.x 순서</strong>로 묶임 (x → y → z)</li>
+<li>그러므로 <strong>threadIdx.x → col</strong> 매핑 = 워프 32개가 <strong>연속 주소</strong> 접근 = cache hit ↑</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>x → col (적용)</th>
+<th>x → row (미적용)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>global</td>
+<td>lec07_01 <strong>6.556 ms</strong></td>
+<td>lec10_01_x_row 18.375 ms (<strong>2.8배 느림</strong>)</td>
+</tr>
+<tr>
+<td>shared</td>
+<td>lec09_01 <strong>3.023 ms</strong></td>
+<td>lec10_02_x_row 5.143 ms (<strong>1.7배 느림</strong>)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="15-기말-동기화-원자함수">15. [기말] 동기화 · 원자함수<a class="headerlink" href="#15-기말-동기화-원자함수" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>함수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>블록 장벽</td>
+<td><code>__syncthreads()</code></td>
+</tr>
+<tr>
+<td>워프 장벽</td>
+<td><code>__syncwarp()</code></td>
+</tr>
+<tr>
+<td>커널 시작·종료</td>
+<td><strong>암묵적 동기화</strong></td>
+</tr>
+<tr>
+<td>상호배제</td>
+<td><code>atomicAdd(addr, val)</code>, <code>atomicSub</code>, <code>atomicExch</code>, <code>atomicMin/Max</code>, <code>atomicInc/Dec</code>, <code>atomicCAS</code></td>
+</tr>
+</tbody>
+</table>
+<p>lec11_02 (1024×1024 스레드 세기): noSync <strong>47 (틀림)</strong> / global atomic 1048576, 0.041 ms / <strong>shared atomic 1048576, 0.020 ms</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">__shared__</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sa</span><span class="p">;</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="n">sa</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="n">__syncthreads</span><span class="p">();</span>
+<span class="n">atomicAdd</span><span class="p">(</span><span class="o">&amp;</span><span class="n">sa</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span><span class="w">                           </span><span class="c1">// 블록 안: shared에 원자 연산</span>
+<span class="n">__syncthreads</span><span class="p">();</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">    </span><span class="n">atomicAdd</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="n">sa</span><span class="p">);</span><span class="w">                        </span><span class="c1">// 블록당 1번만 global에</span>
+</code></pre></div>
+
+<hr />
+<h2 id="16-기말-스트림-이벤트-템플릿">16. [기말] 스트림 · 이벤트 템플릿<a class="headerlink" href="#16-기말-스트림-이벤트-템플릿" title="Permanent link">#</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">cudaMallocHost</span><span class="p">(</span><span class="o">&amp;</span><span class="n">in</span><span class="p">,</span><span class="w"> </span><span class="n">bytes</span><span class="p">);</span><span class="w">                  </span><span class="c1">// pinned memory (비동기 복사 필수)</span>
+<span class="n">cudaStream_t</span><span class="w"> </span><span class="n">stream</span><span class="p">[</span><span class="n">NUM_STREAM</span><span class="p">];</span><span class="w">             </span><span class="c1">// 보통 4개</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">NUM_STREAM</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="n">cudaStreamCreate</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stream</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">chunkSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ARRAY_SIZE</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">NUM_STREAM</span><span class="p">;</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">NUM_STREAM</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chunkSize</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="n">cudaMemcpyAsync</span><span class="p">(</span><span class="n">dIn</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">,</span><span class="w"> </span><span class="n">in</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">chunkSize</span><span class="p">,</span><span class="w"> </span><span class="n">cudaMemcpyHostToDevice</span><span class="p">,</span><span class="w"> </span><span class="n">stream</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+<span class="p">}</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">NUM_STREAM</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chunkSize</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="n">myKernel</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="n">NUM_BLOCK</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">NUM_STREAM</span><span class="p">,</span><span class="w"> </span><span class="n">NUM_THREAD</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">stream</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">&gt;&gt;&gt;</span><span class="w"> </span><span class="p">(</span><span class="n">dIn</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">,</span><span class="w"> </span><span class="n">dOut</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">);</span>
+<span class="p">}</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">NUM_STREAM</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">chunkSize</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">i</span><span class="p">;</span>
+<span class="w">    </span><span class="n">cudaMemcpyAsync</span><span class="p">(</span><span class="n">out</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">,</span><span class="w"> </span><span class="n">dOut</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">chunkSize</span><span class="p">,</span><span class="w"> </span><span class="n">cudaMemcpyDeviceToHost</span><span class="p">,</span><span class="w"> </span><span class="n">stream</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+<span class="p">}</span>
+<span class="n">cudaDeviceSynchronize</span><span class="p">();</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">NUM_STREAM</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="n">cudaStreamDestroy</span><span class="p">(</span><span class="n">stream</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+<span class="n">cudaFreeHost</span><span class="p">(</span><span class="n">in</span><span class="p">);</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="n">cudaEvent_t</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">stop</span><span class="p">;</span><span class="w">  </span><span class="kt">float</span><span class="w"> </span><span class="n">time</span><span class="p">;</span>
+<span class="n">cudaEventCreate</span><span class="p">(</span><span class="o">&amp;</span><span class="n">start</span><span class="p">);</span><span class="w">  </span><span class="n">cudaEventCreate</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stop</span><span class="p">);</span>
+<span class="n">cudaEventRecord</span><span class="p">(</span><span class="n">start</span><span class="p">);</span><span class="w">                      </span><span class="c1">// (event, stream = 0)</span>
+<span class="cm">/* ... */</span>
+<span class="n">cudaEventRecord</span><span class="p">(</span><span class="n">stop</span><span class="p">);</span>
+<span class="n">cudaEventSynchronize</span><span class="p">(</span><span class="n">stop</span><span class="p">);</span>
+<span class="n">cudaEventElapsedTime</span><span class="p">(</span><span class="o">&amp;</span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">stop</span><span class="p">);</span><span class="w">    </span><span class="c1">// ms</span>
+<span class="n">cudaEventDestroy</span><span class="p">(</span><span class="n">start</span><span class="p">);</span><span class="w">  </span><span class="n">cudaEventDestroy</span><span class="p">(</span><span class="n">stop</span><span class="p">);</span>
+</code></pre></div>
+
+<ul>
+<li>같은 스트림 = <strong>FIFO 순차</strong>, 다른 스트림 = <strong>비동기 동시</strong></li>
+<li>동기화: <code>cudaDeviceSynchronize</code> (전부) / <code>cudaStreamSynchronize</code> (스트림) / <code>cudaEventSynchronize</code> (이벤트)</li>
+<li>lec11_03: Single <strong>72.297</strong> → Multiple <strong>40.248 ms</strong> (약 1.7배)</li>
+<li>다중 GPU: <code>cudaGetDeviceCount</code>, <code>cudaSetDevice(i)</code>, <code>cudaGetDevice</code></li>
+</ul>
+<hr />
+<h2 id="17-기말-blas-cublas">17. [기말] BLAS / cuBLAS<a class="headerlink" href="#17-기말-blas-cublas" title="Permanent link">#</a></h2>
+<div class="codehilite"><pre><span></span><code>C = alpha * op(A) * op(B) + beta * C        (곱만 하려면 alpha = 1, beta = 0)
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code><span class="c1">// CPU — row-major 그대로</span>
+<span class="n">cblas_dgemm</span><span class="p">(</span><span class="n">CblasRowMajor</span><span class="p">,</span><span class="w"> </span><span class="n">CblasNoTrans</span><span class="p">,</span><span class="w"> </span><span class="n">CblasNoTrans</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">beta</span><span class="p">,</span><span class="w"> </span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+
+<span class="c1">// GPU — cuBLAS는 column-major → Cᵀ = BᵀAᵀ 이용: B, A 순서 + m, n 교환</span>
+<span class="n">cublasHandle_t</span><span class="w"> </span><span class="n">handle</span><span class="p">;</span>
+<span class="n">cublasCreate</span><span class="p">(</span><span class="o">&amp;</span><span class="n">handle</span><span class="p">);</span>
+<span class="n">cublasDgemm</span><span class="p">(</span><span class="n">handle</span><span class="p">,</span><span class="w"> </span><span class="n">CUBLAS_OP_N</span><span class="p">,</span><span class="w"> </span><span class="n">CUBLAS_OP_N</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">beta</span><span class="p">,</span><span class="w"> </span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+<span class="n">cublasDestroy</span><span class="p">(</span><span class="n">handle</span><span class="p">);</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>인자</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M / N / K</td>
+<td>C의 행 수 / C의 열 수 / 공통 차원</td>
+</tr>
+<tr>
+<td>lda / ldb / ldc</td>
+<td>leading dimension = (row-major) 각 행렬의 <strong>열 수</strong></td>
+</tr>
+<tr>
+<td>cblas alpha·beta</td>
+<td><strong>값</strong> / cublas alpha·beta: <strong>포인터</strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>1024² double</th>
+<th>시간 (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU for (GNU)</td>
+<td>959.97</td>
+</tr>
+<tr>
+<td>OpenBLAS</td>
+<td><strong>5.86</strong> (약 163배)</td>
+</tr>
+<tr>
+<td>for (Intel) / MKL</td>
+<td>72.45 / 25.28 (약 2.86배)</td>
+</tr>
+<tr>
+<td>CUDA kernel</td>
+<td><strong>12.69</strong></td>
+</tr>
+<tr>
+<td>cuBLAS</td>
+<td>34.43 (kernel이 약 2.71배 빠름, <strong>오버헤드</strong>)</td>
+</tr>
+<tr>
+<td>NumPy / CuPy</td>
+<td>8.96 / 38.08</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>컴파일: <code>-lcublas</code>, OpenBLAS <code>-lopenblas</code>, MKL <code>-qmkl</code>, <code>export OMP_NUM_THREADS=8</code></li>
+</ul>
+<hr />
+<h2 id="18-기말-자주-틀리는-것">18. [기말] 자주 틀리는 것<a class="headerlink" href="#18-기말-자주-틀리는-것" title="Permanent link">#</a></h2>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<ul>
+<li>행렬곱 <code>dimGrid</code> 는 <strong>x ↔ n (열), y ↔ m (행)</strong> 순서</li>
+<li><strong>threadIdx.x → col</strong> 이어야 빠르다 (row로 하면 2.8배/1.7배 느려짐)</li>
+<li>shared 타일링에서 <strong><code>__syncthreads()</code> 두 번</strong> 다 필요, 루프 안에서 <code>if</code> 로 스레드를 빼면 안 됨 (범위 밖은 <strong>0으로 채움</strong>)</li>
+<li>슬라이드 오타: <code>localRaw</code> → <strong><code>localRow</code></strong>, <code>cudaStreamDestory</code> → <strong><code>cudaStreamDestroy</code></strong>, <code>qsub</code> → <strong><code>sbatch</code></strong></li>
+<li><strong>local memory는 off-chip</strong> (느림), constant memory는 <strong>커널에서 쓰기 불가</strong></li>
+<li><code>cudaMemcpyAsync</code> 는 <strong>pinned memory</strong> (<code>cudaMallocHost</code>) + <strong>5번째 인자 스트림</strong> 필수, 안 주면 NULL 스트림</li>
+<li>실행 구성 3번째 인자 = <strong>동적 shared memory 크기</strong> (안 쓰면 0), 4번째 = <strong>스트림</strong></li>
+<li>원자함수는 정확하지만 <strong>순차 처리라 느림</strong> → shared에서 먼저 모으고 global엔 블록당 1번</li>
+<li>cuBLAS는 <strong>column-major</strong> → <code>cublasDgemm(..., n, m, k, &amp;alpha, dB, n, dA, k, &amp;beta, dC, n)</code>, alpha/beta는 <strong><code>&amp;</code></strong></li>
+<li>FMA 때문에 GPU 결과가 "not the same" → <code>-mfma</code> / <code>--fmad=false</code> / <code>__fmul_rn</code></li>
+</ul>
+</div>
   <footer class="page-footer"><code>content/hpc/99-cheatsheet.md</code> 에서 생성됨</footer>
   </main>
   <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
@@ -475,6 +897,15 @@ $<span class="w"> </span>passwd<span class="w">                                 
 </li>
 <li><a href="#8-시간-측정">8. 시간 측정</a></li>
 <li><a href="#9-자주-틀리는-것">9. 자주 틀리는 것</a></li>
+<li><a href="#10-기말-실행-모델-대응">10. [기말] 실행 모델 대응</a></li>
+<li><a href="#11-기말-행렬곱-커널-외울-것">11. [기말] 행렬곱 커널 (외울 것)</a></li>
+<li><a href="#12-기말-fma-반올림">12. [기말] FMA · 반올림</a></li>
+<li><a href="#13-기말-메모리-계층">13. [기말] 메모리 계층</a></li>
+<li><a href="#14-기말-메모리-접근-최적화-coalescing">14. [기말] 메모리 접근 최적화 (coalescing)</a></li>
+<li><a href="#15-기말-동기화-원자함수">15. [기말] 동기화 · 원자함수</a></li>
+<li><a href="#16-기말-스트림-이벤트-템플릿">16. [기말] 스트림 · 이벤트 템플릿</a></li>
+<li><a href="#17-기말-blas-cublas">17. [기말] BLAS / cuBLAS</a></li>
+<li><a href="#18-기말-자주-틀리는-것">18. [기말] 자주 틀리는 것</a></li>
 </ul>
 </div>
 </aside>

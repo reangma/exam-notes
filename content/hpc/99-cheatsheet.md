@@ -243,3 +243,237 @@ printf("%f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
 > - **`Dim`은 개수, `Idx`는 번호** / **`grid-`는 블록용, `block-`은 스레드용**
 > - **SIMT(GPU, 스레드) vs SIMD(CPU, 데이터)**
 > - quota 표에서 **`quota` 열 = soft, `limit` 열 = hard**
+
+---
+
+## 10. [기말] 실행 모델 대응
+
+| SW | HW | 비고 |
+|---|---|---|
+| 스레드 | **CUDA core** | 컨텍스트를 **레지스터**에 둠 → 스위칭 오버헤드 거의 없음 |
+| 워프 (32 스레드) | 워프 스케줄러 | **SIMT**, 분기하면 경로를 **순차** 실행 (워프 분기) |
+| 블록 | **SM** | 블록은 SM들에 **균등 분배** |
+| 그리드 | **GPU** | |
+
+- 코어보다 많은 스레드 → 메모리 대기 중인 워프 대신 다른 워프 실행 → **지연 숨기기 (latency hiding)**
+- RTX 3070: CC **8.6**, SM **46**개 × SM당 **128** core = **5888** core, 8191.50 MB
+
+---
+
+## 11. [기말] 행렬곱 커널 (외울 것)
+
+```c
+// lec07_01 — global memory
+__global__ void matMul(float *A, float *B, float *C, int m, int n, int k)
+{
+    int col = (blockIdx.x * blockDim.x) + threadIdx.x;    // x → col (최적화!)
+    int row = (blockIdx.y * blockDim.y) + threadIdx.y;
+    int index = row * n + col;
+    if ((row < m) && (col < n)) {
+        C[index] = 0.0;
+        for (int offset = 0; offset < k; offset++)
+            C[index] += A[row * k + offset] * B[offset * n + col];
+    }
+}
+
+dim3 dimBlock(BLOCK_SIZE, BLOCK_SIZE, 1);
+dim3 dimGrid(ceil((float)n / (float)dimBlock.x), ceil((float)m / (float)dimBlock.y), 1);   // x ↔ n, y ↔ m
+matMul <<<dimGrid, dimBlock>>> (dA, dB, dC, m, n, k);
+```
+
+```c
+// lec09_01 — shared memory 타일링 (커널만 교체)
+int localCol = threadIdx.x, localRow = threadIdx.y;
+float val = 0;
+__shared__ float subA[BLOCK_SIZE][BLOCK_SIZE];
+__shared__ float subB[BLOCK_SIZE][BLOCK_SIZE];
+
+for (int bID = 0; bID < ceil((float)k / (float)BLOCK_SIZE); bID++) {
+    int stride = bID * BLOCK_SIZE;
+    subA[localRow][localCol] = ((row >= m) || (stride + localCol >= k)) ? 0.0 : A[row * k + (stride + localCol)];
+    subB[localRow][localCol] = ((col >= n) || (stride + localRow >= k)) ? 0.0 : B[(stride + localRow) * n + col];
+    __syncthreads();                       // ① 복사 끝날 때까지
+    for (int i = 0; i < BLOCK_SIZE; i++)
+        val += subA[localRow][i] * subB[i][localCol];
+    __syncthreads();                       // ② 계산 끝날 때까지 (덮어쓰기 전)
+}
+if ((row < m) && (col < n))
+    C[row * n + col] = val;
+```
+
+(슬라이드는 `if/else`로 씀. 위는 줄인 표기)
+
+---
+
+## 12. [기말] FMA · 반올림
+
+| | FMA 기본값 |
+|---|---|
+| CPU (gcc) | **사용 안 함** |
+| NVCC host 코드 | **사용 안 함** |
+| NVCC device 코드 | **사용함** |
+
+→ GPU만 `a*b+c` 를 한 번에 반올림 → CPU와 결과가 **"not the same"**
+
+| 해결 | 방법 |
+|---|---|
+| CPU도 FMA | `nvcc ... -Xcompiler "-O3 -mfma"` |
+| GPU FMA 끄기 | `nvcc ... --fmad=false` |
+| 커널에서 막기 | `C[index] += __fmul_rn(a, b);` |
+
+- float 유효 7자리 / 4B, double 15자리 / 8B, **(a+b)+c ≠ a+(b+c)**
+
+---
+
+## 13. [기말] 메모리 계층
+
+| 메모리 | 범위 | 위치 | 속도 | 선언 |
+|---|---|---|---|---|
+| Register | 스레드 | on-chip | **가장 빠름** | 지역 변수 |
+| Local | 스레드 | **off-chip** (device) | 느림 | 레지스터 넘친 지역 변수 |
+| Shared | **블록** | on-chip | 빠름 | `__shared__` / `extern __shared__` |
+| Global | 그리드 | off-chip | 느림 | `cudaMalloc` |
+| Constant | 그리드 | off-chip + 전용 캐시 | 빠름, **읽기 전용** | `__constant__` + `cudaMemcpyToSymbol` |
+| Texture | 그리드 | off-chip + 전용 캐시 | 빠름, 읽기 전용 | |
+
+| 숫자 | 값 |
+|---|---|
+| SM당 레지스터 | **64K** (블록 1024 스레드면 스레드당 64개), 스레드당 최대 **255** |
+| SM당 L1 + shared | **228 KB** |
+| constant memory | **64 KB** |
+| cache line | **128 B** |
+| 워프 | **32** 스레드 |
+
+- 캐시: **L1은 SM마다**, **L2는 모든 SM이 공유** / `cudaFuncSetCacheConfig(kernel, cudaFuncCachePreferShared)`
+- **Occupancy = 활성 워프 수 / SM당 최대 워프 수**
+
+---
+
+## 14. [기말] 메모리 접근 최적화 (coalescing)
+
+- C는 **row-major** → 메모리에서 연속인 방향 = **col**
+- 워프는 **threadIdx.x 순서**로 묶임 (x → y → z)
+- 그러므로 **threadIdx.x → col** 매핑 = 워프 32개가 **연속 주소** 접근 = cache hit ↑
+
+| | x → col (적용) | x → row (미적용) |
+|---|---|---|
+| global | lec07_01 **6.556 ms** | lec10_01_x_row 18.375 ms (**2.8배 느림**) |
+| shared | lec09_01 **3.023 ms** | lec10_02_x_row 5.143 ms (**1.7배 느림**) |
+
+---
+
+## 15. [기말] 동기화 · 원자함수
+
+| | 함수 |
+|---|---|
+| 블록 장벽 | `__syncthreads()` |
+| 워프 장벽 | `__syncwarp()` |
+| 커널 시작·종료 | **암묵적 동기화** |
+| 상호배제 | `atomicAdd(addr, val)`, `atomicSub`, `atomicExch`, `atomicMin/Max`, `atomicInc/Dec`, `atomicCAS` |
+
+lec11_02 (1024×1024 스레드 세기): noSync **47 (틀림)** / global atomic 1048576, 0.041 ms / **shared atomic 1048576, 0.020 ms**
+
+```c
+__shared__ int sa;
+if (threadIdx.x == 0 && threadIdx.y == 0) sa = 0;
+__syncthreads();
+atomicAdd(&sa, 1);                           // 블록 안: shared에 원자 연산
+__syncthreads();
+if (threadIdx.x == 0 && threadIdx.y == 0)
+    atomicAdd(a, sa);                        // 블록당 1번만 global에
+```
+
+---
+
+## 16. [기말] 스트림 · 이벤트 템플릿
+
+```c
+cudaMallocHost(&in, bytes);                  // pinned memory (비동기 복사 필수)
+cudaStream_t stream[NUM_STREAM];             // 보통 4개
+for (int i = 0; i < NUM_STREAM; i++) cudaStreamCreate(&stream[i]);
+
+int chunkSize = ARRAY_SIZE / NUM_STREAM;
+for (int i = 0; i < NUM_STREAM; i++) {
+    int offset = chunkSize * i;
+    cudaMemcpyAsync(dIn + offset, in + offset, sizeof(int) * chunkSize, cudaMemcpyHostToDevice, stream[i]);
+}
+for (int i = 0; i < NUM_STREAM; i++) {
+    int offset = chunkSize * i;
+    myKernel <<<NUM_BLOCK / NUM_STREAM, NUM_THREAD, 0, stream[i]>>> (dIn + offset, dOut + offset);
+}
+for (int i = 0; i < NUM_STREAM; i++) {
+    int offset = chunkSize * i;
+    cudaMemcpyAsync(out + offset, dOut + offset, sizeof(int) * chunkSize, cudaMemcpyDeviceToHost, stream[i]);
+}
+cudaDeviceSynchronize();
+for (int i = 0; i < NUM_STREAM; i++) cudaStreamDestroy(stream[i]);
+cudaFreeHost(in);
+```
+
+```c
+cudaEvent_t start, stop;  float time;
+cudaEventCreate(&start);  cudaEventCreate(&stop);
+cudaEventRecord(start);                      // (event, stream = 0)
+/* ... */
+cudaEventRecord(stop);
+cudaEventSynchronize(stop);
+cudaEventElapsedTime(&time, start, stop);    // ms
+cudaEventDestroy(start);  cudaEventDestroy(stop);
+```
+
+- 같은 스트림 = **FIFO 순차**, 다른 스트림 = **비동기 동시**
+- 동기화: `cudaDeviceSynchronize` (전부) / `cudaStreamSynchronize` (스트림) / `cudaEventSynchronize` (이벤트)
+- lec11_03: Single **72.297** → Multiple **40.248 ms** (약 1.7배)
+- 다중 GPU: `cudaGetDeviceCount`, `cudaSetDevice(i)`, `cudaGetDevice`
+
+---
+
+## 17. [기말] BLAS / cuBLAS
+
+```
+C = alpha * op(A) * op(B) + beta * C        (곱만 하려면 alpha = 1, beta = 0)
+```
+
+```c
+// CPU — row-major 그대로
+cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans, m, n, k, alpha, A, k, B, n, beta, C, n);
+
+// GPU — cuBLAS는 column-major → Cᵀ = BᵀAᵀ 이용: B, A 순서 + m, n 교환
+cublasHandle_t handle;
+cublasCreate(&handle);
+cublasDgemm(handle, CUBLAS_OP_N, CUBLAS_OP_N, n, m, k, &alpha, dB, n, dA, k, &beta, dC, n);
+cublasDestroy(handle);
+```
+
+| 인자 | 의미 |
+|---|---|
+| M / N / K | C의 행 수 / C의 열 수 / 공통 차원 |
+| lda / ldb / ldc | leading dimension = (row-major) 각 행렬의 **열 수** |
+| cblas alpha·beta | **값** / cublas alpha·beta: **포인터** |
+
+| 1024² double | 시간 (ms) |
+|---|---|
+| CPU for (GNU) | 959.97 |
+| OpenBLAS | **5.86** (약 163배) |
+| for (Intel) / MKL | 72.45 / 25.28 (약 2.86배) |
+| CUDA kernel | **12.69** |
+| cuBLAS | 34.43 (kernel이 약 2.71배 빠름, **오버헤드**) |
+| NumPy / CuPy | 8.96 / 38.08 |
+
+- 컴파일: `-lcublas`, OpenBLAS `-lopenblas`, MKL `-qmkl`, `export OMP_NUM_THREADS=8`
+
+---
+
+## 18. [기말] 자주 틀리는 것
+
+{: .주의 }
+> - 행렬곱 `dimGrid` 는 **x ↔ n (열), y ↔ m (행)** 순서
+> - **threadIdx.x → col** 이어야 빠르다 (row로 하면 2.8배/1.7배 느려짐)
+> - shared 타일링에서 **`__syncthreads()` 두 번** 다 필요, 루프 안에서 `if` 로 스레드를 빼면 안 됨 (범위 밖은 **0으로 채움**)
+> - 슬라이드 오타: `localRaw` → **`localRow`**, `cudaStreamDestory` → **`cudaStreamDestroy`**, `qsub` → **`sbatch`**
+> - **local memory는 off-chip** (느림), constant memory는 **커널에서 쓰기 불가**
+> - `cudaMemcpyAsync` 는 **pinned memory** (`cudaMallocHost`) + **5번째 인자 스트림** 필수, 안 주면 NULL 스트림
+> - 실행 구성 3번째 인자 = **동적 shared memory 크기** (안 쓰면 0), 4번째 = **스트림**
+> - 원자함수는 정확하지만 **순차 처리라 느림** → shared에서 먼저 모으고 global엔 블록당 1번
+> - cuBLAS는 **column-major** → `cublasDgemm(..., n, m, k, &alpha, dB, n, dA, k, &beta, dC, n)`, alpha/beta는 **`&`**
+> - FMA 때문에 GPU 결과가 "not the same" → `-mfma` / `--fmad=false` / `__fmul_rn`

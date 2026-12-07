@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14. cuBLAS 기반 행렬 곱셈 · 3학년 2학기 시험 정리</title>
+<meta name="description" content="강의 자료 기반 시험 대비 요약 노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <button class="menu-btn" aria-label="메뉴" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html">3학년 2학기 시험 정리</a>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="검색 ( / )" aria-label="검색" autocomplete="off">
+  <button class="theme-btn" aria-label="테마 전환" title="테마 전환">&#9681;</button>
+</header>
+<div class="search-results" id="search-results" hidden></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="nav">
+<a class="nav-home" href="../index.html">홈</a>
+<div class="nav-section">
+<a class="nav-section-title" href="../embedded/index.html">임베디드 IoT 프로그래밍</a>
+<ul>
+<li><a href="../embedded/01-iot-opensource.html">1. IoT와 오픈소스</a></li>
+<li><a href="../embedded/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../embedded/03-linux.html">3. 리눅스 기초</a></li>
+<li><a href="../embedded/04-circuit.html">4. 전자회로 기초</a></li>
+<li><a href="../embedded/05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
+<li><a href="../embedded/06-flask.html">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="../embedded/07-external-led.html">7. 외부에서 LED 제어</a></li>
+<li><a href="../embedded/08-nodemcu.html">8. NodeMCU 활용</a></li>
+<li><a href="../embedded/98-code.html">코드 모음</a></li>
+<li><a href="../embedded/99-cheatsheet.html">실기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="index.html">고성능 컴퓨팅</a>
+<ul>
+<li><a href="01-hpc-overview.html">1. HPC 개요</a></li>
+<li><a href="02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="03-gpgpu-parallel.html">3. GPGPU 및 병렬처리</a></li>
+<li><a href="04-cuda-intro.html">4. CUDA 개요</a></li>
+<li><a href="05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
+<li><a href="06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
+<li><a href="07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="08-execution-model.html">8. CUDA 실행 모델</a></li>
+<li><a href="09-matmul.html">9. CUDA 기반 행렬 곱셈</a></li>
+<li><a href="10-memory-hierarchy.html">10. CUDA 메모리 계층</a></li>
+<li><a href="11-shared-matmul.html">11. 공유 메모리 기반 행렬 곱셈</a></li>
+<li><a href="12-memory-access.html">12. 메모리 접근 성능 최적화</a></li>
+<li><a href="13-sync-stream.html">13. 동기화와 동시 실행</a></li>
+<li><a href="14-cublas.html" class="active">14. cuBLAS 기반 행렬 곱셈</a></li>
+<li><a href="98-code.html">코드 모음</a></li>
+<li><a href="99-cheatsheet.html">CUDA 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../isw/index.html">지능형 소프트웨어</a>
+<ul>
+<li><a href="../isw/00-math-basics.html">0. 수학·용어 기초 (먼저 읽기)</a></li>
+<li><a href="../isw/00-glossary.html">📖 쉬운 용어사전 (173개)</a></li>
+<li><a href="../isw/01-course-overview.html">1. 과목 개요와 AI Agent 역사</a></li>
+<li><a href="../isw/02-embedding.html">2. 자연어 임베딩</a></li>
+<li><a href="../isw/03-transformer.html">3. Seq2Seq와 Transformer</a></li>
+<li><a href="../isw/04-llm-gpt.html">4. LLM과 GPT 시리즈</a></li>
+<li><a href="../isw/05-adaptation-tuning.html">5. Adaptation Tuning</a></li>
+<li><a href="../isw/06-prompt-engineering.html">6. Prompt Engineering</a></li>
+<li><a href="../isw/07-ai-agent.html">7. AI Agent의 개념과 분류</a></li>
+<li><a href="../isw/08-react-tool.html">8. ReAct와 Tool Use</a></li>
+<li><a href="../isw/09-agent-structure.html">9. LLM 기반 Agent의 구조</a></li>
+<li><a href="../isw/10-agent-practice.html">10. Agent의 실제 활용</a></li>
+<li><a href="../isw/11-cognitive-architecture.html">11. Cognitive Architecture와 CoALA</a></li>
+<li><a href="../isw/12-agent-architectures.html">12. AI Agent 아키텍처 분류</a></li>
+<li><a href="../isw/97-compare.html">헷갈리는 개념 총정리</a></li>
+<li><a href="../isw/98-exam-questions.html">예상 문제 (객관식·빈칸·서술 166문항)</a></li>
+<li><a href="../isw/99-cheatsheet.html">핵심 암기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../deep/index.html">심층학습</a>
+<ul>
+<li><a href="../deep/00-basics.html">0. 수학·기호부터 아주 쉽게</a></li>
+<li><a href="../deep/01-learning.html">1. AI·데이터·머신러닝의 기본</a></li>
+<li><a href="../deep/02-neural-network.html">2. 신경망과 행렬 계산</a></li>
+<li><a href="../deep/03-training.html">3. 손실 함수와 학습 방법</a></li>
+<li><a href="../deep/04-backprop.html">4. 오류 역전파를 한 줄씩</a></li>
+<li><a href="../deep/05-seq2seq-attention.html">5. Seq2Seq와 Attention</a></li>
+<li><a href="../deep/06-self-attention.html">6. Self-Attention과 Multi-head</a></li>
+<li><a href="../deep/07-transformer.html">7. Transformer 구조와 마스킹</a></li>
+<li><a href="../deep/97-compare.html">헷갈리는 개념과 함정 선지</a></li>
+<li><a href="../deep/98-exam.html">모의시험 (객관식 15·서술형 2)</a></li>
+<li><a href="../deep/99-cheatsheet.html">시험 직전 핵심 암기</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../lang/index.html">언어와 사회</a>
+<ul>
+<li><a href="../lang/01-sociolinguistics.html">1. 사회언어학과 지금 시대의 대화</a></li>
+<li><a href="../lang/02-language-user.html">2. 언어 능력과 세대</a></li>
+<li><a href="../lang/03-language-instinct.html">3. 언어 본능 vs 언어 게임</a></li>
+<li><a href="../lang/04-social-change.html">4. 사회변화와 언어변화</a></li>
+<li><a href="../lang/05-language-culture.html">5. 언어와 문화, 언어와 사고</a></li>
+<li><a href="../lang/99-cheatsheet.html">핵심 암기 치트시트 + 연습문제</a></li>
+</ul>
+</div>
+</nav></aside>
+  <main id="main" class="content">
+<h1 id="14-cublas-기반-행렬-곱셈">14. cuBLAS 기반 행렬 곱셈<a class="headerlink" href="#14-cublas-기반-행렬-곱셈" title="Permanent link">#</a></h1>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p><strong>15주차(기말 범위)</strong>. 행렬곱을 직접 짜지 않고 <strong>라이브러리</strong>로 계산한다. 목차: ① BLAS (CPU) ② cuBLAS (GPU) ③ CuPy (Python). 핵심은 <strong>gemm 인자</strong>와 <strong>cuBLAS의 column-major 문제 → <code>C = BA</code> 트릭</strong>.</p>
+</div>
+<h2 id="blas와-lapack">BLAS와 LAPACK<a class="headerlink" href="#blas와-lapack" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>라이브러리</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BLAS</strong> (Basic Linear Algebra Subprograms)</td>
+<td><strong>가장 기본적인</strong> 선형대수 연산 라이브러리</td>
+</tr>
+<tr>
+<td><strong>LAPACK</strong> (Linear Algebra PACKage)</td>
+<td><strong>BLAS를 기반으로</strong> 역행렬, 선형방정식의 해, 고유값, 특이값 분해 등 <strong>더 복잡한</strong> 연산 제공</td>
+</tr>
+</tbody>
+</table>
+<p>BLAS 연산 종류:</p>
+<table>
+<thead>
+<tr>
+<th>종류</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vector-vector</td>
+<td>벡터 내적 <code>cblas_sdot</code>, <code>cblas_ddot</code></td>
+</tr>
+<tr>
+<td>matrix-vector</td>
+<td>행렬×벡터 <code>cblas_sgemv</code>, <code>cblas_dgemv</code></td>
+</tr>
+<tr>
+<td>matrix-matrix</td>
+<td>행렬×행렬 <code>cblas_sgemm</code>, <code>cblas_dgemm</code></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<ul>
+<li>CPU: <strong>OpenBLAS</strong> 또는 <strong>Intel MKL</strong> / CUDA: <strong>cuBLAS</strong></li>
+<li>내부적으로 CPU·GPU의 <strong>멀티코어를 이용한 멀티스레딩</strong>으로 연산 → 빠르다</li>
+<li>함수 이름: <strong>s</strong> = float (single), <strong>d</strong> = double / <strong>gemm</strong> = <strong>ge</strong>neral <strong>m</strong>atrix-<strong>m</strong>atrix 곱</li>
+</ul>
+</div>
+<hr />
+<h2 id="gemm-연산">gemm 연산<a class="headerlink" href="#gemm-연산" title="Permanent link">#</a></h2>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<div class="codehilite"><pre><span></span><code>C = alpha * op(A) * op(B) + beta * C
+</code></pre></div>
+
+<ul>
+<li>op(A): <strong>A</strong> (<code>CblasNoTrans</code> / <code>CUBLAS_OP_N</code>) 또는 <strong>Aᵀ</strong> (<code>CblasTrans</code> / <code>CUBLAS_OP_T</code>)</li>
+<li>크기: op(A)는 <strong>M×K</strong>, op(B)는 <strong>K×N</strong>, C는 <strong>M×N</strong></li>
+<li>그냥 <code>C = AB</code> 를 원하면 <strong>alpha = 1, beta = 0</strong></li>
+</ul>
+</div>
+<p><strong>Transpose</strong>: 행과 열을 바꾼다. A가 m×n 이면 Aᵀ는 <strong>n×m</strong>.</p>
+<div class="codehilite"><pre><span></span><code>A = [a b c]      Aᵀ = [a d]
+    [d e f]           [b e]
+                      [c f]
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>자료형</th>
+<th>정밀도</th>
+<th>유효 자리수</th>
+<th>크기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>float</td>
+<td>single-precision (단정도)</td>
+<td><strong>7</strong></td>
+<td>4 B</td>
+</tr>
+<tr>
+<td>double</td>
+<td>double-precision (배정도)</td>
+<td><strong>15</strong></td>
+<td>8 B</td>
+</tr>
+</tbody>
+</table>
+<p>예: <code>float r4 = 0.1234567891011121314</code> → 실제로는 <code>0.1234568e+0</code>, <code>double r8</code> → <code>0.123456789101112e+0</code> (마지막 자리 반올림)</p>
+<hr />
+<h2 id="cblas-dgemm-함수">cblas_dgemm 함수<a class="headerlink" href="#cblas-dgemm-함수" title="Permanent link">#</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="n">cblas_dgemm</span><span class="p">(</span><span class="n">CBLAS_LAYOUT</span><span class="w"> </span><span class="n">layout</span><span class="p">,</span>
+<span class="w">                 </span><span class="n">CBLAS_TRANSPOSE</span><span class="w"> </span><span class="n">TransA</span><span class="p">,</span><span class="w"> </span><span class="n">CBLAS_TRANSPOSE</span><span class="w"> </span><span class="n">TransB</span><span class="p">,</span>
+<span class="w">                 </span><span class="k">const</span><span class="w"> </span><span class="n">CBLAS_INT</span><span class="w"> </span><span class="n">M</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">CBLAS_INT</span><span class="w"> </span><span class="n">N</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">CBLAS_INT</span><span class="w"> </span><span class="n">K</span><span class="p">,</span>
+<span class="w">                 </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">alpha</span><span class="p">,</span>
+<span class="w">                 </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">CBLAS_INT</span><span class="w"> </span><span class="n">lda</span><span class="p">,</span>
+<span class="w">                 </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">CBLAS_INT</span><span class="w"> </span><span class="n">ldb</span><span class="p">,</span>
+<span class="w">                 </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="n">beta</span><span class="p">,</span>
+<span class="w">                 </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">CBLAS_INT</span><span class="w"> </span><span class="n">ldc</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>cblas_sgemm</code> 은 <code>double</code> 자리가 모두 <code>float</code> 인 것만 다르다.</p>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<table>
+<thead>
+<tr>
+<th>인자</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>layout</code></td>
+<td><strong><code>CblasRowMajor</code></strong> (C/C++, Java, Python) / <code>CblasColMajor</code> (Fortran)</td>
+</tr>
+<tr>
+<td><code>TransA</code>, <code>TransB</code></td>
+<td><code>CblasNoTrans</code> (op(A)=A) / <code>CblasTrans</code> (op(A)=Aᵀ)</td>
+</tr>
+<tr>
+<td><code>M</code></td>
+<td>op(A) 또는 <strong>C의 행(row) 수</strong></td>
+</tr>
+<tr>
+<td><code>N</code></td>
+<td>op(B) 또는 <strong>C의 열(column) 수</strong></td>
+</tr>
+<tr>
+<td><code>K</code></td>
+<td>op(A)의 <strong>열</strong> 수 = op(B)의 <strong>행</strong> 수</td>
+</tr>
+<tr>
+<td><code>alpha</code>, <code>beta</code></td>
+<td>스칼라 값 (<strong>값으로</strong> 전달)</td>
+</tr>
+<tr>
+<td><code>lda</code>, <code>ldb</code>, <code>ldc</code></td>
+<td><strong>leading dimension</strong> = 행렬 A, B, C의 <strong>열(column) 수</strong> (row-major 기준)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>lec12_01 호출</strong>: A(m×k), B(k×n), C(m×n) 이므로 lda = <strong>k</strong>, ldb = <strong>n</strong>, ldc = <strong>n</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">cblas_dgemm</span><span class="p">(</span><span class="n">CblasRowMajor</span><span class="p">,</span><span class="w"> </span><span class="n">CblasNoTrans</span><span class="p">,</span><span class="w"> </span><span class="n">CblasNoTrans</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">beta</span><span class="p">,</span><span class="w"> </span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+</code></pre></div>
+
+</div>
+<h3 id="row-major-vs-column-major">Row-major vs Column-major<a class="headerlink" href="#row-major-vs-column-major" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>언어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Row-major (행 우선)</td>
+<td>C / C++ / Objective-C</td>
+</tr>
+<tr>
+<td>Column-major (열 우선)</td>
+<td><strong>Fortran, MATLAB, R</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>같은 메모리</strong> <code>A = {1,2,3,4,5,6}</code> 이라도 읽는 방식에 따라 다른 행렬이 된다.</p>
+<div class="codehilite"><pre><span></span><code>Row-major로 읽으면 (2×3)      Column-major로 읽으면 (3×2)
+[1 2 3]                       [1 4]
+[4 5 6]                       [2 5]
+                              [3 6]
+</code></pre></div>
+
+<hr />
+<h2 id="lec12-01-cblasc-blas로-행렬곱">lec12_01_cblas.c — BLAS로 행렬곱<a class="headerlink" href="#lec12-01-cblasc-blas로-행렬곱" title="Permanent link">#</a></h2>
+<p>lec07_01의 CPU 행렬곱을 for문과 <strong>BLAS</strong> 두 가지로 계산해서 시간을 비교한다. 1024×1024 <strong>double</strong> 행렬.</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;time.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;math.h&gt;</span>
+<span class="cp">#if defined(__INTEL_LLVM_COMPILER)</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;mkl.h&gt;</span><span class="w">          </span><span class="c1">// Intel 컴파일러 → MKL</span>
+<span class="cp">#elif defined(__GNUC__)</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cblas.h&gt;</span><span class="w">        </span><span class="c1">// GNU 컴파일러 → OpenBLAS</span>
+<span class="cp">#endif</span>
+
+<span class="kt">double</span><span class="w"> </span><span class="nf">elapsed_time</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">timespec</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">timespec</span><span class="w"> </span><span class="n">end</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">((</span><span class="n">end</span><span class="p">.</span><span class="n">tv_sec</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">.</span><span class="n">tv_sec</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">end</span><span class="p">.</span><span class="n">tv_nsec</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">.</span><span class="n">tv_nsec</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1.0e-9</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sizeA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sizeB</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sizeC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">hC</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0f</span><span class="p">,</span><span class="w"> </span><span class="n">beta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">timespec</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">end</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// memory allocation on host</span>
+<span class="w">    </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">malloc</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeA</span><span class="p">);</span>
+<span class="w">    </span><span class="n">B</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">malloc</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeB</span><span class="p">);</span>
+<span class="w">    </span><span class="n">C</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">malloc</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">malloc</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// initialize</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeA</span><span class="p">);</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeB</span><span class="p">);</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">hC</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// set data</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sizeA</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">((</span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">100.0</span><span class="p">));</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sizeB</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">((</span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">100.0</span><span class="p">));</span>
+
+<span class="w">    </span><span class="c1">// 1. Using for</span>
+<span class="w">    </span><span class="n">clock_gettime</span><span class="p">(</span><span class="n">CLOCK_MONOTONIC</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">start</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">m</span><span class="p">;</span><span class="w"> </span><span class="n">row</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">col</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">k</span><span class="p">;</span><span class="w"> </span><span class="n">offset</span><span class="o">++</span><span class="p">)</span>
+<span class="w">                </span><span class="n">hC</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">B</span><span class="p">[</span><span class="n">offset</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">];</span>
+<span class="w">    </span><span class="n">clock_gettime</span><span class="p">(</span><span class="n">CLOCK_MONOTONIC</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">end</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Computation on host (CPU for): %.6f ms</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">elapsed_time</span><span class="p">(</span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">end</span><span class="p">)</span><span class="o">*</span><span class="mf">1000.0</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// 2. Using cblas</span>
+<span class="w">    </span><span class="n">clock_gettime</span><span class="p">(</span><span class="n">CLOCK_MONOTONIC</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">start</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cblas_dgemm</span><span class="p">(</span><span class="n">CblasRowMajor</span><span class="p">,</span><span class="w"> </span><span class="n">CblasNoTrans</span><span class="p">,</span><span class="w"> </span><span class="n">CblasNoTrans</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">beta</span><span class="p">,</span><span class="w"> </span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+<span class="w">    </span><span class="n">clock_gettime</span><span class="p">(</span><span class="n">CLOCK_MONOTONIC</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">end</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Computation on host (CPU cblas): %.6f ms</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">elapsed_time</span><span class="p">(</span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">end</span><span class="p">)</span><span class="o">*</span><span class="mf">1000.0</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">free</span><span class="p">(</span><span class="n">A</span><span class="p">);</span>
+<span class="w">    </span><span class="n">free</span><span class="p">(</span><span class="n">B</span><span class="p">);</span>
+<span class="w">    </span><span class="n">free</span><span class="p">(</span><span class="n">C</span><span class="p">);</span>
+<span class="w">    </span><span class="n">free</span><span class="p">(</span><span class="n">hC</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<ul>
+<li>시간 측정: <code>clock_gettime(CLOCK_MONOTONIC, &amp;ts)</code> → <code>elapsed_time()</code> 은 <strong>초</strong> 단위 → <code>*1000.0</code> 해서 ms</li>
+</ul>
+<h3 id="gnu-컴파일러-openblas">GNU 컴파일러 + OpenBLAS<a class="headerlink" href="#gnu-컴파일러-openblas" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>module<span class="w"> </span>purge
+module<span class="w"> </span>load<span class="w"> </span>gnu15<span class="w"> </span>openblas
+gcc<span class="w"> </span>-o<span class="w"> </span>lec12_01<span class="w"> </span>lec12_01_cblas.c<span class="w"> </span>-O3<span class="w"> </span>-mfma<span class="w"> </span>-I<span class="nv">$OPENBLAS_INC</span><span class="w"> </span>-L<span class="nv">$OPENBLAS_LIB</span><span class="w"> </span>-lopenblas
+
+<span class="nb">export</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">8</span><span class="w">      </span><span class="c1"># BLAS 내부 멀티스레딩 스레드 수</span>
+sbatch<span class="w"> </span>job_gpu.sh
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>Computation on host (CPU for): 959.970919 ms
+Computation on host (CPU cblas): 5.858014 ms
+</code></pre></div>
+
+<h3 id="intel-컴파일러-mkl">Intel 컴파일러 + MKL<a class="headerlink" href="#intel-컴파일러-mkl" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>module<span class="w"> </span>purge
+module<span class="w"> </span>load<span class="w"> </span>intel
+<span class="nb">source</span><span class="w"> </span>/opt/intel/oneapi/setvars.sh<span class="w"> </span>--force
+icx<span class="w"> </span>-o<span class="w"> </span>lec12_01<span class="w"> </span>lec12_01_cblas.c<span class="w"> </span>-qmkl<span class="w"> </span>-xCORE-AVX512
+
+<span class="nb">export</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">8</span>
+sbatch<span class="w"> </span>job_gpu.sh
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>Computation on host (CPU for): 72.452396 ms
+Computation on host (CPU cblas): 25.275128 ms
+</code></pre></div>
+
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<table>
+<thead>
+<tr>
+<th>행렬곱 구현</th>
+<th>GNU + OpenBLAS</th>
+<th>Intel + MKL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>for문 (ms)</td>
+<td>959.970919</td>
+<td>72.452396</td>
+</tr>
+<tr>
+<td>BLAS (ms)</td>
+<td><strong>5.858014</strong></td>
+<td>25.275128</td>
+</tr>
+<tr>
+<td>개선</td>
+<td><strong>약 163배</strong></td>
+<td><strong>약 2.86배</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>BLAS는 내부적으로 <strong>CPU 멀티코어 멀티스레딩</strong>으로 연산 → 빠름</li>
+<li><strong>행렬 크기가 클수록</strong> 실행 시간 감소 효과가 더 크다</li>
+</ul>
+</div>
+<hr />
+<h2 id="cublas-기본-구조">cuBLAS 기본 구조<a class="headerlink" href="#cublas-기본-구조" title="Permanent link">#</a></h2>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cublas_v2.h&gt;</span>
+
+<span class="n">cublasHandle_t</span><span class="w"> </span><span class="n">handle</span><span class="p">;</span><span class="w">      </span><span class="c1">// 핸들 변수 선언</span>
+<span class="n">cublasCreate</span><span class="p">(</span><span class="o">&amp;</span><span class="n">handle</span><span class="p">);</span><span class="w">      </span><span class="c1">// cuBLAS 컨텍스트 초기화 및 핸들 생성</span>
+<span class="n">cublasDgemm</span><span class="p">(</span><span class="n">handle</span><span class="p">,</span><span class="w"> </span><span class="err">…</span><span class="p">);</span><span class="w">     </span><span class="c1">// cuBLAS 함수 사용</span>
+<span class="n">cublasDestroy</span><span class="p">(</span><span class="n">handle</span><span class="p">);</span><span class="w">      </span><span class="c1">// cuBLAS 리소스 해제</span>
+</code></pre></div>
+
+<p>컴파일 시 <strong><code>-lcublas</code></strong> 필요.</p>
+</div>
+<h2 id="cublasdgemm-함수">cublasDgemm 함수<a class="headerlink" href="#cublasdgemm-함수" title="Permanent link">#</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="n">cublasStatus_t</span><span class="w"> </span><span class="n">cublasDgemm</span><span class="p">(</span><span class="n">cublasHandle_t</span><span class="w"> </span><span class="n">handle</span><span class="p">,</span>
+<span class="w">                           </span><span class="n">cublasOperation_t</span><span class="w"> </span><span class="n">transa</span><span class="p">,</span><span class="w"> </span><span class="n">cublasOperation_t</span><span class="w"> </span><span class="n">transb</span><span class="p">,</span>
+<span class="w">                           </span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">,</span>
+<span class="w">                           </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">alpha</span><span class="p">,</span>
+<span class="w">                           </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">lda</span><span class="p">,</span>
+<span class="w">                           </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ldb</span><span class="p">,</span>
+<span class="w">                           </span><span class="k">const</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">beta</span><span class="p">,</span>
+<span class="w">                           </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">ldc</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>cublasSgemm</code> 은 float 버전.</p>
+<table>
+<thead>
+<tr>
+<th>인자</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>handle</code></td>
+<td>cuBLAS 핸들</td>
+</tr>
+<tr>
+<td><code>transa</code>, <code>transb</code></td>
+<td><code>CUBLAS_OP_N</code> (op(A)=A) / <code>CUBLAS_OP_T</code> (op(A)=Aᵀ)</td>
+</tr>
+<tr>
+<td><code>m</code>, <code>n</code>, <code>k</code></td>
+<td>cblas와 동일 (C의 행 수, C의 열 수, 공통 차원)</td>
+</tr>
+<tr>
+<td><code>alpha</code>, <code>beta</code></td>
+<td>스칼라 값의 <strong>포인터</strong> (<code>&amp;alpha</code>)</td>
+</tr>
+<tr>
+<td><code>A</code>, <code>B</code>, <code>C</code></td>
+<td><strong>디바이스 메모리</strong> 포인터 (<code>dA</code>, <code>dB</code>, <code>dC</code>)</td>
+</tr>
+<tr>
+<td><code>lda</code>, <code>ldb</code>, <code>ldc</code></td>
+<td>leading dimension</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p><strong>cblas_dgemm vs cublasDgemm 차이</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>cblas_dgemm</th>
+<th>cublasDgemm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>첫 인자</td>
+<td><code>layout</code> (RowMajor 선택 가능)</td>
+<td><code>handle</code> (<strong>layout 인자 없음, 항상 column-major</strong>)</td>
+</tr>
+<tr>
+<td>transpose</td>
+<td><code>CblasNoTrans</code> / <code>CblasTrans</code></td>
+<td><code>CUBLAS_OP_N</code> / <code>CUBLAS_OP_T</code></td>
+</tr>
+<tr>
+<td>alpha, beta</td>
+<td><strong>값</strong></td>
+<td><strong>포인터</strong></td>
+</tr>
+<tr>
+<td>행렬</td>
+<td>호스트 메모리</td>
+<td><strong>디바이스 메모리</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>슬라이드의 cublasDgemm 인자 표는 lda를 "행렬 A의 <strong>열(row)</strong> 수"라고 적어 놓았다 (열/row 혼용). column-major인 cuBLAS 기준으로는 leading dimension = <strong>행(row) 수</strong>이고, 이걸 C의 row-major 행렬로 보면 <strong>열 수</strong>와 같은 값이 된다. 실제 호출에서는 아래처럼 row-major 행렬의 <strong>열 수</strong>를 넣는다.</p>
+</div>
+<hr />
+<h2 id="cublas의-column-major-문제">cuBLAS의 column-major 문제<a class="headerlink" href="#cublas의-column-major-문제" title="Permanent link">#</a></h2>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>cuBLAS 함수는 <strong>Fortran (column-major)</strong> 기반으로 작성되어 있다.
+→ C 언어(row-major)로 작성한 행렬 <strong>A (m×k)</strong> 를 cuBLAS가 읽으면 <strong>자동으로 전치된 Aᵀ (k×m)</strong> 로 인식한다.</p>
+</div>
+<p>예: A = {1,2,3,4,5,6}, B = {1,…,12}, <strong>m = 2, n = 4, k = 3</strong></p>
+<p><strong>C 언어에서 C = AB</strong> (정답):</p>
+<div class="codehilite"><pre><span></span><code>          [1  2  3  4]
+[1 2 3] × [5  6  7  8]  =  [38 44  50  56]
+[4 5 6]   [9 10 11 12]     [83 98 113 128]
+ A(2×3)     B(3×4)            C(2×4)
+
+메모리: C = {38, 44, 50, 56, 83, 98, 113, 128}
+</code></pre></div>
+
+<p><strong>cuBLAS에서 그대로 C = AB</strong> → A는 (3×2), B는 (4×3) 로 인식됨 → (3×2)×(4×3) <strong>계산 불가능</strong> (차원이 맞지 않음)</p>
+<h3 id="해결-c-ba-로-계산">해결: C = BA 로 계산<a class="headerlink" href="#해결-c-ba-로-계산" title="Permanent link">#</a></h3>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong>Cᵀ = (AB)ᵀ = BᵀAᵀ</strong></p>
+<p>cuBLAS 안에서 A, B는 이미 Aᵀ, Bᵀ로 보인다. 그러므로 cuBLAS에게 <strong>B × A</strong> 를 시키면 cuBLAS는 <strong>BᵀAᵀ = (AB)ᵀ = Cᵀ</strong> 를 column-major로 저장한다.
+→ column-major로 저장된 Cᵀ 는 메모리상 <strong>row-major의 C와 똑같다</strong>.</p>
+<div class="codehilite"><pre><span></span><code>cuBLAS 내부:  Bᵀ(4×3) × Aᵀ(3×2) = Cᵀ(4×2)
+
+[1 5  9]             [38  83]
+[2 6 10]   [1 4]     [44  98]
+[3 7 11] × [2 5]  =  [50 113]
+[4 8 12]   [3 6]     [56 128]
+
+column-major 메모리: {38, 44, 50, 56, 83, 98, 113, 128}  ← C 언어의 C와 동일!
+</code></pre></div>
+
+<p><strong>호출: A와 B 자리를 바꾸고, m과 n 자리를 바꾼다.</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="n">cublasDgemm</span><span class="p">(</span><span class="n">handle</span><span class="p">,</span><span class="w"> </span><span class="n">CUBLAS_OP_N</span><span class="p">,</span><span class="w"> </span><span class="n">CUBLAS_OP_N</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">beta</span><span class="p">,</span><span class="w"> </span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+<span class="c1">//                                            ↑  ↑            ↑      ↑</span>
+<span class="c1">//                                          m↔n 교환        B 먼저  A 나중</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>자리</th>
+<th>값</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>m 자리</td>
+<td><strong>n</strong></td>
+<td>Cᵀ의 행 수</td>
+</tr>
+<tr>
+<td>n 자리</td>
+<td><strong>m</strong></td>
+<td>Cᵀ의 열 수</td>
+</tr>
+<tr>
+<td>k</td>
+<td>k</td>
+<td>공통 차원</td>
+</tr>
+<tr>
+<td>A 자리, lda</td>
+<td><strong>dB, n</strong></td>
+<td>B의 leading dimension = n</td>
+</tr>
+<tr>
+<td>B 자리, ldb</td>
+<td><strong>dA, k</strong></td>
+<td>A의 leading dimension = k</td>
+</tr>
+<tr>
+<td>ldc</td>
+<td><strong>n</strong></td>
+<td>C의 leading dimension = n</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr />
+<h2 id="lec12-01-cublascu-cuda-kernel-vs-cublas">lec12_01_cublas.cu — CUDA kernel vs cuBLAS<a class="headerlink" href="#lec12-01-cublascu-cuda-kernel-vs-cublas" title="Permanent link">#</a></h2>
+<p>같은 행렬곱을 ① CPU for ② <strong>직접 짠 CUDA 커널</strong> (lec07_01의 double 버전) ③ <strong>cuBLAS</strong> 로 계산해서 비교한다. 시간은 <a href="13-sync-stream.html">13강</a>의 <strong>CUDA 이벤트</strong>로 측정.</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cuda_runtime.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cublas_v2.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;time.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;cblas.h&gt;</span>
+
+<span class="cp">#define BLOCK_SIZE 16</span>
+
+<span class="kt">double</span><span class="w"> </span><span class="nf">elapsed_time</span><span class="p">(</span><span class="k">struct</span><span class="w"> </span><span class="nc">timespec</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">timespec</span><span class="w"> </span><span class="n">end</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="p">((</span><span class="n">end</span><span class="p">.</span><span class="n">tv_sec</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">.</span><span class="n">tv_sec</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">end</span><span class="p">.</span><span class="n">tv_nsec</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">.</span><span class="n">tv_nsec</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mf">1.0e-9</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">matMul</span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">col</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">C</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">k</span><span class="p">;</span><span class="w"> </span><span class="n">offset</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">C</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">B</span><span class="p">[</span><span class="n">offset</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">];</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="n">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1024</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sizeA</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sizeB</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">sizeC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">result</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">hC</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="o">*</span><span class="n">dCT</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0f</span><span class="p">,</span><span class="w"> </span><span class="n">beta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">time</span><span class="p">;</span>
+<span class="w">    </span><span class="k">struct</span><span class="w"> </span><span class="nc">timespec</span><span class="w"> </span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">end</span><span class="p">;</span>
+<span class="w">    </span><span class="n">cudaEvent_t</span><span class="w"> </span><span class="n">start_ss</span><span class="p">,</span><span class="w"> </span><span class="n">stop_ss</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// memory allocation / initialize / set data (lec12_01_cblas.c와 동일)</span>
+<span class="w">    </span><span class="n">A</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">malloc</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeA</span><span class="p">);</span>
+<span class="w">    </span><span class="n">B</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">malloc</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeB</span><span class="p">);</span>
+<span class="w">    </span><span class="n">C</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">malloc</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">hC</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="kt">double</span><span class="w"> </span><span class="o">*</span><span class="p">)</span><span class="n">malloc</span><span class="p">(</span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeA</span><span class="p">);</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeB</span><span class="p">);</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">memset</span><span class="p">(</span><span class="n">hC</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sizeA</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="n">A</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">((</span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">100.0</span><span class="p">));</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">sizeB</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="n">B</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">((</span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">((</span><span class="n">rand</span><span class="p">()</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">100</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">100.0</span><span class="p">));</span>
+
+<span class="w">    </span><span class="c1">//----------------------------------------------</span>
+<span class="w">    </span><span class="c1">// 1. CPU (GNU for)</span>
+<span class="w">    </span><span class="c1">//----------------------------------------------</span>
+<span class="w">    </span><span class="n">clock_gettime</span><span class="p">(</span><span class="n">CLOCK_MONOTONIC</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">start</span><span class="p">);</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">m</span><span class="p">;</span><span class="w"> </span><span class="n">row</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">;</span><span class="w"> </span><span class="n">col</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">k</span><span class="p">;</span><span class="w"> </span><span class="n">offset</span><span class="o">++</span><span class="p">)</span>
+<span class="w">                </span><span class="n">hC</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">B</span><span class="p">[</span><span class="n">offset</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">];</span>
+<span class="w">    </span><span class="n">clock_gettime</span><span class="p">(</span><span class="n">CLOCK_MONOTONIC</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">end</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"Computation on host (CPU for): %.6f ms</span><span class="se">\n\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">elapsed_time</span><span class="p">(</span><span class="n">start</span><span class="p">,</span><span class="w"> </span><span class="n">end</span><span class="p">)</span><span class="o">*</span><span class="mf">1000.0</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">//----------------------------------------------</span>
+<span class="w">    </span><span class="c1">// 2. GPU</span>
+<span class="w">    </span><span class="c1">//----------------------------------------------</span>
+<span class="w">    </span><span class="n">cudaMalloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeA</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaMalloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeB</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaMalloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaMalloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">dCT</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaMemset</span><span class="p">(</span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeA</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaMemset</span><span class="p">(</span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeB</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaMemset</span><span class="p">(</span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaMemset</span><span class="p">(</span><span class="n">dCT</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">//----------------------------------------------</span>
+<span class="w">    </span><span class="c1">// 2-1. CUDA kernel</span>
+<span class="w">    </span><span class="c1">//----------------------------------------------</span>
+<span class="w">    </span><span class="n">cudaEventCreate</span><span class="p">(</span><span class="o">&amp;</span><span class="n">start_ss</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaEventCreate</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stop_ss</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaEventRecord</span><span class="p">(</span><span class="n">start_ss</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">cudaMemcpy</span><span class="p">(</span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeA</span><span class="p">,</span><span class="w"> </span><span class="n">cudaMemcpyHostToDevice</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaMemcpy</span><span class="p">(</span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeB</span><span class="p">,</span><span class="w"> </span><span class="n">cudaMemcpyHostToDevice</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">dim3</span><span class="w"> </span><span class="nf">dimBlock</span><span class="p">(</span><span class="n">BLOCK_SIZE</span><span class="p">,</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="n">dim3</span><span class="w"> </span><span class="n">dimGrid</span><span class="p">(</span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">n</span><span class="o">/</span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">dimBlock</span><span class="p">.</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">m</span><span class="o">/</span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">dimBlock</span><span class="p">.</span><span class="n">y</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="w">    </span><span class="n">matMul</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="n">dimGrid</span><span class="p">,</span><span class="w"> </span><span class="n">dimBlock</span><span class="o">&gt;&gt;&gt;</span><span class="w"> </span><span class="p">(</span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">cudaMemcpy</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">,</span><span class="w"> </span><span class="n">cudaMemcpyDeviceToHost</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">cudaEventRecord</span><span class="p">(</span><span class="n">stop_ss</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaDeviceSynchronize</span><span class="p">();</span>
+<span class="w">    </span><span class="n">cudaEventElapsedTime</span><span class="p">(</span><span class="o">&amp;</span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="n">start_ss</span><span class="p">,</span><span class="w"> </span><span class="n">stop_ss</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"CUDA kernel: %f ms</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">time</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaEventDestroy</span><span class="p">(</span><span class="n">start_ss</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaEventDestroy</span><span class="p">(</span><span class="n">stop_ss</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">memcmp</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">hC</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"The matrix multiplication on the device (CUDA kernel) is the same as the host (CPU)</span><span class="se">\n\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">else</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"The matrix multiplication on the device (CUDA kernel) is not the same as the host (CPU)</span><span class="se">\n\n</span><span class="s">"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">//----------------------------------------------</span>
+<span class="w">    </span><span class="c1">// 2-2. CUDA cublas</span>
+<span class="w">    </span><span class="c1">//----------------------------------------------</span>
+<span class="w">    </span><span class="n">cublasHandle_t</span><span class="w"> </span><span class="n">handle</span><span class="p">;</span>
+<span class="w">    </span><span class="n">cublasCreate</span><span class="p">(</span><span class="o">&amp;</span><span class="n">handle</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">cudaEventCreate</span><span class="p">(</span><span class="o">&amp;</span><span class="n">start_ss</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaEventCreate</span><span class="p">(</span><span class="o">&amp;</span><span class="n">stop_ss</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaEventRecord</span><span class="p">(</span><span class="n">start_ss</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">cudaMemcpy</span><span class="p">(</span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeA</span><span class="p">,</span><span class="w"> </span><span class="n">cudaMemcpyHostToDevice</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaMemcpy</span><span class="p">(</span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeB</span><span class="p">,</span><span class="w"> </span><span class="n">cudaMemcpyHostToDevice</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// C = alpha * A * B + beta * C  (column-major이므로 B, A 순서)</span>
+<span class="w">    </span><span class="n">cublasDgemm</span><span class="p">(</span><span class="n">handle</span><span class="p">,</span><span class="w"> </span><span class="n">CUBLAS_OP_N</span><span class="p">,</span><span class="w"> </span><span class="n">CUBLAS_OP_N</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">alpha</span><span class="p">,</span><span class="w"> </span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">beta</span><span class="p">,</span><span class="w"> </span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">cudaMemcpy</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">,</span><span class="w"> </span><span class="n">cudaMemcpyDeviceToHost</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">cudaEventRecord</span><span class="p">(</span><span class="n">stop_ss</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaDeviceSynchronize</span><span class="p">();</span>
+<span class="w">    </span><span class="n">cudaEventElapsedTime</span><span class="p">(</span><span class="o">&amp;</span><span class="n">time</span><span class="p">,</span><span class="w"> </span><span class="n">start_ss</span><span class="p">,</span><span class="w"> </span><span class="n">stop_ss</span><span class="p">);</span>
+<span class="w">    </span><span class="n">printf</span><span class="p">(</span><span class="s">"CUDA cuBLAS: %f ms</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">time</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaEventDestroy</span><span class="p">(</span><span class="n">start_ss</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaEventDestroy</span><span class="p">(</span><span class="n">stop_ss</span><span class="p">);</span>
+
+<span class="w">    </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">memcmp</span><span class="p">(</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="n">hC</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="kt">double</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">sizeC</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">result</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"The matrix multiplication on the device (CUDA cublas) is the same as the host (CPU)</span><span class="se">\n\n</span><span class="s">"</span><span class="p">);</span>
+<span class="w">    </span><span class="k">else</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"The matrix multiplication on the device (CUDA cublas) is not the same as the host (CPU)</span><span class="se">\n\n</span><span class="s">"</span><span class="p">);</span>
+
+<span class="w">    </span><span class="c1">// memory deallocation</span>
+<span class="w">    </span><span class="n">cublasDestroy</span><span class="p">(</span><span class="n">handle</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaFree</span><span class="p">(</span><span class="n">dA</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaFree</span><span class="p">(</span><span class="n">dB</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaFree</span><span class="p">(</span><span class="n">dC</span><span class="p">);</span>
+<span class="w">    </span><span class="n">cudaFree</span><span class="p">(</span><span class="n">dCT</span><span class="p">);</span>
+<span class="w">    </span><span class="n">free</span><span class="p">(</span><span class="n">A</span><span class="p">);</span>
+<span class="w">    </span><span class="n">free</span><span class="p">(</span><span class="n">B</span><span class="p">);</span>
+<span class="w">    </span><span class="n">free</span><span class="p">(</span><span class="n">C</span><span class="p">);</span>
+<span class="w">    </span><span class="n">free</span><span class="p">(</span><span class="n">hC</span><span class="p">);</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p><code>dCT</code> 는 할당만 하고 쓰이지 않는다 (C의 전치를 따로 받으려다 <code>C = BA</code> 트릭으로 필요 없어진 흔적으로 보면 된다).</p>
+</div>
+<div class="codehilite"><pre><span></span><code>module<span class="w"> </span>purge
+module<span class="w"> </span>load<span class="w"> </span>gnu15<span class="w"> </span>openblas<span class="w"> </span>cuda<span class="w"> </span>nvhpc
+nvcc<span class="w"> </span>-o<span class="w"> </span>lec12_01<span class="w"> </span>lec12_01_cublas.cu<span class="w"> </span>-lcublas<span class="w"> </span>-Xcompiler<span class="w"> </span><span class="s2">"-O3 -mfma -I</span><span class="nv">$OPENBLAS_INC</span><span class="s2"> -L</span><span class="nv">$OPENBLAS_LIB</span><span class="s2"> -lopenblas"</span>
+sbatch<span class="w"> </span>job_gpu.sh
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>CPU for: 1041.874000 ms
+CUDA kernel: 12.693056 ms
+The matrix multiplication on the device (CUDA kernel) is the same as the host (CPU)
+CUDA cuBLAS: 34.429729 ms
+The matrix multiplication on the device (CUDA cublas) is the same as the host (CPU)
+</code></pre></div>
+
+<ul>
+<li><code>-lcublas</code> : cuBLAS 링크 / <code>-Xcompiler "..."</code> : 호스트 컴파일러(gcc)에 넘길 옵션</li>
+<li><strong>CUDA kernel이 cuBLAS보다 약 2.71배 빠름</strong> (같은 슬라이드 표 기준: kernel 13.157088 ms, cuBLAS 34.474464 ms)</li>
+<li><strong>cuBLAS의 오버헤드</strong> 때문에 행렬이 작을 때는 <strong>커널을 직접 구현하는 것이 나을 수도</strong> 있다</li>
+<li>double 연산이라 결과도 CPU와 <strong>same</strong></li>
+</ul>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>실행 로그의 <code>CPU for: ...</code> 는 코드의 printf(<code>Computation on host (CPU for): ...</code>)와 문구가 다르다. 슬라이드 캡처가 다른 버전에서 나온 것이니 숫자만 기억하면 된다.</p>
+</div>
+<hr />
+<h2 id="cupy">CuPy<a class="headerlink" href="#cupy" title="Permanent link">#</a></h2>
+<ul>
+<li>Python에서 NVIDIA GPU 가속 연산을 하는 <strong>오픈소스 라이브러리</strong></li>
+<li>내부적으로 CUDA 라이브러리(<strong>cuBLAS</strong>, cuRAND, cuSOLVER, cuSPARSE, cuFFT, cuDNN, NCCL 등)를 사용해서 <strong>NumPy와 비슷한 형태</strong>로 배열 연산</li>
+</ul>
+<h3 id="lec12-02-cupypy">lec12_02_cupy.py<a class="headerlink" href="#lec12-02-cupypy" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="c1"># -*- coding: utf-8 -*-</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">cupy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cp</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="n">N</span> <span class="o">=</span> <span class="mi">1024</span>
+
+<span class="c1"># 1. NumPy를 이용한 행렬곱</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">B</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">N</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">C</span> <span class="o">=</span> <span class="n">A</span> <span class="o">@</span> <span class="n">B</span>      <span class="c1"># CPU에서 BLAS (OpenMP 기반 multi-threading)</span>
+<span class="n">end</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Computation on device (numpy): </span><span class="si">{</span><span class="p">(</span><span class="n">end</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">)</span><span class="o">*</span><span class="mi">1000</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ms "</span><span class="p">)</span>
+
+<span class="c1"># 2. CuPy를 이용한 행렬곱</span>
+<span class="n">A</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">cp</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">B</span> <span class="o">=</span> <span class="n">cp</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">rand</span><span class="p">(</span><span class="n">N</span><span class="p">,</span> <span class="n">N</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">cp</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="n">C</span> <span class="o">=</span> <span class="n">A</span> <span class="o">@</span> <span class="n">B</span>      <span class="c1"># GPU에서 cuBLAS (CUDA 기반 multi-threading)</span>
+<span class="n">end</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">perf_counter</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Computation on device (cupy): </span><span class="si">{</span><span class="p">(</span><span class="n">end</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start</span><span class="p">)</span><span class="o">*</span><span class="mi">1000</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> ms "</span><span class="p">)</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>module<span class="w"> </span>purge
+module<span class="w"> </span>load<span class="w"> </span>cuda<span class="w"> </span>nvhpc-byo-compiler<span class="w"> </span>cupy
+sbatch<span class="w"> </span>job_gpu.sh<span class="w">      </span><span class="c1"># job 스크립트: python lec12_02_cupy.py &gt;&amp; lec12_02.log</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>Computation on GPU (NumPy): 8.959 ms
+Computation on GPU (CuPy): 38.078 ms
+</code></pre></div>
+
+<ul>
+<li><code>np</code> → <code>cp</code> 로 바꾸기만 하면 GPU에서 실행 (<code>A @ B</code> = 행렬곱)</li>
+<li>NumPy 결과는 <strong>BLAS 이용 (5.86 ms)</strong>, CuPy 결과는 <strong>CUDA cuBLAS (34.47 ms)</strong> 와 비슷 → 내부적으로 같은 라이브러리를 쓰기 때문</li>
+</ul>
+<hr />
+<h2 id="성능-비교-정리">성능 비교 정리<a class="headerlink" href="#성능-비교-정리" title="Permanent link">#</a></h2>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>1024×1024 <strong>double</strong> 행렬곱</p>
+<table>
+<thead>
+<tr>
+<th>구현</th>
+<th>사용</th>
+<th>시간 (ms)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU for</td>
+<td>GNU</td>
+<td>959.97 (lec12_01_cublas 실행 땐 1041.87)</td>
+</tr>
+<tr>
+<td>CPU for</td>
+<td>Intel</td>
+<td>72.45</td>
+</tr>
+<tr>
+<td><strong>BLAS</strong></td>
+<td>GNU + OpenBLAS</td>
+<td><strong>5.86</strong> (for 대비 약 163배)</td>
+</tr>
+<tr>
+<td>BLAS</td>
+<td>Intel + MKL</td>
+<td>25.28 (for 대비 약 2.86배)</td>
+</tr>
+<tr>
+<td><strong>CUDA kernel</strong> (직접 구현)</td>
+<td>nvcc</td>
+<td><strong>12.69</strong> (표: 13.16)</td>
+</tr>
+<tr>
+<td>cuBLAS</td>
+<td>nvcc <code>-lcublas</code></td>
+<td>34.43 (표: 34.47) → kernel이 약 2.71배 빠름</td>
+</tr>
+<tr>
+<td>NumPy <code>A @ B</code></td>
+<td>CPU BLAS</td>
+<td>8.96</td>
+</tr>
+<tr>
+<td>CuPy <code>A @ B</code></td>
+<td>GPU cuBLAS</td>
+<td>38.08</td>
+</tr>
+</tbody>
+</table>
+<p><strong>꼭 기억할 것</strong></p>
+<ol>
+<li>gemm: <code>C = alpha·op(A)·op(B) + beta·C</code>, 행렬곱만 하려면 alpha = 1, beta = 0</li>
+<li>cblas: <code>cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans, m, n, k, alpha, A, k, B, n, beta, C, n)</code></li>
+<li>cuBLAS는 <strong>column-major</strong> → <strong>Cᵀ = BᵀAᵀ</strong> 를 이용해 <strong>B, A 순서 + m, n 교환</strong>
+   <code>cublasDgemm(handle, CUBLAS_OP_N, CUBLAS_OP_N, n, m, k, &amp;alpha, dB, n, dA, k, &amp;beta, dC, n)</code></li>
+<li>cuBLAS 순서: <code>cublasCreate(&amp;handle)</code> → <code>cublasDgemm</code> → <code>cublasDestroy(handle)</code>, 컴파일 <code>-lcublas</code></li>
+<li>라이브러리가 항상 빠른 건 아니다: 작은 행렬에선 <strong>cuBLAS 오버헤드</strong> 때문에 직접 짠 커널이 더 빠를 수 있음</li>
+</ol>
+</div>
+  <footer class="page-footer"><code>content/hpc/14-cublas.md</code> 에서 생성됨</footer>
+  </main>
+  <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
+<ul>
+<li><a href="#blas와-lapack">BLAS와 LAPACK</a></li>
+<li><a href="#gemm-연산">gemm 연산</a></li>
+<li><a href="#cblas-dgemm-함수">cblas_dgemm 함수</a><ul>
+<li><a href="#row-major-vs-column-major">Row-major vs Column-major</a></li>
+</ul>
+</li>
+<li><a href="#lec12-01-cblasc-blas로-행렬곱">lec12_01_cblas.c — BLAS로 행렬곱</a><ul>
+<li><a href="#gnu-컴파일러-openblas">GNU 컴파일러 + OpenBLAS</a></li>
+<li><a href="#intel-컴파일러-mkl">Intel 컴파일러 + MKL</a></li>
+</ul>
+</li>
+<li><a href="#cublas-기본-구조">cuBLAS 기본 구조</a></li>
+<li><a href="#cublasdgemm-함수">cublasDgemm 함수</a></li>
+<li><a href="#cublas의-column-major-문제">cuBLAS의 column-major 문제</a><ul>
+<li><a href="#해결-c-ba-로-계산">해결: C = BA 로 계산</a></li>
+</ul>
+</li>
+<li><a href="#lec12-01-cublascu-cuda-kernel-vs-cublas">lec12_01_cublas.cu — CUDA kernel vs cuBLAS</a></li>
+<li><a href="#cupy">CuPy</a><ul>
+<li><a href="#lec12-02-cupypy">lec12_02_cupy.py</a></li>
+</ul>
+</li>
+<li><a href="#성능-비교-정리">성능 비교 정리</a></li>
+</ul>
+</div>
+</aside>
+</div>
+<script>window.SEARCH_INDEX_URL = "../search-index.json";</script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

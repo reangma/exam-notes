@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. 공유 메모리 기반 행렬 곱셈 · 3학년 2학기 시험 정리</title>
+<meta name="description" content="강의 자료 기반 시험 대비 요약 노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <button class="menu-btn" aria-label="메뉴" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html">3학년 2학기 시험 정리</a>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="검색 ( / )" aria-label="검색" autocomplete="off">
+  <button class="theme-btn" aria-label="테마 전환" title="테마 전환">&#9681;</button>
+</header>
+<div class="search-results" id="search-results" hidden></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="nav">
+<a class="nav-home" href="../index.html">홈</a>
+<div class="nav-section">
+<a class="nav-section-title" href="../embedded/index.html">임베디드 IoT 프로그래밍</a>
+<ul>
+<li><a href="../embedded/01-iot-opensource.html">1. IoT와 오픈소스</a></li>
+<li><a href="../embedded/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../embedded/03-linux.html">3. 리눅스 기초</a></li>
+<li><a href="../embedded/04-circuit.html">4. 전자회로 기초</a></li>
+<li><a href="../embedded/05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
+<li><a href="../embedded/06-flask.html">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="../embedded/07-external-led.html">7. 외부에서 LED 제어</a></li>
+<li><a href="../embedded/08-nodemcu.html">8. NodeMCU 활용</a></li>
+<li><a href="../embedded/98-code.html">코드 모음</a></li>
+<li><a href="../embedded/99-cheatsheet.html">실기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="index.html">고성능 컴퓨팅</a>
+<ul>
+<li><a href="01-hpc-overview.html">1. HPC 개요</a></li>
+<li><a href="02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="03-gpgpu-parallel.html">3. GPGPU 및 병렬처리</a></li>
+<li><a href="04-cuda-intro.html">4. CUDA 개요</a></li>
+<li><a href="05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
+<li><a href="06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
+<li><a href="07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="08-execution-model.html">8. CUDA 실행 모델</a></li>
+<li><a href="09-matmul.html">9. CUDA 기반 행렬 곱셈</a></li>
+<li><a href="10-memory-hierarchy.html">10. CUDA 메모리 계층</a></li>
+<li><a href="11-shared-matmul.html" class="active">11. 공유 메모리 기반 행렬 곱셈</a></li>
+<li><a href="12-memory-access.html">12. 메모리 접근 성능 최적화</a></li>
+<li><a href="13-sync-stream.html">13. 동기화와 동시 실행</a></li>
+<li><a href="14-cublas.html">14. cuBLAS 기반 행렬 곱셈</a></li>
+<li><a href="98-code.html">코드 모음</a></li>
+<li><a href="99-cheatsheet.html">CUDA 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../isw/index.html">지능형 소프트웨어</a>
+<ul>
+<li><a href="../isw/00-math-basics.html">0. 수학·용어 기초 (먼저 읽기)</a></li>
+<li><a href="../isw/00-glossary.html">📖 쉬운 용어사전 (173개)</a></li>
+<li><a href="../isw/01-course-overview.html">1. 과목 개요와 AI Agent 역사</a></li>
+<li><a href="../isw/02-embedding.html">2. 자연어 임베딩</a></li>
+<li><a href="../isw/03-transformer.html">3. Seq2Seq와 Transformer</a></li>
+<li><a href="../isw/04-llm-gpt.html">4. LLM과 GPT 시리즈</a></li>
+<li><a href="../isw/05-adaptation-tuning.html">5. Adaptation Tuning</a></li>
+<li><a href="../isw/06-prompt-engineering.html">6. Prompt Engineering</a></li>
+<li><a href="../isw/07-ai-agent.html">7. AI Agent의 개념과 분류</a></li>
+<li><a href="../isw/08-react-tool.html">8. ReAct와 Tool Use</a></li>
+<li><a href="../isw/09-agent-structure.html">9. LLM 기반 Agent의 구조</a></li>
+<li><a href="../isw/10-agent-practice.html">10. Agent의 실제 활용</a></li>
+<li><a href="../isw/11-cognitive-architecture.html">11. Cognitive Architecture와 CoALA</a></li>
+<li><a href="../isw/12-agent-architectures.html">12. AI Agent 아키텍처 분류</a></li>
+<li><a href="../isw/97-compare.html">헷갈리는 개념 총정리</a></li>
+<li><a href="../isw/98-exam-questions.html">예상 문제 (객관식·빈칸·서술 166문항)</a></li>
+<li><a href="../isw/99-cheatsheet.html">핵심 암기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../deep/index.html">심층학습</a>
+<ul>
+<li><a href="../deep/00-basics.html">0. 수학·기호부터 아주 쉽게</a></li>
+<li><a href="../deep/01-learning.html">1. AI·데이터·머신러닝의 기본</a></li>
+<li><a href="../deep/02-neural-network.html">2. 신경망과 행렬 계산</a></li>
+<li><a href="../deep/03-training.html">3. 손실 함수와 학습 방법</a></li>
+<li><a href="../deep/04-backprop.html">4. 오류 역전파를 한 줄씩</a></li>
+<li><a href="../deep/05-seq2seq-attention.html">5. Seq2Seq와 Attention</a></li>
+<li><a href="../deep/06-self-attention.html">6. Self-Attention과 Multi-head</a></li>
+<li><a href="../deep/07-transformer.html">7. Transformer 구조와 마스킹</a></li>
+<li><a href="../deep/97-compare.html">헷갈리는 개념과 함정 선지</a></li>
+<li><a href="../deep/98-exam.html">모의시험 (객관식 15·서술형 2)</a></li>
+<li><a href="../deep/99-cheatsheet.html">시험 직전 핵심 암기</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../lang/index.html">언어와 사회</a>
+<ul>
+<li><a href="../lang/01-sociolinguistics.html">1. 사회언어학과 지금 시대의 대화</a></li>
+<li><a href="../lang/02-language-user.html">2. 언어 능력과 세대</a></li>
+<li><a href="../lang/03-language-instinct.html">3. 언어 본능 vs 언어 게임</a></li>
+<li><a href="../lang/04-social-change.html">4. 사회변화와 언어변화</a></li>
+<li><a href="../lang/05-language-culture.html">5. 언어와 문화, 언어와 사고</a></li>
+<li><a href="../lang/99-cheatsheet.html">핵심 암기 치트시트 + 연습문제</a></li>
+</ul>
+</div>
+</nav></aside>
+  <main id="main" class="content">
+<h1 id="11-공유-메모리-기반-행렬-곱셈">11. 공유 메모리 기반 행렬 곱셈<a class="headerlink" href="#11-공유-메모리-기반-행렬-곱셈" title="Permanent link">#</a></h1>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p><strong>13주차(기말 범위)</strong>. <a href="09-matmul.html">9강의 lec07_01.cu</a>에서 <strong>커널 <code>matMul</code>만 바꾼다.</strong> main 함수는 완전히 같다. shared memory 이론은 <a href="10-memory-hierarchy.html">10강</a> 참고.</p>
+</div>
+<h2 id="global-memory-기반-vs-shared-memory-기반">Global memory 기반 vs Shared memory 기반<a class="headerlink" href="#global-memory-기반-vs-shared-memory-기반" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Global memory 기반 (lec07_01)</th>
+<th>Shared memory 기반 (lec09_01)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>데이터 가져오는 주체</td>
+<td><strong>GPU가 자동으로</strong> global memory → L1 cache</td>
+<td><strong>개발자가 직접</strong> global memory → shared memory</td>
+</tr>
+<tr>
+<td>속도</td>
+<td>느림</td>
+<td><strong>빠름</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="왜-빨라지나">왜 빨라지나<a class="headerlink" href="#왜-빨라지나" title="Permanent link">#</a></h3>
+<p>lec07_01에서는 C의 원소 하나를 계산할 때마다 <strong>A의 한 행(k개)과 B의 한 열(k개)을 global memory에서 읽는다.</strong> 같은 블록의 스레드들이 <strong>같은 A 행, 같은 B 열을 중복해서</strong> 느린 global memory에서 읽게 된다.</p>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p><strong>블록 단위로 한 번만 global memory에서 읽어 shared memory에 올려두고, 블록 내 스레드들이 그걸 재사용</strong>하면 느린 메모리 접근 횟수가 크게 준다.</p>
+</div>
+<hr />
+<h2 id="데이터-블록타일-분할">데이터 블록(타일) 분할<a class="headerlink" href="#데이터-블록타일-분할" title="Permanent link">#</a></h2>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<ol>
+<li>행렬 A와 B를 <strong>BLOCK_SIZE × BLOCK_SIZE 크기의 데이터 블록</strong>으로 나눈다.</li>
+<li><strong>스레드 블록 크기 = 데이터 블록 크기</strong> (BLOCK_SIZE × BLOCK_SIZE)
+   → 블록 내 스레드 하나가 <strong>A·B 데이터 블록의 원소 하나씩</strong>을 shared memory로 가져온다.</li>
+<li>p가 1 → k로 진행하는 순서대로, <strong>데이터 블록을 하나씩</strong> shared memory에 올려 부분 곱을 누적한다.</li>
+</ol>
+</div>
+<p>예: A와 B를 <strong>3개의 데이터 블록</strong>으로 나눈 경우</p>
+<div class="codehilite"><pre><span></span><code>C_ij  = Σ(p = 1      ~ k/3 ) A_ip·B_pj      ← ① 번 데이터 블록
+C_ij += Σ(p = k/3+1  ~ 2k/3) A_ip·B_pj      ← ② 번 데이터 블록
+C_ij += Σ(p = 2k/3+1 ~ k   ) A_ip·B_pj      ← ③ 번 데이터 블록
+</code></pre></div>
+
+<p>계산 순서:</p>
+<ol>
+<li>A와 B에서 각각 <strong>①번 데이터 블록</strong>을 shared memory로 가져와 곱셈</li>
+<li>A와 B에서 각각 <strong>②번 데이터 블록</strong>을 shared memory로 가져와 곱셈</li>
+<li>A와 B에서 각각 <strong>③번 데이터 블록</strong>을 shared memory로 가져와 곱셈</li>
+</ol>
+<p>A는 <strong>같은 행에서 오른쪽으로</strong>, B는 <strong>같은 열에서 아래로</strong> 데이터 블록이 이동한다.</p>
+<hr />
+<h2 id="코드-lec09-01cu">코드 (lec09_01.cu)<a class="headerlink" href="#코드-lec09-01cu" title="Permanent link">#</a></h2>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">"cuda_runtime.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"device_launch_parameters.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;time.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdlib.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;string.h&gt;</span>
+
+<span class="cp">#define BLOCK_SIZE 16</span>
+
+<span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">matMul</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span><span class="w">  </span><span class="c1">// 스레드의 전역 번호 (global ID)</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">localCol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span><span class="w">                         </span><span class="c1">// 블록 내 스레드의 지역 번호 (local ID)</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">localRow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">                                      </span><span class="c1">// 지역변수: register 또는 local memory</span>
+
+<span class="w">    </span><span class="n">__shared__</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">subA</span><span class="p">[</span><span class="n">BLOCK_SIZE</span><span class="p">][</span><span class="n">BLOCK_SIZE</span><span class="p">];</span><span class="w">      </span><span class="c1">// 행렬 A의 데이터 블록 (shared memory)</span>
+<span class="w">    </span><span class="n">__shared__</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">subB</span><span class="p">[</span><span class="n">BLOCK_SIZE</span><span class="p">][</span><span class="n">BLOCK_SIZE</span><span class="p">];</span><span class="w">      </span><span class="c1">// 행렬 B의 데이터 블록 (shared memory)</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">k</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">BLOCK_SIZE</span><span class="p">);</span><span class="w"> </span><span class="n">bID</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">stride</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">// 1) global memory의 A, B 데이터 블록을 shared memory로 복사</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">row</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localCol</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">k</span><span class="p">))</span>
+<span class="w">            </span><span class="n">subA</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">localCol</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">else</span>
+<span class="w">            </span><span class="n">subA</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">localCol</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localCol</span><span class="p">)];</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">col</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localRow</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">k</span><span class="p">))</span>
+<span class="w">            </span><span class="n">subB</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">localCol</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">else</span>
+<span class="w">            </span><span class="n">subB</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">localCol</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">B</span><span class="p">[(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localRow</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">];</span>
+
+<span class="w">        </span><span class="n">__syncthreads</span><span class="p">();</span><span class="w">    </span><span class="c1">// 블록 내 모든 스레드가 복사를 끝낼 때까지 대기</span>
+
+<span class="w">        </span><span class="c1">// 2) shared memory의 데이터 블록으로 부분 곱 누적</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="n">val</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">subA</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">subB</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">localCol</span><span class="p">];</span>
+
+<span class="w">        </span><span class="n">__syncthreads</span><span class="p">();</span><span class="w">    </span><span class="c1">// 모든 스레드가 계산을 끝낼 때까지 대기 (다음 블록으로 덮어쓰기 전)</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">col</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">))</span>
+<span class="w">        </span><span class="n">C</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">val</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// main()은 lec07_01.cu와 동일</span>
+</code></pre></div>
+
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>슬라이드에는 지역 번호 선언이 <strong><code>int localRaw = threadIdx.y;</code></strong> 로 오타가 나 있고, 아래에서는 <code>localRow</code> 를 사용한다. 그대로 치면 <strong>컴파일 에러</strong>가 난다. <strong><code>localRow</code></strong> 로 쓸 것.</p>
+</div>
+<h3 id="코드-읽는-법">코드 읽는 법<a class="headerlink" href="#코드-읽는-법" title="Permanent link">#</a></h3>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<table>
+<thead>
+<tr>
+<th>변수</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bID</code></td>
+<td>지금 몇 번째 데이터 블록인가 (0 ~ ceil(k / BLOCK_SIZE) − 1)</td>
+</tr>
+<tr>
+<td><code>stride</code></td>
+<td>그 데이터 블록이 <strong>k 방향으로 몇 칸 떨어져 있는가</strong> (= <code>bID * BLOCK_SIZE</code>)</td>
+</tr>
+<tr>
+<td><code>subA[localRow][localCol]</code></td>
+<td>← <code>A[row][stride + localCol]</code> (A는 <strong>같은 행</strong>, 열이 stride만큼 이동)</td>
+</tr>
+<tr>
+<td><code>subB[localRow][localCol]</code></td>
+<td>← <code>B[stride + localRow][col]</code> (B는 <strong>같은 열</strong>, 행이 stride만큼 이동)</td>
+</tr>
+<tr>
+<td><code>val</code></td>
+<td>C[row][col]의 <strong>누적 합</strong> (레지스터에 두고 마지막에 한 번만 global에 씀)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong><code>__syncthreads()</code> 가 두 번 필요한 이유</strong></p>
+<ol>
+<li><strong>첫 번째</strong>: 복사 → 계산 사이. 다른 스레드가 아직 subA/subB를 <strong>다 채우기 전에 읽으면 안 되므로</strong></li>
+<li><strong>두 번째</strong>: 계산 → 다음 반복의 복사 사이. 다른 스레드가 아직 <strong>계산 중인데 다음 데이터 블록으로 덮어쓰면 안 되므로</strong></li>
+</ol>
+</div>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p><strong>범위 밖이면 0을 넣는 이유</strong>: 행렬 크기가 BLOCK_SIZE의 배수가 아니면 마지막 데이터 블록이 행렬 밖으로 삐져나온다. 그 자리를 <strong>0으로 채우면 곱해도 0이라 결과에 영향이 없다.</strong>
+그래서 for 루프 안에서는 <code>if</code> 로 <strong>스레드를 빼지 않고</strong> (모든 스레드가 <code>__syncthreads()</code> 에 도달해야 하므로), <strong>마지막에 C에 쓸 때만</strong> <code>(row &lt; m) &amp;&amp; (col &lt; n)</code> 검사를 한다.</p>
+</div>
+<h3 id="실행-결과">실행 결과<a class="headerlink" href="#실행-결과" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$ nvcc -o lec09_01 lec09_01.cu
+$ ./lec09_01
+Computation on host (CPU): 6798.669000 ms
+Memory copy: host -&gt; device: 0.840000 ms
+Computation on device (GPU): 1.608000 ms
+Memory copy: device -&gt; host: 0.545000 ms
+CUDA Total: 3.003000 ms
+The matrix multiplication on the device (GPU) is not the same as the the host (CPU)
+</code></pre></div>
+
+<ul>
+<li>GPU 연산 시간이 CPU보다 <strong>약 2264배</strong> 적게 소요</li>
+<li><strong>global memory 기반 행렬곱(6.5 ms)보다 2.2배 빠름</strong> (CUDA Total 기준)</li>
+<li>결과가 다른 이유는 9강과 같은 <strong>FMA로 인한 반올림 오류</strong></li>
+</ul>
+<hr />
+<h2 id="fmul-rn-사용-결과-일치시키기">__fmul_rn 사용 — 결과 일치시키기<a class="headerlink" href="#fmul-rn-사용-결과-일치시키기" title="Permanent link">#</a></h2>
+<p>커널의 곱셈 부분만 바꾼다.</p>
+<div class="codehilite"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">    </span><span class="n">val</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">__fmul_rn</span><span class="p">(</span><span class="n">subA</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">i</span><span class="p">],</span><span class="w"> </span><span class="n">subB</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">localCol</span><span class="p">]);</span>
+</code></pre></div>
+
+<div class="codehilite"><pre><span></span><code>$ nvcc -o lec09_01 lec09_01.cu
+$ ./lec09_01
+Computation on host (CPU): 7514.624000 ms
+Memory copy: host -&gt; device: 0.844000 ms
+Computation on device (GPU): 1.611000 ms
+Memory copy: device -&gt; host: 0.568000 ms
+CUDA Total: 3.023000 ms
+The matrix multiplication on the device (GPU) is the same as the the host (CPU)
+</code></pre></div>
+
+<ul>
+<li><strong>결과가 같아짐</strong>, 속도는 거의 그대로</li>
+</ul>
+<hr />
+<h2 id="성능-비교-정리">성능 비교 정리<a class="headerlink" href="#성능-비교-정리" title="Permanent link">#</a></h2>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<table>
+<thead>
+<tr>
+<th>방식</th>
+<th>GPU 연산 (ms)</th>
+<th>CUDA Total (ms)</th>
+<th>결과 일치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Global memory (lec07_01, <code>__fmul_rn</code>)</td>
+<td>5.102</td>
+<td>6.527</td>
+<td>O</td>
+</tr>
+<tr>
+<td><strong>Shared memory (lec09_01)</strong></td>
+<td><strong>1.608</strong></td>
+<td><strong>3.003</strong></td>
+<td>X</td>
+</tr>
+<tr>
+<td><strong>Shared memory (lec09_01, <code>__fmul_rn</code>)</strong></td>
+<td><strong>1.611</strong></td>
+<td><strong>3.023</strong></td>
+<td>O</td>
+</tr>
+</tbody>
+</table>
+<p><strong>결론</strong></p>
+<ol>
+<li>데이터를 <strong>타일 단위로 shared memory에 올려 재사용</strong>하면 global memory 접근이 줄어 <strong>약 2.2배</strong> 빨라진다.</li>
+<li><strong>스레드 블록 크기 = 데이터 블록 크기</strong>로 맞춰야 스레드 하나가 원소 하나씩 복사할 수 있다.</li>
+<li><strong><code>__syncthreads()</code> 두 번</strong> (복사 후, 계산 후)이 핵심이다.</li>
+</ol>
+</div>
+  <footer class="page-footer"><code>content/hpc/11-shared-matmul.md</code> 에서 생성됨</footer>
+  </main>
+  <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
+<ul>
+<li><a href="#global-memory-기반-vs-shared-memory-기반">Global memory 기반 vs Shared memory 기반</a><ul>
+<li><a href="#왜-빨라지나">왜 빨라지나</a></li>
+</ul>
+</li>
+<li><a href="#데이터-블록타일-분할">데이터 블록(타일) 분할</a></li>
+<li><a href="#코드-lec09-01cu">코드 (lec09_01.cu)</a><ul>
+<li><a href="#코드-읽는-법">코드 읽는 법</a></li>
+<li><a href="#실행-결과">실행 결과</a></li>
+</ul>
+</li>
+<li><a href="#fmul-rn-사용-결과-일치시키기">__fmul_rn 사용 — 결과 일치시키기</a></li>
+<li><a href="#성능-비교-정리">성능 비교 정리</a></li>
+</ul>
+</div>
+</aside>
+</div>
+<script>window.SEARCH_INDEX_URL = "../search-index.json";</script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. 메모리 접근 성능 최적화 · 3학년 2학기 시험 정리</title>
+<meta name="description" content="강의 자료 기반 시험 대비 요약 노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <button class="menu-btn" aria-label="메뉴" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html">3학년 2학기 시험 정리</a>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="검색 ( / )" aria-label="검색" autocomplete="off">
+  <button class="theme-btn" aria-label="테마 전환" title="테마 전환">&#9681;</button>
+</header>
+<div class="search-results" id="search-results" hidden></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="nav">
+<a class="nav-home" href="../index.html">홈</a>
+<div class="nav-section">
+<a class="nav-section-title" href="../embedded/index.html">임베디드 IoT 프로그래밍</a>
+<ul>
+<li><a href="../embedded/01-iot-opensource.html">1. IoT와 오픈소스</a></li>
+<li><a href="../embedded/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../embedded/03-linux.html">3. 리눅스 기초</a></li>
+<li><a href="../embedded/04-circuit.html">4. 전자회로 기초</a></li>
+<li><a href="../embedded/05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
+<li><a href="../embedded/06-flask.html">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="../embedded/07-external-led.html">7. 외부에서 LED 제어</a></li>
+<li><a href="../embedded/08-nodemcu.html">8. NodeMCU 활용</a></li>
+<li><a href="../embedded/98-code.html">코드 모음</a></li>
+<li><a href="../embedded/99-cheatsheet.html">실기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="index.html">고성능 컴퓨팅</a>
+<ul>
+<li><a href="01-hpc-overview.html">1. HPC 개요</a></li>
+<li><a href="02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="03-gpgpu-parallel.html">3. GPGPU 및 병렬처리</a></li>
+<li><a href="04-cuda-intro.html">4. CUDA 개요</a></li>
+<li><a href="05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
+<li><a href="06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
+<li><a href="07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="08-execution-model.html">8. CUDA 실행 모델</a></li>
+<li><a href="09-matmul.html">9. CUDA 기반 행렬 곱셈</a></li>
+<li><a href="10-memory-hierarchy.html">10. CUDA 메모리 계층</a></li>
+<li><a href="11-shared-matmul.html">11. 공유 메모리 기반 행렬 곱셈</a></li>
+<li><a href="12-memory-access.html" class="active">12. 메모리 접근 성능 최적화</a></li>
+<li><a href="13-sync-stream.html">13. 동기화와 동시 실행</a></li>
+<li><a href="14-cublas.html">14. cuBLAS 기반 행렬 곱셈</a></li>
+<li><a href="98-code.html">코드 모음</a></li>
+<li><a href="99-cheatsheet.html">CUDA 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../isw/index.html">지능형 소프트웨어</a>
+<ul>
+<li><a href="../isw/00-math-basics.html">0. 수학·용어 기초 (먼저 읽기)</a></li>
+<li><a href="../isw/00-glossary.html">📖 쉬운 용어사전 (173개)</a></li>
+<li><a href="../isw/01-course-overview.html">1. 과목 개요와 AI Agent 역사</a></li>
+<li><a href="../isw/02-embedding.html">2. 자연어 임베딩</a></li>
+<li><a href="../isw/03-transformer.html">3. Seq2Seq와 Transformer</a></li>
+<li><a href="../isw/04-llm-gpt.html">4. LLM과 GPT 시리즈</a></li>
+<li><a href="../isw/05-adaptation-tuning.html">5. Adaptation Tuning</a></li>
+<li><a href="../isw/06-prompt-engineering.html">6. Prompt Engineering</a></li>
+<li><a href="../isw/07-ai-agent.html">7. AI Agent의 개념과 분류</a></li>
+<li><a href="../isw/08-react-tool.html">8. ReAct와 Tool Use</a></li>
+<li><a href="../isw/09-agent-structure.html">9. LLM 기반 Agent의 구조</a></li>
+<li><a href="../isw/10-agent-practice.html">10. Agent의 실제 활용</a></li>
+<li><a href="../isw/11-cognitive-architecture.html">11. Cognitive Architecture와 CoALA</a></li>
+<li><a href="../isw/12-agent-architectures.html">12. AI Agent 아키텍처 분류</a></li>
+<li><a href="../isw/97-compare.html">헷갈리는 개념 총정리</a></li>
+<li><a href="../isw/98-exam-questions.html">예상 문제 (객관식·빈칸·서술 166문항)</a></li>
+<li><a href="../isw/99-cheatsheet.html">핵심 암기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../deep/index.html">심층학습</a>
+<ul>
+<li><a href="../deep/00-basics.html">0. 수학·기호부터 아주 쉽게</a></li>
+<li><a href="../deep/01-learning.html">1. AI·데이터·머신러닝의 기본</a></li>
+<li><a href="../deep/02-neural-network.html">2. 신경망과 행렬 계산</a></li>
+<li><a href="../deep/03-training.html">3. 손실 함수와 학습 방법</a></li>
+<li><a href="../deep/04-backprop.html">4. 오류 역전파를 한 줄씩</a></li>
+<li><a href="../deep/05-seq2seq-attention.html">5. Seq2Seq와 Attention</a></li>
+<li><a href="../deep/06-self-attention.html">6. Self-Attention과 Multi-head</a></li>
+<li><a href="../deep/07-transformer.html">7. Transformer 구조와 마스킹</a></li>
+<li><a href="../deep/97-compare.html">헷갈리는 개념과 함정 선지</a></li>
+<li><a href="../deep/98-exam.html">모의시험 (객관식 15·서술형 2)</a></li>
+<li><a href="../deep/99-cheatsheet.html">시험 직전 핵심 암기</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../lang/index.html">언어와 사회</a>
+<ul>
+<li><a href="../lang/01-sociolinguistics.html">1. 사회언어학과 지금 시대의 대화</a></li>
+<li><a href="../lang/02-language-user.html">2. 언어 능력과 세대</a></li>
+<li><a href="../lang/03-language-instinct.html">3. 언어 본능 vs 언어 게임</a></li>
+<li><a href="../lang/04-social-change.html">4. 사회변화와 언어변화</a></li>
+<li><a href="../lang/05-language-culture.html">5. 언어와 문화, 언어와 사고</a></li>
+<li><a href="../lang/99-cheatsheet.html">핵심 암기 치트시트 + 연습문제</a></li>
+</ul>
+</div>
+</nav></aside>
+  <main id="main" class="content">
+<h1 id="12-메모리-접근-성능-최적화">12. 메모리 접근 성능 최적화<a class="headerlink" href="#12-메모리-접근-성능-최적화" title="Permanent link">#</a></h1>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p><strong>14주차(기말 범위)</strong>. 이 강의는 새 기법을 추가하는 게 아니라, <strong>9·11강 코드가 이미 최적화되어 있었다</strong>는 것을 <strong>일부러 망가뜨린 버전</strong>과 비교해서 보여준다.</p>
+</div>
+<h2 id="gpu-캐시-복습">GPU 캐시 복습<a class="headerlink" href="#gpu-캐시-복습" title="Permanent link">#</a></h2>
+<ul>
+<li>device memory에서 <strong>연속된 128바이트 (cache line)</strong> 를 한 번에 캐시로 가져온다 (<a href="10-memory-hierarchy.html">10강</a>)</li>
+<li><strong>cache hit</strong>: 원하는 데이터가 캐시에 있음</li>
+<li><strong>cache miss</strong>: 없어서 device memory에서 다시 읽음 → 느린 메모리 접근이 늘수록 성능 저하</li>
+</ul>
+<h2 id="row-major-vs-column-major">Row-major vs Column-major<a class="headerlink" href="#row-major-vs-column-major" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>방식</th>
+<th>의미</th>
+<th>언어</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Row-major order (행 우선)</strong></td>
+<td>배열을 <strong>행 단위로</strong> 메모리에 저장</td>
+<td><strong>C / C++ / Objective-C</strong></td>
+</tr>
+<tr>
+<td><strong>Column-major order (열 우선)</strong></td>
+<td>배열을 <strong>열 단위로</strong> 메모리에 저장</td>
+<td><strong>Fortran, MATLAB, R</strong></td>
+</tr>
+</tbody>
+</table>
+<p>C에서는 <code>A[row][col]</code> 과 <code>A[row][col+1]</code> 이 <strong>메모리상 바로 옆</strong>에 있다.</p>
+<hr />
+<h2 id="워프와-메모리-접근">워프와 메모리 접근<a class="headerlink" href="#워프와-메모리-접근" title="Permanent link">#</a></h2>
+<p>GPU는 SIMT 구조 → <strong>연속된 32개 스레드(워프)</strong> 가 <strong>같은 명령어로 동시에</strong> 여러 데이터에 접근한다.</p>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong>워프를 이루는 스레드의 연속성은 x → y → z 순서로 결정된다.</strong></p>
+<p>예: <code>blockDim.x ≥ 32</code> 이면 <strong>(0,0,0) ~ (31,0,0)</strong> 번 스레드가 하나의 워프 → <strong>threadIdx.x 만 0~31로 다르고 y, z는 같다.</strong></p>
+</div>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p><strong>최적화 원칙</strong></p>
+<p>한 워프의 32개 스레드가 device memory에 접근할 때, <strong>row-major order로 연속된 메모리 주소</strong>에 접근하도록 한다.
+→ 한 번의 cache line 읽기로 여러 스레드의 데이터를 가져옴 → <strong>device memory 접근 횟수 감소, cache hit 증가</strong></p>
+<p>C 언어에서는 <strong>threadIdx.x (워프 내에서 연속) → col (메모리에서 연속)</strong> 으로 매핑하면 된다.</p>
+</div>
+<hr />
+<h2 id="최적화-적용-vs-미적용">최적화 적용 vs 미적용<a class="headerlink" href="#최적화-적용-vs-미적용" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>최적화 <strong>적용</strong> (lec07_01, lec09_01)</th>
+<th>최적화 <strong>미적용</strong> (lec10_01_x_row, lec10_02_x_row)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x 차원 스레드 →</td>
+<td><strong>col</strong> (C의 같은 행을 따라 이동)</td>
+<td><strong>row</strong> (C의 같은 열을 따라 이동)</td>
+</tr>
+<tr>
+<td>워프 32개 스레드가 접근하는 C</td>
+<td><strong>한 행의 연속된 32개</strong> → 메모리 연속</td>
+<td><strong>한 열의 32개</strong> → 메모리에서 <strong>n칸씩 떨어짐</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong>인덱싱만 두 줄 바뀐다.</strong></p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// 최적화 적용 (lec07_01)</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+
+<span class="c1">// 최적화 미적용 (lec10_01_x_row)</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span>
+<span class="kt">int</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+</code></pre></div>
+
+<p>미적용 버전에서 워프 내 스레드들은 <code>threadIdx.x</code> 만 다르므로 <strong>row가 0,1,2,…,31</strong> 로 다르고 col은 같다.
+→ <code>C[row * n + col]</code> 주소가 <strong>n(=1024)칸씩 떨어져</strong> 매번 다른 cache line을 읽어야 한다.</p>
+</div>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>슬라이드 9쪽은 "x 차원 스레드가 행렬 C의 <strong>행(column)</strong> 에 접근", "<strong>열(row)</strong> 에 접근"처럼 괄호 안 영어가 반대로 적혀 있다. <strong>변수 이름 기준</strong>으로 기억할 것: 적용 = <strong>x → col</strong>, 미적용 = <strong>x → row</strong>.</p>
+</div>
+<hr />
+<h2 id="lec10-01-x-rowcu-global-memory-버전-최적화-미적용">lec10_01_x_row.cu — global memory 버전, 최적화 미적용<a class="headerlink" href="#lec10-01-x-rowcu-global-memory-버전-최적화-미적용" title="Permanent link">#</a></h2>
+<p><a href="09-matmul.html">lec07_01.cu</a>에서 <strong>인덱싱과 dimGrid만</strong> 바꾼다.</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#define BLOCK_SIZE 16</span>
+
+<span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">matMul</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="c1">// thread indexing  (x → row, y → col 로 뒤바꿈)</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">;</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">col</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">))</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">C</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">offset</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">k</span><span class="p">;</span><span class="w"> </span><span class="n">offset</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="c1">//C[index] += A[row * k + offset] * B[offset * n + col];</span>
+<span class="w">            </span><span class="n">C</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">__fmul_rn</span><span class="p">(</span><span class="n">A</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">offset</span><span class="p">],</span><span class="w"> </span><span class="n">B</span><span class="p">[</span><span class="n">offset</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">]);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>커널 호출 (그리드도 x ↔ m, y ↔ n 으로 뒤바꿈):</p>
+<div class="codehilite"><pre><span></span><code><span class="n">dim3</span><span class="w"> </span><span class="nf">dimBlock</span><span class="p">(</span><span class="n">BLOCK_SIZE</span><span class="p">,</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">dim3</span><span class="w"> </span><span class="n">dimGrid</span><span class="p">(</span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">m</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">dimBlock</span><span class="p">.</span><span class="n">x</span><span class="p">),</span><span class="w"> </span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">n</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">dimBlock</span><span class="p">.</span><span class="n">y</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+<span class="n">matMul</span><span class="w"> </span><span class="o">&lt;&lt;&lt;</span><span class="n">dimGrid</span><span class="p">,</span><span class="w"> </span><span class="n">dimBlock</span><span class="o">&gt;&gt;&gt;</span><span class="w"> </span><span class="p">(</span><span class="n">dA</span><span class="p">,</span><span class="w"> </span><span class="n">dB</span><span class="p">,</span><span class="w"> </span><span class="n">dC</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">k</span><span class="p">);</span>
+</code></pre></div>
+
+<h3 id="실행-결과">실행 결과<a class="headerlink" href="#실행-결과" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$ nvcc -o lec10_01_x_row lec10_01_x_row.cu
+$ ./lec10_01_x_row
+Computation on host (CPU): 7428.524000 ms
+Memory copy: host -&gt; device: 0.832000 ms
+Computation on device (GPU): 16.982000 ms
+Memory copy: device -&gt; host: 0.551000 ms
+CUDA Total: 18.375000 ms
+The matrix multiplication on the device (GPU) is the same as the host (CPU)
+</code></pre></div>
+
+<ul>
+<li>최적화가 적용된 <strong>lec07_01 (6.556 ms)보다 2.8배 느림</strong></li>
+</ul>
+<hr />
+<h2 id="lec10-02-x-rowcu-shared-memory-버전-최적화-미적용">lec10_02_x_row.cu — shared memory 버전, 최적화 미적용<a class="headerlink" href="#lec10-02-x-rowcu-shared-memory-버전-최적화-미적용" title="Permanent link">#</a></h2>
+<p><a href="11-shared-matmul.html">lec09_01.cu</a>에서 <strong>전역 번호와 지역 번호를 모두</strong> x ↔ y 뒤바꾼다.</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#define BLOCK_SIZE 16</span>
+
+<span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">matMul</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">A</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">B</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="o">*</span><span class="n">C</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">k</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">x</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span><span class="w">  </span><span class="c1">// 전역 번호 (x → row)</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">col</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">blockIdx</span><span class="p">.</span><span class="n">y</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">blockDim</span><span class="p">.</span><span class="n">y</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">localRow</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">;</span><span class="w">                         </span><span class="c1">// 지역 번호 (x → localRow)</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">localCol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">threadIdx</span><span class="p">.</span><span class="n">y</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">val</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">__shared__</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">subA</span><span class="p">[</span><span class="n">BLOCK_SIZE</span><span class="p">][</span><span class="n">BLOCK_SIZE</span><span class="p">];</span>
+<span class="w">    </span><span class="n">__shared__</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">subB</span><span class="p">[</span><span class="n">BLOCK_SIZE</span><span class="p">][</span><span class="n">BLOCK_SIZE</span><span class="p">];</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">ceil</span><span class="p">((</span><span class="kt">float</span><span class="p">)</span><span class="n">k</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">BLOCK_SIZE</span><span class="p">);</span><span class="w"> </span><span class="n">bID</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">stride</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">bID</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">;</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">row</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localCol</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">k</span><span class="p">))</span>
+<span class="w">            </span><span class="n">subA</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">localCol</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">else</span>
+<span class="w">            </span><span class="n">subA</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">localCol</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">A</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localCol</span><span class="p">)];</span>
+
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">col</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="p">(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localRow</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">k</span><span class="p">))</span>
+<span class="w">            </span><span class="n">subB</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">localCol</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0</span><span class="p">;</span>
+<span class="w">        </span><span class="k">else</span>
+<span class="w">            </span><span class="n">subB</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">localCol</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">B</span><span class="p">[(</span><span class="n">stride</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">localRow</span><span class="p">)</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">];</span>
+
+<span class="w">        </span><span class="n">__syncthreads</span><span class="p">();</span>
+
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">BLOCK_SIZE</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">            </span><span class="n">val</span><span class="w"> </span><span class="o">+=</span><span class="w"> </span><span class="n">subA</span><span class="p">[</span><span class="n">localRow</span><span class="p">][</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">subB</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">localCol</span><span class="p">];</span>
+
+<span class="w">        </span><span class="n">__syncthreads</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">row</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="p">(</span><span class="n">col</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">n</span><span class="p">))</span>
+<span class="w">        </span><span class="n">C</span><span class="p">[</span><span class="n">row</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">col</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">val</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>커널 호출은 lec10_01_x_row와 같다 (<code>dimGrid(ceil(m/x), ceil(n/y), 1)</code>).</p>
+<h3 id="실행-결과_1">실행 결과<a class="headerlink" href="#실행-결과_1" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>$ nvcc -o lec10_02_x_row lec10_02_x_row.cu
+$ ./lec10_02_x_row
+Computation on host (CPU): 6949.865000 ms
+Memory copy: host -&gt; device: 0.796000 ms
+Computation on device (GPU): 3.821000 ms
+Memory copy: device -&gt; host: 0.519000 ms
+CUDA Total: 5.143000 ms
+The matrix multiplication on the device (GPU) is the same as the host (CPU)
+</code></pre></div>
+
+<ul>
+<li>최적화가 적용된 <strong>lec09_01 (3.023 ms)보다 1.7배 느림</strong></li>
+</ul>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>shared memory 버전은 느려지는 폭이 <strong>1.7배로 global 버전(2.8배)보다 작다.</strong> global memory에 접근하는 횟수 자체가 이미 shared memory로 줄어 있기 때문이다.</p>
+</div>
+<hr />
+<h2 id="성능-비교-정리">성능 비교 정리<a class="headerlink" href="#성능-비교-정리" title="Permanent link">#</a></h2>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<table>
+<thead>
+<tr>
+<th>프로그램</th>
+<th>메모리</th>
+<th>x 차원 →</th>
+<th>CUDA Total (ms)</th>
+<th>비교</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lec07_01</td>
+<td>global</td>
+<td><strong>col</strong> (적용)</td>
+<td><strong>6.556</strong></td>
+<td>기준</td>
+</tr>
+<tr>
+<td>lec10_01_x_row</td>
+<td>global</td>
+<td>row (미적용)</td>
+<td>18.375</td>
+<td><strong>2.8배 느림</strong></td>
+</tr>
+<tr>
+<td>lec09_01</td>
+<td>shared</td>
+<td><strong>col</strong> (적용)</td>
+<td><strong>3.023</strong></td>
+<td>기준</td>
+</tr>
+<tr>
+<td>lec10_02_x_row</td>
+<td>shared</td>
+<td>row (미적용)</td>
+<td>5.143</td>
+<td><strong>1.7배 느림</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>결론</strong></p>
+<ol>
+<li>워프는 <strong>threadIdx.x 순서</strong>로 묶인다.</li>
+<li>C는 <strong>row-major</strong> → 메모리에서 연속인 것은 <strong>col 방향</strong>.</li>
+<li>그러므로 <strong>threadIdx.x → col</strong> 로 매핑해야 워프가 <strong>연속 주소</strong>에 접근하고 <strong>cache hit</strong>가 늘어난다.</li>
+</ol>
+</div>
+  <footer class="page-footer"><code>content/hpc/12-memory-access.md</code> 에서 생성됨</footer>
+  </main>
+  <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
+<ul>
+<li><a href="#gpu-캐시-복습">GPU 캐시 복습</a></li>
+<li><a href="#row-major-vs-column-major">Row-major vs Column-major</a></li>
+<li><a href="#워프와-메모리-접근">워프와 메모리 접근</a></li>
+<li><a href="#최적화-적용-vs-미적용">최적화 적용 vs 미적용</a></li>
+<li><a href="#lec10-01-x-rowcu-global-memory-버전-최적화-미적용">lec10_01_x_row.cu — global memory 버전, 최적화 미적용</a><ul>
+<li><a href="#실행-결과">실행 결과</a></li>
+</ul>
+</li>
+<li><a href="#lec10-02-x-rowcu-shared-memory-버전-최적화-미적용">lec10_02_x_row.cu — shared memory 버전, 최적화 미적용</a><ul>
+<li><a href="#실행-결과_1">실행 결과</a></li>
+</ul>
+</li>
+<li><a href="#성능-비교-정리">성능 비교 정리</a></li>
+</ul>
+</div>
+</aside>
+</div>
+<script>window.SEARCH_INDEX_URL = "../search-index.json";</script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. CUDA 실행 모델 · 3학년 2학기 시험 정리</title>
+<meta name="description" content="강의 자료 기반 시험 대비 요약 노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <button class="menu-btn" aria-label="메뉴" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html">3학년 2학기 시험 정리</a>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="검색 ( / )" aria-label="검색" autocomplete="off">
+  <button class="theme-btn" aria-label="테마 전환" title="테마 전환">&#9681;</button>
+</header>
+<div class="search-results" id="search-results" hidden></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="nav">
+<a class="nav-home" href="../index.html">홈</a>
+<div class="nav-section">
+<a class="nav-section-title" href="../embedded/index.html">임베디드 IoT 프로그래밍</a>
+<ul>
+<li><a href="../embedded/01-iot-opensource.html">1. IoT와 오픈소스</a></li>
+<li><a href="../embedded/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../embedded/03-linux.html">3. 리눅스 기초</a></li>
+<li><a href="../embedded/04-circuit.html">4. 전자회로 기초</a></li>
+<li><a href="../embedded/05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
+<li><a href="../embedded/06-flask.html">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="../embedded/07-external-led.html">7. 외부에서 LED 제어</a></li>
+<li><a href="../embedded/08-nodemcu.html">8. NodeMCU 활용</a></li>
+<li><a href="../embedded/98-code.html">코드 모음</a></li>
+<li><a href="../embedded/99-cheatsheet.html">실기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="index.html">고성능 컴퓨팅</a>
+<ul>
+<li><a href="01-hpc-overview.html">1. HPC 개요</a></li>
+<li><a href="02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="03-gpgpu-parallel.html">3. GPGPU 및 병렬처리</a></li>
+<li><a href="04-cuda-intro.html">4. CUDA 개요</a></li>
+<li><a href="05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
+<li><a href="06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
+<li><a href="07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="08-execution-model.html" class="active">8. CUDA 실행 모델</a></li>
+<li><a href="09-matmul.html">9. CUDA 기반 행렬 곱셈</a></li>
+<li><a href="10-memory-hierarchy.html">10. CUDA 메모리 계층</a></li>
+<li><a href="11-shared-matmul.html">11. 공유 메모리 기반 행렬 곱셈</a></li>
+<li><a href="12-memory-access.html">12. 메모리 접근 성능 최적화</a></li>
+<li><a href="13-sync-stream.html">13. 동기화와 동시 실행</a></li>
+<li><a href="14-cublas.html">14. cuBLAS 기반 행렬 곱셈</a></li>
+<li><a href="98-code.html">코드 모음</a></li>
+<li><a href="99-cheatsheet.html">CUDA 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../isw/index.html">지능형 소프트웨어</a>
+<ul>
+<li><a href="../isw/00-math-basics.html">0. 수학·용어 기초 (먼저 읽기)</a></li>
+<li><a href="../isw/00-glossary.html">📖 쉬운 용어사전 (173개)</a></li>
+<li><a href="../isw/01-course-overview.html">1. 과목 개요와 AI Agent 역사</a></li>
+<li><a href="../isw/02-embedding.html">2. 자연어 임베딩</a></li>
+<li><a href="../isw/03-transformer.html">3. Seq2Seq와 Transformer</a></li>
+<li><a href="../isw/04-llm-gpt.html">4. LLM과 GPT 시리즈</a></li>
+<li><a href="../isw/05-adaptation-tuning.html">5. Adaptation Tuning</a></li>
+<li><a href="../isw/06-prompt-engineering.html">6. Prompt Engineering</a></li>
+<li><a href="../isw/07-ai-agent.html">7. AI Agent의 개념과 분류</a></li>
+<li><a href="../isw/08-react-tool.html">8. ReAct와 Tool Use</a></li>
+<li><a href="../isw/09-agent-structure.html">9. LLM 기반 Agent의 구조</a></li>
+<li><a href="../isw/10-agent-practice.html">10. Agent의 실제 활용</a></li>
+<li><a href="../isw/11-cognitive-architecture.html">11. Cognitive Architecture와 CoALA</a></li>
+<li><a href="../isw/12-agent-architectures.html">12. AI Agent 아키텍처 분류</a></li>
+<li><a href="../isw/97-compare.html">헷갈리는 개념 총정리</a></li>
+<li><a href="../isw/98-exam-questions.html">예상 문제 (객관식·빈칸·서술 166문항)</a></li>
+<li><a href="../isw/99-cheatsheet.html">핵심 암기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../deep/index.html">심층학습</a>
+<ul>
+<li><a href="../deep/00-basics.html">0. 수학·기호부터 아주 쉽게</a></li>
+<li><a href="../deep/01-learning.html">1. AI·데이터·머신러닝의 기본</a></li>
+<li><a href="../deep/02-neural-network.html">2. 신경망과 행렬 계산</a></li>
+<li><a href="../deep/03-training.html">3. 손실 함수와 학습 방법</a></li>
+<li><a href="../deep/04-backprop.html">4. 오류 역전파를 한 줄씩</a></li>
+<li><a href="../deep/05-seq2seq-attention.html">5. Seq2Seq와 Attention</a></li>
+<li><a href="../deep/06-self-attention.html">6. Self-Attention과 Multi-head</a></li>
+<li><a href="../deep/07-transformer.html">7. Transformer 구조와 마스킹</a></li>
+<li><a href="../deep/97-compare.html">헷갈리는 개념과 함정 선지</a></li>
+<li><a href="../deep/98-exam.html">모의시험 (객관식 15·서술형 2)</a></li>
+<li><a href="../deep/99-cheatsheet.html">시험 직전 핵심 암기</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../lang/index.html">언어와 사회</a>
+<ul>
+<li><a href="../lang/01-sociolinguistics.html">1. 사회언어학과 지금 시대의 대화</a></li>
+<li><a href="../lang/02-language-user.html">2. 언어 능력과 세대</a></li>
+<li><a href="../lang/03-language-instinct.html">3. 언어 본능 vs 언어 게임</a></li>
+<li><a href="../lang/04-social-change.html">4. 사회변화와 언어변화</a></li>
+<li><a href="../lang/05-language-culture.html">5. 언어와 문화, 언어와 사고</a></li>
+<li><a href="../lang/99-cheatsheet.html">핵심 암기 치트시트 + 연습문제</a></li>
+</ul>
+</div>
+</nav></aside>
+  <main id="main" class="content">
+<h1 id="8-cuda-실행-모델">8. CUDA 실행 모델<a class="headerlink" href="#8-cuda-실행-모델" title="Permanent link">#</a></h1>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p><strong>10주차(기말 범위)</strong>. 스레드·워프·블록·그리드의 <strong>소프트웨어 계층 자체</strong>는 <a href="06-cuda-thread-hierarchy.html">6강</a>에서 정리했다. 이번 강의는 그 계층이 <strong>실제 GPU 하드웨어에서 어떻게 실행되는지</strong>를 다룬다.</p>
+</div>
+<h2 id="nvidia-gpu-아키텍처">NVIDIA GPU 아키텍처<a class="headerlink" href="#nvidia-gpu-아키텍처" title="Permanent link">#</a></h2>
+<p>GPU 아키텍처는 약 2년마다 새로 나온다. 세대마다 <strong>SM 구조와 compute capability</strong>가 달라진다.</p>
+<table>
+<thead>
+<tr>
+<th>아키텍처</th>
+<th>출시</th>
+<th>대표 제품</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Blackwell</strong></td>
+<td>2024</td>
+<td>B100</td>
+</tr>
+<tr>
+<td><strong>Hopper</strong></td>
+<td>2022</td>
+<td>H100</td>
+</tr>
+<tr>
+<td><strong>Ampere</strong></td>
+<td>2020</td>
+<td>A100, RTX A6000 (실습 GPU RTX 3070도 Ampere)</td>
+</tr>
+<tr>
+<td><strong>Turing</strong></td>
+<td>2018</td>
+<td>T4, RTX 8000</td>
+</tr>
+<tr>
+<td><strong>Volta</strong></td>
+<td>2017</td>
+<td>V100</td>
+</tr>
+<tr>
+<td><strong>Pascal</strong></td>
+<td>2016</td>
+<td>P100, P40, P4</td>
+</tr>
+<tr>
+<td>Maxwell</td>
+<td>2014</td>
+<td></td>
+</tr>
+<tr>
+<td>Kepler</td>
+<td>2012</td>
+<td></td>
+</tr>
+<tr>
+<td>Fermi</td>
+<td>2010</td>
+<td></td>
+</tr>
+<tr>
+<td>Tesla</td>
+<td>2008</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sm-streaming-multiprocessor">SM (Streaming Multiprocessor)<a class="headerlink" href="#sm-streaming-multiprocessor" title="Permanent link">#</a></h2>
+<p><strong>SM</strong>: GPU를 구성하는 <strong>연산 단위 묶음</strong>. GPU는 여러 개의 SM으로 이루어진다.</p>
+<p>SM 하나에 들어 있는 것:</p>
+<ul>
+<li><strong>CUDA core</strong> 여러 개 (SM당 코어 수는 <strong>32의 배수</strong>, 워프 크기가 32이기 때문)</li>
+<li><strong>레지스터 파일 (register file)</strong></li>
+<li><strong>공유 메모리 (shared memory) / L1 캐시</strong></li>
+<li><strong>워프 스케줄러 (warp scheduler)</strong>, <strong>디스패치 유닛 (dispatch unit)</strong></li>
+</ul>
+<h3 id="소프트웨어-하드웨어-대응">소프트웨어 ↔ 하드웨어 대응<a class="headerlink" href="#소프트웨어-하드웨어-대응" title="Permanent link">#</a></h3>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<table>
+<thead>
+<tr>
+<th>소프트웨어</th>
+<th>하드웨어</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>스레드</strong></td>
+<td><strong>CUDA core</strong></td>
+<td>스레드 하나를 코어 하나가 처리</td>
+</tr>
+<tr>
+<td><strong>블록</strong></td>
+<td><strong>SM</strong></td>
+<td>블록 하나는 <strong>SM 하나에서만</strong> 실행됨 (여러 SM에 쪼개지지 않음)</td>
+</tr>
+<tr>
+<td><strong>그리드</strong></td>
+<td><strong>GPU (device)</strong></td>
+<td>그리드 하나는 <strong>GPU 하나에서만</strong> 실행됨 (여러 GPU에 동시 실행 불가)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="블록의-sm-분배">블록의 SM 분배<a class="headerlink" href="#블록의-sm-분배" title="Permanent link">#</a></h3>
+<p>블록들은 <strong>SM들에 균등하게 분배</strong>된다.</p>
+<div class="codehilite"><pre><span></span><code>블록 8개, SM 2개  →  SM당 블록 4개
+블록 8개, SM 4개  →  SM당 블록 2개
+</code></pre></div>
+
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>같은 프로그램이라도 <strong>SM이 많은 GPU에서 더 빨리 실행</strong>된다. 코드를 고치지 않아도 블록이 더 많은 SM에 나눠 실행되기 때문이다 (<strong>확장성, scalability</strong>).</p>
+</div>
+<h3 id="워프-스케줄러와-디스패치-유닛-fermi-sm-예">워프 스케줄러와 디스패치 유닛 (Fermi SM 예)<a class="headerlink" href="#워프-스케줄러와-디스패치-유닛-fermi-sm-예" title="Permanent link">#</a></h3>
+<p>Fermi SM은 <strong>CUDA core 32개를 16개씩 2그룹</strong>으로 나눈다.</p>
+<table>
+<thead>
+<tr>
+<th>장치</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>워프 스케줄러</strong></td>
+<td>다음에 실행할 <strong>워프를 선택</strong></td>
+</tr>
+<tr>
+<td><strong>디스패치 유닛</strong></td>
+<td>선택된 워프의 <strong>명령어를 코어에 전달</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>각 그룹이 워프 하나씩 담당하므로 <strong>두 워프를 동시에 실행</strong>할 수 있다.</li>
+<li>워프 하나(32 스레드)는 16개 코어 그룹에서 <strong>두 번에 나눠</strong> 실행된다.</li>
+</ul>
+<hr />
+<h2 id="컨텍스트-스위칭-context-switching">컨텍스트 스위칭 (context switching)<a class="headerlink" href="#컨텍스트-스위칭-context-switching" title="Permanent link">#</a></h2>
+<p><strong>컨텍스트(context)</strong>: 실행 중인 작업의 상태 정보 (레지스터 값, 프로그램 카운터 등)</p>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>CPU 프로세스</th>
+<th>CUDA 스레드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>컨텍스트 저장 위치</td>
+<td><strong>메인 메모리의 PCB</strong></td>
+<td><strong>각 스레드 전용 레지스터</strong></td>
+</tr>
+<tr>
+<td>전환 비용</td>
+<td>저장·복원 <strong>오버헤드 발생</strong></td>
+<td><strong>오버헤드 거의 없음</strong></td>
+</tr>
+</tbody>
+</table>
+<p>CUDA 스레드는 <strong>레지스터를 미리 나눠 갖고 있기 때문에</strong>, 다른 워프로 바꿔도 컨텍스트를 어디에 저장하거나 불러올 필요가 없다.</p>
+</div>
+<p>예: 레지스터 <strong>5120개</strong>를 스레드 <strong>512개</strong>가 나누면 → 스레드당 <strong>10개</strong></p>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>그래서 GPU는 <strong>코어 수보다 훨씬 많은 스레드</strong>를 만들어 두고 번갈아 실행할 수 있다.
+단, 스레드가 너무 많으면 <strong>레지스터 등 자원 부족</strong>이나 <strong>메모리 대역폭 부족</strong>으로 오히려 성능이 떨어질 수 있다.</p>
+</div>
+<hr />
+<h2 id="워프-분기-warp-divergence">워프 분기 (warp divergence)<a class="headerlink" href="#워프-분기-warp-divergence" title="Permanent link">#</a></h2>
+<p>워프 내 32개 스레드는 <strong>같은 명령어를 동시에 실행</strong>한다 (SIMT). 그런데 <strong>if-else로 스레드마다 다른 경로</strong>를 타면?</p>
+<div class="codehilite"><pre><span></span><code><span class="n">__global__</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">kernel_with_branch</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">_output</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">        </span><span class="n">_output</span><span class="p">[</span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span><span class="w">   </span><span class="c1">// 짝수 스레드</span>
+<span class="w">    </span><span class="k">else</span>
+<span class="w">        </span><span class="n">_output</span><span class="p">[</span><span class="n">threadIdx</span><span class="p">.</span><span class="n">x</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w">   </span><span class="c1">// 홀수 스레드</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong>워프 분기</strong>: 한 워프 안의 스레드들이 <strong>분기문 때문에 서로 다른 경로를 실행</strong>하는 것</p>
+<ul>
+<li>짝수 스레드가 if 쪽을 실행하는 동안 <strong>홀수 스레드는 대기</strong></li>
+<li>그다음 홀수 스레드가 else 쪽을 실행하는 동안 <strong>짝수 스레드는 대기</strong></li>
+<li>결과적으로 <strong>두 경로를 순차 실행</strong>하게 되어 성능 저하</li>
+</ul>
+<p>→ <strong>커널 안의 분기문을 없애거나 줄이면</strong> 성능이 향상된다.</p>
+</div>
+<hr />
+<h2 id="메모리-지연-숨기기-latency-hiding">메모리 지연 숨기기 (latency hiding)<a class="headerlink" href="#메모리-지연-숨기기-latency-hiding" title="Permanent link">#</a></h2>
+<p>GPU에서 <strong>device memory(global memory) 접근은 매우 느리다.</strong> 이를 감추는 방법:</p>
+<ol>
+<li><strong>HBM (High Bandwidth Memory)</strong> 등 대역폭이 큰 메모리 사용</li>
+<li><strong>코어 수보다 많은 스레드를 실행</strong> — 한 워프가 메모리를 기다리는 동안 <strong>다른 워프가 연산</strong></li>
+</ol>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>컨텍스트 스위칭 비용이 0에 가깝기 때문에 2번이 가능하다.</p>
+<table>
+<thead>
+<tr>
+<th>알고리즘 유형</th>
+<th>많은 스레드의 효과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IO-bound</strong> (메모리 접근이 많음)</td>
+<td><strong>효과 큼</strong> — 기다리는 시간을 다른 워프로 채움</td>
+</tr>
+<tr>
+<td><strong>compute-bound</strong> (연산이 많음)</td>
+<td><strong>효과 작거나 오히려 손해</strong> — 자원만 더 씀</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr />
+<h2 id="gpu-정보-확인">GPU 정보 확인<a class="headerlink" href="#gpu-정보-확인" title="Permanent link">#</a></h2>
+<h3 id="cudadeviceprop-구조체">cudaDeviceProp 구조체<a class="headerlink" href="#cudadeviceprop-구조체" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>멤버</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>char name[256]</code></td>
+<td>GPU 이름</td>
+</tr>
+<tr>
+<td><code>int major</code>, <code>int minor</code></td>
+<td><strong>compute capability</strong> (major.minor)</td>
+</tr>
+<tr>
+<td><code>int multiProcessorCount</code></td>
+<td><strong>SM 개수</strong></td>
+</tr>
+<tr>
+<td><code>size_t totalGlobalMem</code></td>
+<td><strong>global memory 크기</strong> (바이트)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="관련-함수">관련 함수<a class="headerlink" href="#관련-함수" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code><span class="n">cudaError_t</span><span class="w"> </span><span class="nf">cudaGetDeviceCount</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="o">*</span><span class="n">count</span><span class="p">);</span><span class="w">                          </span><span class="c1">// GPU 개수</span>
+<span class="n">cudaError_t</span><span class="w"> </span><span class="nf">cudaGetDeviceProperties</span><span class="p">(</span><span class="n">cudaDeviceProp</span><span class="w"> </span><span class="o">*</span><span class="n">prop</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">device</span><span class="p">);</span><span class="w"> </span><span class="c1">// device번 GPU 정보</span>
+</code></pre></div>
+
+<h3 id="코드-lec06-02cu">코드 (lec06_02.cu)<a class="headerlink" href="#코드-lec06-02cu" title="Permanent link">#</a></h3>
+<p><code>helper_cuda.h</code>, <code>helper_string.h</code> 파일을 같은 디렉토리에 넣어야 한다. (<strong><code>_ConvertSMVer2Cores()</code></strong> 가 들어 있음 — compute capability로 <strong>SM당 코어 수</strong>를 알려주는 함수)</p>
+<div class="codehilite"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">"cuda_runtime.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"device_launch_parameters.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"helper_cuda.h"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;stdio.h&gt;</span>
+
+<span class="cp">#define MB (1024*1024)</span>
+
+<span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">ngpus</span><span class="p">;</span>
+<span class="w">    </span><span class="n">cudaGetDeviceCount</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ngpus</span><span class="p">);</span><span class="w">                     </span><span class="c1">// GPU 개수</span>
+
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">ngpus</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">cudaDeviceProp</span><span class="w"> </span><span class="n">devProp</span><span class="p">;</span>
+<span class="w">        </span><span class="n">cudaGetDeviceProperties</span><span class="p">(</span><span class="o">&amp;</span><span class="n">devProp</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">);</span><span class="w">       </span><span class="c1">// i번 GPU 정보</span>
+
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"Device %d: %s</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">devProp</span><span class="p">.</span><span class="n">name</span><span class="p">);</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\t</span><span class="s">Compute capability: %d.%d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="n">devProp</span><span class="p">.</span><span class="n">major</span><span class="p">,</span><span class="w"> </span><span class="n">devProp</span><span class="p">.</span><span class="n">minor</span><span class="p">);</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\t</span><span class="s">The number of streaming multiprocessors: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">               </span><span class="n">devProp</span><span class="p">.</span><span class="n">multiProcessorCount</span><span class="p">);</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\t</span><span class="s">The number of CUDA cores: %d</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
+<span class="w">               </span><span class="n">devProp</span><span class="p">.</span><span class="n">multiProcessorCount</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">_ConvertSMVer2Cores</span><span class="p">(</span><span class="n">devProp</span><span class="p">.</span><span class="n">major</span><span class="p">,</span><span class="w"> </span><span class="n">devProp</span><span class="p">.</span><span class="n">minor</span><span class="p">));</span>
+<span class="w">        </span><span class="n">printf</span><span class="p">(</span><span class="s">"</span><span class="se">\t</span><span class="s">Global memory size: %.2f MB</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="kt">float</span><span class="p">)</span><span class="n">devProp</span><span class="p">.</span><span class="n">totalGlobalMem</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">MB</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="실행-결과">실행 결과<a class="headerlink" href="#실행-결과" title="Permanent link">#</a></h3>
+<div class="codehilite"><pre><span></span><code>Device 0: NVIDIA GeForce RTX 3070
+    Compute capability: 8.6
+    The number of streaming multiprocessors: 46
+    The number of CUDA cores: 5888
+    Global memory size: 8191.50 MB
+</code></pre></div>
+
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p><strong>CUDA core 수 = SM 수 × SM당 코어 수</strong></p>
+<p>RTX 3070: <strong>46 × 128 = 5888</strong> (compute capability 8.6 → SM당 128개)</p>
+</div>
+<hr />
+<h2 id="정리">정리<a class="headerlink" href="#정리" title="Permanent link">#</a></h2>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<ol>
+<li><strong>스레드 → CUDA core, 블록 → SM, 그리드 → GPU.</strong> 블록은 SM들에 균등 분배된다.</li>
+<li>CUDA 스레드는 컨텍스트를 <strong>레지스터에</strong> 두므로 <strong>컨텍스트 스위칭 오버헤드가 거의 없다.</strong></li>
+<li>그래서 <strong>코어보다 많은 스레드</strong>를 돌려 <strong>메모리 지연을 숨길 수 있다</strong> (IO-bound에 유리).</li>
+<li><strong>워프 분기</strong>는 경로를 순차 실행하게 만드므로 <strong>커널 내 분기문은 줄인다.</strong></li>
+<li><code>cudaGetDeviceCount</code> / <code>cudaGetDeviceProperties</code> 로 GPU 정보를 확인한다.</li>
+</ol>
+</div>
+  <footer class="page-footer"><code>content/hpc/08-execution-model.md</code> 에서 생성됨</footer>
+  </main>
+  <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
+<ul>
+<li><a href="#nvidia-gpu-아키텍처">NVIDIA GPU 아키텍처</a></li>
+<li><a href="#sm-streaming-multiprocessor">SM (Streaming Multiprocessor)</a><ul>
+<li><a href="#소프트웨어-하드웨어-대응">소프트웨어 ↔ 하드웨어 대응</a></li>
+<li><a href="#블록의-sm-분배">블록의 SM 분배</a></li>
+<li><a href="#워프-스케줄러와-디스패치-유닛-fermi-sm-예">워프 스케줄러와 디스패치 유닛 (Fermi SM 예)</a></li>
+</ul>
+</li>
+<li><a href="#컨텍스트-스위칭-context-switching">컨텍스트 스위칭 (context switching)</a></li>
+<li><a href="#워프-분기-warp-divergence">워프 분기 (warp divergence)</a></li>
+<li><a href="#메모리-지연-숨기기-latency-hiding">메모리 지연 숨기기 (latency hiding)</a></li>
+<li><a href="#gpu-정보-확인">GPU 정보 확인</a><ul>
+<li><a href="#cudadeviceprop-구조체">cudaDeviceProp 구조체</a></li>
+<li><a href="#관련-함수">관련 함수</a></li>
+<li><a href="#코드-lec06-02cu">코드 (lec06_02.cu)</a></li>
+<li><a href="#실행-결과">실행 결과</a></li>
+</ul>
+</li>
+<li><a href="#정리">정리</a></li>
+</ul>
+</div>
+</aside>
+</div>
+<script>window.SEARCH_INDEX_URL = "../search-index.json";</script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

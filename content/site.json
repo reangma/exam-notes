@@ -32,6 +32,13 @@
         { "file": "hpc/05-cuda-flow.md",             "title": "5. CUDA 프로그램의 기본 흐름" },
         { "file": "hpc/06-cuda-thread-hierarchy.md", "title": "6. CUDA 스레드 계층" },
         { "file": "hpc/07-cuda-thread-indexing.md",  "title": "7. 스레드 레이아웃과 인덱싱" },
+        { "file": "hpc/08-execution-model.md",      "title": "8. CUDA 실행 모델" },
+        { "file": "hpc/09-matmul.md",               "title": "9. CUDA 기반 행렬 곱셈" },
+        { "file": "hpc/10-memory-hierarchy.md",     "title": "10. CUDA 메모리 계층" },
+        { "file": "hpc/11-shared-matmul.md",        "title": "11. 공유 메모리 기반 행렬 곱셈" },
+        { "file": "hpc/12-memory-access.md",        "title": "12. 메모리 접근 성능 최적화" },
+        { "file": "hpc/13-sync-stream.md",          "title": "13. 동기화와 동시 실행" },
+        { "file": "hpc/14-cublas.md",               "title": "14. cuBLAS 기반 행렬 곱셈" },
         { "file": "hpc/98-code.md",                  "title": "코드 모음" },
         { "file": "hpc/99-cheatsheet.md",            "title": "CUDA 치트시트" }
       ]

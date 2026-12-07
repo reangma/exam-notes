@@ -117,6 +117,120 @@ end = clock();
 printf("%f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
 ```
 
+### GPU 정보 (8강)
+
+```c
+int ngpus;
+cudaGetDeviceCount(&ngpus);                 // GPU 수
+cudaDeviceProp devProp;
+cudaGetDeviceProperties(&devProp, 0);       // 0번 GPU 정보
+devProp.name / major / minor / multiProcessorCount / totalGlobalMem
+_ConvertSMVer2Cores(major, minor)           // SM당 CUDA core 수 (helper_cuda.h)
+```
+
+### 반올림 지정 연산 (9강)
+
+```c
+__fmul_rn(x, y)     // float 곱셈, round to nearest even (FMA로 합쳐지지 않음)
+__fadd_rn(x, y)     // float 덧셈
+__dmul_rn(x, y)     // double 곱셈
+// 접미사: _rn (nearest even) / _rz (zero) / _ru (+∞) / _rd (-∞)
+```
+
+### Shared / Constant memory (10강)
+
+```c
+__shared__ float sub[BLOCK_SIZE][BLOCK_SIZE];      // 정적 할당 (커널 안)
+extern __shared__ int smem[];                      // 동적 할당 (커널 밖)
+kernel <<<grid, block, sizeof(int) * size>>> ();   // 3번째 인자 = 동적 shared 크기
+
+__constant__ int constMem[512];                    // 전역 선언, 커널에서 읽기 전용
+cudaMemcpyToSymbol(constMem, table, sizeof(int) * 512);   // 호스트에서 초기화
+
+cudaFuncSetCacheConfig(kernel, cudaFuncCachePreferShared);  // PreferNone / Shared / L1 / Equal
+```
+
+### 동기화 · 원자함수 (13강)
+
+```c
+__syncthreads();                      // 블록 내 스레드 장벽
+__syncwarp();                         // 워프(32개) 내 스레드 장벽
+
+atomicAdd(int* addr, int val);        // *addr += val
+atomicSub / atomicExch / atomicMin / atomicMax
+atomicInc / atomicDec (unsigned int)
+atomicCAS(int* addr, int compare, int val);   // compare and swap
+```
+
+### 스트림 · pinned memory (13강)
+
+```c
+cudaStream_t stream[4];
+cudaStreamCreate(&stream[i]);
+kernel <<<grid, block, 0, stream[i]>>> (...);       // 4번째 인자 = 스트림
+cudaMemcpyAsync(dst, src, bytes, kind, stream[i]);  // 비동기 복사 (pinned 필수)
+cudaStreamSynchronize(stream[i]);                   // 특정 스트림 대기
+cudaStreamQuery(stream[i]);                         // cudaSuccess / cudaErrorNotReady
+cudaStreamDestroy(stream[i]);
+
+cudaMallocHost(&ptr, bytes);          // pinned memory 할당
+cudaFreeHost(ptr);                    // pinned memory 해제
+```
+
+### 이벤트 (13강)
+
+```c
+cudaEvent_t start, stop;
+float time;
+cudaEventCreate(&start);
+cudaEventCreate(&stop);
+cudaEventRecord(start);               // 2번째 인자 생략 = NULL 스트림
+/* ... H2D, kernel, D2H ... */
+cudaEventRecord(stop);
+cudaEventSynchronize(stop);           // 또는 cudaDeviceSynchronize()
+cudaEventElapsedTime(&time, start, stop);   // ms
+cudaEventDestroy(start);
+cudaEventDestroy(stop);
+```
+
+### 다중 GPU (13강)
+
+```c
+cudaGetDeviceCount(&count);
+cudaSetDevice(1);                     // 이후 작업은 1번 GPU
+cudaGetDevice(&dev);                  // 현재 GPU 번호
+```
+
+### BLAS / cuBLAS (14강)
+
+```c
+// CPU BLAS (#include <cblas.h> 또는 <mkl.h>) — C = alpha*A*B + beta*C
+cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
+            m, n, k, alpha, A, k, B, n, beta, C, n);
+
+// cuBLAS (#include <cublas_v2.h>) — column-major이므로 B, A 순서 + m, n 교환
+cublasHandle_t handle;
+cublasCreate(&handle);
+cublasDgemm(handle, CUBLAS_OP_N, CUBLAS_OP_N,
+            n, m, k, &alpha, dB, n, dA, k, &beta, dC, n);
+cublasDestroy(handle);
+```
+
+### 시간 측정 (clock_gettime, 14강)
+
+```c
+double elapsed_time(struct timespec start, struct timespec end)
+{
+    return ((end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) * 1.0e-9);
+}
+
+struct timespec start, end;
+clock_gettime(CLOCK_MONOTONIC, &start);
+/* ... */
+clock_gettime(CLOCK_MONOTONIC, &end);
+printf("%.6f ms\n", elapsed_time(start, end) * 1000.0);
+```
+
 ---
 
 ## 전체 소스코드
@@ -632,6 +746,838 @@ for (int row = 0; row < ROW_SIZE; row++) {
 }
 ```
 
+
+---
+
+## 기말 소스코드
+
+### lec06_02.cu — GPU 정보 확인
+
+```c
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include "helper_cuda.h"
+#include <stdio.h>
+
+#define MB (1024*1024)
+
+int main(void)
+{
+    int ngpus;
+    cudaGetDeviceCount(&ngpus);                     // GPU 개수
+
+    for (int i = 0; i < ngpus; i++) {
+        cudaDeviceProp devProp;
+        cudaGetDeviceProperties(&devProp, i);       // i번 GPU 정보
+
+        printf("Device %d: %s\n", i, devProp.name);
+        printf("\tCompute capability: %d.%d\n", devProp.major, devProp.minor);
+        printf("\tThe number of streaming multiprocessors: %d\n",
+               devProp.multiProcessorCount);
+        printf("\tThe number of CUDA cores: %d\n",
+               devProp.multiProcessorCount * _ConvertSMVer2Cores(devProp.major, devProp.minor));
+        printf("\tGlobal memory size: %.2f MB\n", (float)devProp.totalGlobalMem / MB);
+    }
+    return 0;
+}
+```
+
+### lec07_01.cu — 행렬 곱셈 (global memory)
+
+이후 모든 행렬곱 코드의 **뼈대**.
+
+```c
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <time.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define BLOCK_SIZE 16
+
+__global__ void matMul(float *A, float *B, float *C, int m, int n, int k)
+{
+    // thread indexing
+    int col = (blockIdx.x * blockDim.x) + threadIdx.x;
+    int row = (blockIdx.y * blockDim.y) + threadIdx.y;
+    int index = row * n + col;
+
+    if ((row < m) && (col < n)) {
+        C[index] = 0.0;
+        for (int offset = 0; offset < k; offset++)
+            C[index] += A[row * k + offset] * B[offset * n + col];
+            //C[index] += __fmul_rn(A[row * k + offset], B[offset * n + col]);
+    }
+}
+
+int main(void)
+{
+    int m = 1024;
+    int n = 1024;
+    int k = 1024;
+    int sizeA = m * k;
+    int sizeB = k * n;
+    int sizeC = m * n;
+    int result;
+    float *A, *B, *C, *hC;
+    float *dA, *dB, *dC;
+    clock_t start, end, start_total, end_total;
+
+    // memory allocation on host
+    A  = (float *)malloc(sizeof(float) * sizeA);
+    B  = (float *)malloc(sizeof(float) * sizeB);
+    C  = (float *)malloc(sizeof(float) * sizeC);    // GPU 결과
+    hC = (float *)malloc(sizeof(float) * sizeC);    // CPU 결과
+
+    // initialize
+    memset(A, 0, sizeof(float) * sizeA);
+    memset(B, 0, sizeof(float) * sizeB);
+    memset(C, 0, sizeof(float) * sizeC);
+    memset(hC, 0, sizeof(float) * sizeC);
+
+    // set data (0.00 ~ 9.99 사이의 실수)
+    for (int i = 0; i < sizeA; i++)
+        A[i] = ((rand() % 10) + ((rand() % 100) / 100.0));
+    for (int i = 0; i < sizeB; i++)
+        B[i] = ((rand() % 10) + ((rand() % 100) / 100.0));
+
+    // matrix multiplication on host (CPU)
+    start = clock();
+    for (int row = 0; row < m; row++)
+        for (int col = 0; col < n; col++)
+            for (int offset = 0; offset < k; offset++)
+                hC[row * n + col] += A[row * k + offset] * B[offset * n + col];
+    end = clock();
+    printf("Computation on host (CPU): %f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+    // memory allocation on device
+    cudaMalloc(&dA, sizeof(float) * sizeA);
+    cudaMalloc(&dB, sizeof(float) * sizeB);
+    cudaMalloc(&dC, sizeof(float) * sizeC);
+
+    // initialize
+    cudaMemset(dA, 0, sizeof(float) * sizeA);
+    cudaMemset(dB, 0, sizeof(float) * sizeB);
+    cudaMemset(dC, 0, sizeof(float) * sizeC);
+
+    start_total = clock();
+
+    // memory copy (host -> device)
+    start = clock();
+    cudaMemcpy(dA, A, sizeof(float) * sizeA, cudaMemcpyHostToDevice);
+    cudaMemcpy(dB, B, sizeof(float) * sizeB, cudaMemcpyHostToDevice);
+    end = clock();
+    printf("Memory copy: host -> device: %f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+    // kernel call (matrix multiplication on device (GPU))
+    start = clock();
+    dim3 dimBlock(BLOCK_SIZE, BLOCK_SIZE, 1);
+    dim3 dimGrid(ceil((float)n / (float)dimBlock.x), ceil((float)m / (float)dimBlock.y), 1);
+    matMul <<<dimGrid, dimBlock>>> (dA, dB, dC, m, n, k);    // 행렬C 기준의 스레드 레이아웃
+    cudaDeviceSynchronize();
+    end = clock();
+    printf("Computation on device (GPU): %f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+    // memory copy (device -> host)
+    start = clock();
+    cudaMemcpy(C, dC, sizeof(float) * sizeC, cudaMemcpyDeviceToHost);
+    end = clock();
+    printf("Memory copy: device -> host: %f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+    end_total = clock();
+    printf("CUDA Total: %f ms\n", (double)(end_total - start_total) * 1000.0 / CLOCKS_PER_SEC);
+
+    // memory deallocation on device
+    cudaFree(dA);
+    cudaFree(dB);
+    cudaFree(dC);
+
+    // check results
+    result = memcmp(C, hC, sizeof(float) * sizeC);
+    if (result == 0)
+        printf("The matrix multiplication on the device (GPU) is the same as the the host (CPU)\n");
+    else
+        printf("The matrix multiplication on the device (GPU) is not the same as the the host (CPU)\n");
+
+    // memory deallocation on host
+    free(A);
+    free(B);
+    free(C);
+    free(hC);
+    return 0;
+}
+```
+
+`__fmul_rn` 버전 커널 (FMA 차이 제거):
+
+```c
+C[index] += __fmul_rn(A[row * k + offset], B[offset * n + col]);
+```
+
+### lec09_01.cu — 행렬 곱셈 (shared memory 타일링)
+
+```c
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <time.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define BLOCK_SIZE 16
+
+__global__ void matMul(float *A, float *B, float *C, int m, int n, int k)
+{
+    int col = (blockIdx.x * blockDim.x) + threadIdx.x;  // 스레드의 전역 번호 (global ID)
+    int row = (blockIdx.y * blockDim.y) + threadIdx.y;
+    int localCol = threadIdx.x;                         // 블록 내 스레드의 지역 번호 (local ID)
+    int localRow = threadIdx.y;
+    float val = 0;                                      // 지역변수: register 또는 local memory
+
+    __shared__ float subA[BLOCK_SIZE][BLOCK_SIZE];      // 행렬 A의 데이터 블록 (shared memory)
+    __shared__ float subB[BLOCK_SIZE][BLOCK_SIZE];      // 행렬 B의 데이터 블록 (shared memory)
+
+    for (int bID = 0; bID < ceil((float)k / (float)BLOCK_SIZE); bID++) {
+        int stride = bID * BLOCK_SIZE;
+
+        // 1) global memory의 A, B 데이터 블록을 shared memory로 복사
+        if ((row >= m) || (stride + localCol >= k))
+            subA[localRow][localCol] = 0.0;
+        else
+            subA[localRow][localCol] = A[row * k + (stride + localCol)];
+
+        if ((col >= n) || (stride + localRow >= k))
+            subB[localRow][localCol] = 0.0;
+        else
+            subB[localRow][localCol] = B[(stride + localRow) * n + col];
+
+        __syncthreads();    // 블록 내 모든 스레드가 복사를 끝낼 때까지 대기
+
+        // 2) shared memory의 데이터 블록으로 부분 곱 누적
+        for (int i = 0; i < BLOCK_SIZE; i++)
+            val += subA[localRow][i] * subB[i][localCol];
+
+        __syncthreads();    // 모든 스레드가 계산을 끝낼 때까지 대기 (다음 블록으로 덮어쓰기 전)
+    }
+
+    if ((row < m) && (col < n))
+        C[row * n + col] = val;
+}
+
+// main()은 lec07_01.cu와 동일
+```
+
+### lec10_01_x_row.cu — global, 최적화 미적용 (x → row)
+
+```c
+#define BLOCK_SIZE 16
+
+__global__ void matMul(float *A, float *B, float *C, int m, int n, int k)
+{
+    // thread indexing  (x → row, y → col 로 뒤바꿈)
+    int row = (blockIdx.x * blockDim.x) + threadIdx.x;
+    int col = (blockIdx.y * blockDim.y) + threadIdx.y;
+    int index = row * n + col;
+
+    if ((row < m) && (col < n)) {
+        C[index] = 0.0;
+        for (int offset = 0; offset < k; offset++)
+            //C[index] += A[row * k + offset] * B[offset * n + col];
+            C[index] += __fmul_rn(A[row * k + offset], B[offset * n + col]);
+    }
+}
+```
+
+```c
+dim3 dimBlock(BLOCK_SIZE, BLOCK_SIZE, 1);
+dim3 dimGrid(ceil((float)m / (float)dimBlock.x), ceil((float)n / (float)dimBlock.y), 1);
+matMul <<<dimGrid, dimBlock>>> (dA, dB, dC, m, n, k);
+```
+
+### lec10_02_x_row.cu — shared, 최적화 미적용 (x → row)
+
+```c
+#define BLOCK_SIZE 16
+
+__global__ void matMul(float *A, float *B, float *C, int m, int n, int k)
+{
+    int row = (blockIdx.x * blockDim.x) + threadIdx.x;  // 전역 번호 (x → row)
+    int col = (blockIdx.y * blockDim.y) + threadIdx.y;
+    int localRow = threadIdx.x;                         // 지역 번호 (x → localRow)
+    int localCol = threadIdx.y;
+    float val = 0;
+
+    __shared__ float subA[BLOCK_SIZE][BLOCK_SIZE];
+    __shared__ float subB[BLOCK_SIZE][BLOCK_SIZE];
+
+    for (int bID = 0; bID < ceil((float)k / (float)BLOCK_SIZE); bID++) {
+        int stride = bID * BLOCK_SIZE;
+
+        if ((row >= m) || (stride + localCol >= k))
+            subA[localRow][localCol] = 0.0;
+        else
+            subA[localRow][localCol] = A[row * k + (stride + localCol)];
+
+        if ((col >= n) || (stride + localRow >= k))
+            subB[localRow][localCol] = 0.0;
+        else
+            subB[localRow][localCol] = B[(stride + localRow) * n + col];
+
+        __syncthreads();
+
+        for (int i = 0; i < BLOCK_SIZE; i++)
+            val += subA[localRow][i] * subB[i][localCol];
+
+        __syncthreads();
+    }
+
+    if ((row < m) && (col < n))
+        C[row * n + col] = val;
+}
+```
+
+### lec11_01.cu — __syncwarp
+
+```c
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <stdio.h>
+
+#define BLOCK_SIZE 64
+
+__global__ void syncWarp_test()
+{
+    int tID = threadIdx.x;
+    int warpID = (int)(tID/32);
+    __shared__ int masterID[BLOCK_SIZE/32];   // 블록 내 모든 스레드가 공유
+
+    if (tID % 32 == 0) {
+        masterID[warpID] = tID;               // 각 워프의 첫 번째 스레드의 threadIdx.x 저장
+    }
+    __syncwarp();                             // 워프 내 모든 스레드의 작업이 끝날 때까지 대기
+
+    printf("[threadIdx.x: %d] The master of our warp is %d\n", tID, masterID[warpID]);
+}
+
+int main(void)
+{
+    syncWarp_test <<< 1, BLOCK_SIZE >>> ();   // 블록 1개, 스레드 64개 → 워프 2개
+    cudaDeviceSynchronize();
+    return 0;
+}
+```
+
+### lec11_02.cu — 원자함수로 스레드 수 세기
+
+```c
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <time.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define BLOCK_SIZE 16
+
+// 1. 원자함수를 사용하지 않는 경우
+__global__ void threadCounting_noSync(int *a)
+{
+    (*a)++;   // 모든 스레드가 동시에 접근 → 실행할 때마다 결과가 다름
+}
+
+// 2. global memory와 원자함수를 사용하는 경우
+__global__ void threadCounting_atomicGlobal(int *a)
+{
+    atomicAdd(a, 1);   // 그리드 내 모든 스레드가 한 번에 한 스레드씩 접근
+}
+
+// 3. shared memory와 원자함수를 사용하는 경우
+__global__ void threadCounting_atomicShared(int *a)
+{
+    __shared__ int sa;
+
+    if ((threadIdx.x == 0) && (threadIdx.y == 0))
+        sa = 0;            // 각 블록의 첫 번째 스레드가 sa를 0으로 초기화
+    __syncthreads();
+
+    atomicAdd(&sa, 1);     // 블록 내 스레드들이 shared memory의 sa에 원자 연산
+    __syncthreads();
+
+    if ((threadIdx.x == 0) && (threadIdx.y == 0))
+        atomicAdd(a, sa);  // 각 블록의 첫 번째 스레드만 global memory의 a에 원자 연산
+}
+
+int main(void)
+{
+    int m = 1024;
+    int n = 1024;
+    int *a;
+    int *da;
+    clock_t start, end;
+
+    a = (int *)malloc(sizeof(int));
+    memset(a, 0, sizeof(int));
+    cudaMalloc(&da, sizeof(int));
+    cudaMemset(da, 0, sizeof(int));
+
+    dim3 dimBlock(BLOCK_SIZE, BLOCK_SIZE, 1);
+    dim3 dimGrid(ceil((float)m/(float)BLOCK_SIZE), ceil((float)n/(float)BLOCK_SIZE), 1);
+
+    // 1. 원자함수 미사용
+    start = clock();
+    cudaMemset(da, 0, sizeof(int));
+    threadCounting_noSync <<<dimGrid, dimBlock>>> (da);
+    cudaDeviceSynchronize();
+    end = clock();
+    cudaMemcpy(a, da, sizeof(int), cudaMemcpyDeviceToHost);
+    printf("No synchronization | result: %d | time: %f ms\n", *a, (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+    // 2. global memory + 원자함수
+    start = clock();
+    cudaMemset(da, 0, sizeof(int));
+    threadCounting_atomicGlobal <<<dimGrid, dimBlock>>> (da);
+    cudaDeviceSynchronize();
+    end = clock();
+    cudaMemcpy(a, da, sizeof(int), cudaMemcpyDeviceToHost);
+    printf("Global memory based synchronization | result: %d | time: %f ms\n", *a, (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+    // 3. shared memory + 원자함수
+    start = clock();
+    cudaMemset(da, 0, sizeof(int));
+    threadCounting_atomicShared <<<dimGrid, dimBlock>>> (da);
+    cudaDeviceSynchronize();
+    end = clock();
+    cudaMemcpy(a, da, sizeof(int), cudaMemcpyDeviceToHost);
+    printf("Shared memory based synchronization | result: %d | time: %f ms\n", *a, (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+    cudaFree(da);
+    free(a);
+    return 0;
+}
+```
+
+### lec11_03.cu — 다중 스트림 + pinned memory
+
+```c
+#include "cuda_runtime.h"
+#include "device_launch_parameters.h"
+#include <time.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define NUM_BLOCK  128*1024
+#define NUM_THREAD 1024
+#define ARRAY_SIZE NUM_BLOCK*NUM_THREAD
+#define NUM_STREAM 4
+#define WORK_LOAD  256
+
+__global__ void myKernel(int *_in, int *_out)
+{
+    int tID = (blockIdx.x * blockDim.x) + threadIdx.x;
+    int temp = 0;
+    int in = _in[tID];
+    for (int i = 0; i < WORK_LOAD; i++)
+        temp = (temp + in * 5) % 10;
+    _out[tID] = temp;
+}
+
+int main(void)
+{
+    int *in = NULL, *out = NULL, *dIn = NULL, *dOut = NULL;
+    clock_t start, end;
+
+    // 호스트에 pinned memory 할당
+    cudaMallocHost(&in, sizeof(int) * ARRAY_SIZE);
+    memset(in, 0, sizeof(int) * ARRAY_SIZE);
+    cudaMallocHost(&out, sizeof(int) * ARRAY_SIZE);
+    memset(out, 0, sizeof(int) * ARRAY_SIZE);
+
+    // 디바이스에 global memory 할당
+    cudaMalloc(&dIn, sizeof(int) * ARRAY_SIZE);
+    cudaMemset(dIn, 0, sizeof(int) * ARRAY_SIZE);
+    cudaMalloc(&dOut, sizeof(int) * ARRAY_SIZE);
+    cudaMemset(dOut, 0, sizeof(int) * ARRAY_SIZE);
+
+    for (int i = 0; i < ARRAY_SIZE; i++)
+        in[i] = rand() % 10;
+
+    // 1. 단일 스트림(NULL 스트림) → 순차 실행
+    start = clock();
+    cudaMemcpy(dIn, in, sizeof(int) * ARRAY_SIZE, cudaMemcpyHostToDevice);
+    myKernel <<< NUM_BLOCK, NUM_THREAD >>> (dIn, dOut);
+    cudaMemcpy(out, dOut, sizeof(int) * ARRAY_SIZE, cudaMemcpyDeviceToHost);
+    cudaDeviceSynchronize();
+    end = clock();
+    printf("Single stream: %f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+    // 2. 다중 스트림(non-NULL 스트림) → 동시 실행
+    cudaStream_t stream[NUM_STREAM];
+    for (int i = 0; i < NUM_STREAM; i++)
+        cudaStreamCreate(&stream[i]);
+
+    int chunkSize = ARRAY_SIZE / NUM_STREAM;   // 스트림마다 처리할 데이터 크기
+
+    start = clock();
+    // 비동기 메모리 복사 (H → D)
+    for (int i = 0; i < NUM_STREAM; i++) {
+        int offset = chunkSize * i;
+        cudaMemcpyAsync(dIn + offset, in + offset, sizeof(int) * chunkSize, cudaMemcpyHostToDevice, stream[i]);
+    }
+    // 비동기 커널 실행
+    for (int i = 0; i < NUM_STREAM; i++) {
+        int offset = chunkSize * i;
+        myKernel <<< NUM_BLOCK / NUM_STREAM, NUM_THREAD, 0, stream[i] >>> (dIn + offset, dOut + offset);
+    }
+    // 비동기 메모리 복사 (D → H)
+    for (int i = 0; i < NUM_STREAM; i++) {
+        int offset = chunkSize * i;
+        cudaMemcpyAsync(out + offset, dOut + offset, sizeof(int) * chunkSize, cudaMemcpyDeviceToHost, stream[i]);
+    }
+    cudaDeviceSynchronize();   // 모든 스트림의 모든 task가 끝날 때까지 대기
+    end = clock();
+    printf("Multiple stream: %f ms\n", (double)(end - start) * 1000.0 / CLOCKS_PER_SEC);
+
+    for (int i = 0; i < NUM_STREAM; i++)
+        cudaStreamDestroy(stream[i]);
+
+    cudaFreeHost(in);    // pinned memory 해제
+    cudaFreeHost(out);
+    cudaFree(dIn);
+    cudaFree(dOut);
+    return 0;
+}
+```
+
+### lec11_04.cu — 이벤트로 스트림 시간 측정 (main)
+
+커널·헤더·define은 lec11_03과 동일 (`<time.h>` 제외).
+
+```c
+int main(void)
+{
+    int *in = NULL, *out = NULL, *dIn = NULL, *dOut = NULL;
+    float time;
+    cudaEvent_t start_ss, stop_ss, start_ms[NUM_STREAM], stop_ms[NUM_STREAM];   // 이벤트 선언
+
+    // ... pinned memory / global memory 할당, 데이터 초기화 (lec11_03과 동일) ...
+
+    // 1. 단일 스트림
+    cudaEventCreate(&start_ss);
+    cudaEventCreate(&stop_ss);
+    cudaEventRecord(start_ss);                 // NULL 스트림에 start_ss 기록
+    cudaMemcpy(dIn, in, sizeof(int) * ARRAY_SIZE, cudaMemcpyHostToDevice);
+    myKernel <<< NUM_BLOCK, NUM_THREAD >>> (dIn, dOut);
+    cudaMemcpy(out, dOut, sizeof(int) * ARRAY_SIZE, cudaMemcpyDeviceToHost);
+    cudaEventRecord(stop_ss);                  // NULL 스트림에 stop_ss 기록
+    cudaDeviceSynchronize();                   // cudaEventSynchronize(stop_ss) 를 써도 됨
+    cudaEventElapsedTime(&time, start_ss, stop_ss);
+    printf("Single stream : %f ms\n", time);
+    cudaEventDestroy(start_ss);
+    cudaEventDestroy(stop_ss);
+
+    // 2. 다중 스트림
+    cudaStream_t stream[NUM_STREAM];
+    for (int i = 0; i < NUM_STREAM; i++) {
+        cudaStreamCreate(&stream[i]);
+        cudaEventCreate(&start_ms[i]);
+        cudaEventCreate(&stop_ms[i]);
+    }
+
+    int chunkSize = ARRAY_SIZE / NUM_STREAM;
+
+    for (int i = 0; i < NUM_STREAM; i++) {
+        int offset = chunkSize * i;
+        cudaEventRecord(start_ms[i], stream[i]);   // stream[i]에 start_ms[i] 기록
+        cudaMemcpyAsync(dIn + offset, in + offset, sizeof(int) * chunkSize, cudaMemcpyHostToDevice, stream[i]);
+    }
+    for (int i = 0; i < NUM_STREAM; i++) {
+        int offset = chunkSize * i;
+        myKernel <<< NUM_BLOCK / NUM_STREAM, NUM_THREAD, 0, stream[i] >>> (dIn + offset, dOut + offset);
+    }
+    for (int i = 0; i < NUM_STREAM; i++) {
+        int offset = chunkSize * i;
+        cudaMemcpyAsync(out + offset, dOut + offset, sizeof(int) * chunkSize, cudaMemcpyDeviceToHost, stream[i]);
+        cudaEventRecord(stop_ms[i], stream[i]);    // stream[i]에 stop_ms[i] 기록
+    }
+    cudaDeviceSynchronize();
+
+    for (int i = 0; i < NUM_STREAM; i++) {
+        cudaEventElapsedTime(&time, start_ms[i], stop_ms[i]);
+        printf("Multiple stream[%d] : %f ms\n", i, time);
+        cudaEventDestroy(start_ms[i]);
+        cudaEventDestroy(stop_ms[i]);
+        cudaStreamDestroy(stream[i]);
+    }
+
+    cudaFreeHost(in);
+    cudaFreeHost(out);
+    cudaFree(dIn);
+    cudaFree(dOut);
+    return 0;
+}
+```
+
+### lec12_01_cblas.c — BLAS 행렬곱 (CPU)
+
+```c
+#include <time.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#if defined(__INTEL_LLVM_COMPILER)
+#include <mkl.h>          // Intel 컴파일러 → MKL
+#elif defined(__GNUC__)
+#include <cblas.h>        // GNU 컴파일러 → OpenBLAS
+#endif
+
+double elapsed_time(struct timespec start, struct timespec end)
+{
+    return ((end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) * 1.0e-9);
+}
+
+int main(void)
+{
+    const int m = 1024;
+    const int n = 1024;
+    const int k = 1024;
+    const int sizeA = m * k;
+    const int sizeB = k * n;
+    const int sizeC = m * n;
+    int result;
+    double *A, *B, *C, *hC;
+    double alpha = 1.0f, beta = 0.0f;
+    struct timespec start, end;
+
+    // memory allocation on host
+    A = (double *)malloc(sizeof(double) * sizeA);
+    B = (double *)malloc(sizeof(double) * sizeB);
+    C = (double *)malloc(sizeof(double) * sizeC);
+    hC = (double *)malloc(sizeof(double) * sizeC);
+
+    // initialize
+    memset(A, 0, sizeof(double) * sizeA);
+    memset(B, 0, sizeof(double) * sizeB);
+    memset(C, 0, sizeof(double) * sizeC);
+    memset(hC, 0, sizeof(double) * sizeC);
+
+    // set data
+    for (int i = 0; i < sizeA; i++)
+        A[i] = ((rand() % 10) + ((rand() % 100) / 100.0));
+    for (int i = 0; i < sizeB; i++)
+        B[i] = ((rand() % 10) + ((rand() % 100) / 100.0));
+
+    // 1. Using for
+    clock_gettime(CLOCK_MONOTONIC, &start);
+    for (int row = 0; row < m; row++)
+        for (int col = 0; col < n; col++)
+            for (int offset = 0; offset < k; offset++)
+                hC[row * n + col] += A[row * k + offset] * B[offset * n + col];
+    clock_gettime(CLOCK_MONOTONIC, &end);
+    printf("Computation on host (CPU for): %.6f ms\n", elapsed_time(start, end)*1000.0);
+
+    // 2. Using cblas
+    clock_gettime(CLOCK_MONOTONIC, &start);
+    cblas_dgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans, m, n, k, alpha, A, k, B, n, beta, C, n);
+    clock_gettime(CLOCK_MONOTONIC, &end);
+    printf("Computation on host (CPU cblas): %.6f ms\n", elapsed_time(start, end)*1000.0);
+
+    free(A);
+    free(B);
+    free(C);
+    free(hC);
+    return 0;
+}
+```
+
+### lec12_01_cublas.cu — CUDA kernel vs cuBLAS
+
+```c
+#include <cuda_runtime.h>
+#include <cublas_v2.h>
+#include <time.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <cblas.h>
+
+#define BLOCK_SIZE 16
+
+double elapsed_time(struct timespec start, struct timespec end)
+{
+    return ((end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) * 1.0e-9);
+}
+
+__global__ void matMul(double *A, double *B, double *C, int m, int n, int k)
+{
+    int col = (blockIdx.x * blockDim.x) + threadIdx.x;
+    int row = (blockIdx.y * blockDim.y) + threadIdx.y;
+    int index = row * n + col;
+
+    if ((row < m) && (col < n)) {
+        C[index] = 0.0;
+        for (int offset = 0; offset < k; offset++) {
+            C[index] += A[row * k + offset] * B[offset * n + col];
+        }
+    }
+}
+
+int main(void)
+{
+    const int m = 1024;
+    const int n = 1024;
+    const int k = 1024;
+    const int sizeA = m * k;
+    const int sizeB = k * n;
+    const int sizeC = m * n;
+    int result;
+    double *A, *B, *C, *hC;
+    double *dA, *dB, *dC, *dCT;
+    double alpha = 1.0f, beta = 0.0f;
+    float time;
+    struct timespec start, end;
+    cudaEvent_t start_ss, stop_ss;
+
+    // memory allocation / initialize / set data (lec12_01_cblas.c와 동일)
+    A = (double *)malloc(sizeof(double) * sizeA);
+    B = (double *)malloc(sizeof(double) * sizeB);
+    C = (double *)malloc(sizeof(double) * sizeC);
+    hC = (double *)malloc(sizeof(double) * sizeC);
+    memset(A, 0, sizeof(double) * sizeA);
+    memset(B, 0, sizeof(double) * sizeB);
+    memset(C, 0, sizeof(double) * sizeC);
+    memset(hC, 0, sizeof(double) * sizeC);
+    for (int i = 0; i < sizeA; i++)
+        A[i] = ((rand() % 10) + ((rand() % 100) / 100.0));
+    for (int i = 0; i < sizeB; i++)
+        B[i] = ((rand() % 10) + ((rand() % 100) / 100.0));
+
+    //----------------------------------------------
+    // 1. CPU (GNU for)
+    //----------------------------------------------
+    clock_gettime(CLOCK_MONOTONIC, &start);
+    for (int row = 0; row < m; row++)
+        for (int col = 0; col < n; col++)
+            for (int offset = 0; offset < k; offset++)
+                hC[row * n + col] += A[row * k + offset] * B[offset * n + col];
+    clock_gettime(CLOCK_MONOTONIC, &end);
+    printf("Computation on host (CPU for): %.6f ms\n\n", elapsed_time(start, end)*1000.0);
+
+    //----------------------------------------------
+    // 2. GPU
+    //----------------------------------------------
+    cudaMalloc(&dA, sizeof(double) * sizeA);
+    cudaMalloc(&dB, sizeof(double) * sizeB);
+    cudaMalloc(&dC, sizeof(double) * sizeC);
+    cudaMalloc(&dCT, sizeof(double) * sizeC);
+    cudaMemset(dA, 0, sizeof(double) * sizeA);
+    cudaMemset(dB, 0, sizeof(double) * sizeB);
+    cudaMemset(dC, 0, sizeof(double) * sizeC);
+    cudaMemset(dCT, 0, sizeof(double) * sizeC);
+
+    //----------------------------------------------
+    // 2-1. CUDA kernel
+    //----------------------------------------------
+    cudaEventCreate(&start_ss);
+    cudaEventCreate(&stop_ss);
+    cudaEventRecord(start_ss);
+
+    cudaMemcpy(dA, A, sizeof(double) * sizeA, cudaMemcpyHostToDevice);
+    cudaMemcpy(dB, B, sizeof(double) * sizeB, cudaMemcpyHostToDevice);
+
+    dim3 dimBlock(BLOCK_SIZE, BLOCK_SIZE, 1);
+    dim3 dimGrid(ceil((float)n/(float)dimBlock.x), ceil((float)m/(float)dimBlock.y), 1);
+    matMul <<<dimGrid, dimBlock>>> (dA, dB, dC, m, n, k);
+
+    cudaMemcpy(C, dC, sizeof(double) * sizeC, cudaMemcpyDeviceToHost);
+
+    cudaEventRecord(stop_ss);
+    cudaDeviceSynchronize();
+    cudaEventElapsedTime(&time, start_ss, stop_ss);
+    printf("CUDA kernel: %f ms\n", time);
+    cudaEventDestroy(start_ss);
+    cudaEventDestroy(stop_ss);
+
+    result = memcmp(C, hC, sizeof(double) * sizeC);
+    if (result == 0)
+        printf("The matrix multiplication on the device (CUDA kernel) is the same as the host (CPU)\n\n");
+    else
+        printf("The matrix multiplication on the device (CUDA kernel) is not the same as the host (CPU)\n\n");
+
+    //----------------------------------------------
+    // 2-2. CUDA cublas
+    //----------------------------------------------
+    cublasHandle_t handle;
+    cublasCreate(&handle);
+
+    cudaEventCreate(&start_ss);
+    cudaEventCreate(&stop_ss);
+    cudaEventRecord(start_ss);
+
+    cudaMemcpy(dA, A, sizeof(double) * sizeA, cudaMemcpyHostToDevice);
+    cudaMemcpy(dB, B, sizeof(double) * sizeB, cudaMemcpyHostToDevice);
+
+    // C = alpha * A * B + beta * C  (column-major이므로 B, A 순서)
+    cublasDgemm(handle, CUBLAS_OP_N, CUBLAS_OP_N, n, m, k, &alpha, dB, n, dA, k, &beta, dC, n);
+
+    cudaMemcpy(C, dC, sizeof(double) * sizeC, cudaMemcpyDeviceToHost);
+
+    cudaEventRecord(stop_ss);
+    cudaDeviceSynchronize();
+    cudaEventElapsedTime(&time, start_ss, stop_ss);
+    printf("CUDA cuBLAS: %f ms\n", time);
+    cudaEventDestroy(start_ss);
+    cudaEventDestroy(stop_ss);
+
+    result = memcmp(C, hC, sizeof(double) * sizeC);
+    if (result == 0)
+        printf("The matrix multiplication on the device (CUDA cublas) is the same as the host (CPU)\n\n");
+    else
+        printf("The matrix multiplication on the device (CUDA cublas) is not the same as the host (CPU)\n\n");
+
+    // memory deallocation
+    cublasDestroy(handle);
+    cudaFree(dA);
+    cudaFree(dB);
+    cudaFree(dC);
+    cudaFree(dCT);
+    free(A);
+    free(B);
+    free(C);
+    free(hC);
+    return 0;
+}
+```
+
+### lec12_02_cupy.py — NumPy vs CuPy
+
+```python
+# -*- coding: utf-8 -*-
+import numpy as np
+import cupy as cp
+import time
+
+N = 1024
+
+# 1. NumPy를 이용한 행렬곱
+A = np.random.rand(N, N).astype(np.float64)
+B = np.random.rand(N, N).astype(np.float64)
+start = time.perf_counter()
+C = A @ B      # CPU에서 BLAS (OpenMP 기반 multi-threading)
+end = time.perf_counter()
+print(f"Computation on device (numpy): {(end - start)*1000:.3f} ms ")
+
+# 2. CuPy를 이용한 행렬곱
+A = cp.random.rand(N, N, dtype=cp.float64)
+B = cp.random.rand(N, N, dtype=cp.float64)
+start = time.perf_counter()
+C = A @ B      # GPU에서 cuBLAS (CUDA 기반 multi-threading)
+end = time.perf_counter()
+print(f"Computation on device (cupy): {(end - start)*1000:.3f} ms ")
+```
+
 ---
 
 ## job_gpu.sh — Slurm Job 스크립트
@@ -671,6 +1617,33 @@ $ tail -f prog.log
 
 $ passwd                                     # 비밀번호 변경
 $ quota -s                                   # 디스크 할당량 확인
+```
+
+기말 컴파일 옵션 / 모듈:
+
+```bash
+$ nvcc -o lec07_01 lec07_01.cu -Xcompiler "-O3 -mfma"     # CPU(gcc)도 FMA 사용
+$ nvcc -o lec07_01 lec07_01.cu --fmad=false               # GPU FMA 끄기
+$ nvcc -o prog prog.cu --maxrregcount 32                  # 스레드당 레지스터 수 제한
+
+$ module purge
+$ module load gnu15 openblas                              # GNU + OpenBLAS
+$ gcc -o lec12_01 lec12_01_cblas.c -O3 -mfma -I$OPENBLAS_INC -L$OPENBLAS_LIB -lopenblas
+
+$ module purge
+$ module load intel                                       # Intel + MKL
+$ source /opt/intel/oneapi/setvars.sh --force
+$ icx -o lec12_01 lec12_01_cblas.c -qmkl -xCORE-AVX512
+
+$ module purge
+$ module load gnu15 openblas cuda nvhpc                   # cuBLAS
+$ nvcc -o lec12_01 lec12_01_cublas.cu -lcublas -Xcompiler "-O3 -mfma -I$OPENBLAS_INC -L$OPENBLAS_LIB -lopenblas"
+
+$ module purge
+$ module load cuda nvhpc-byo-compiler cupy                # CuPy (job: python lec12_02_cupy.py >& lec12_02.log)
+
+$ export OMP_NUM_THREADS=8                                # BLAS 멀티스레드 수
+$ sbatch job_gpu.sh
 ```
 
 CUDA 개발 환경 설치 (Ubuntu):
