@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. 언어 변이 ② — 연령, 힘, 언어적 아비투스 · 3학년 2학기 시험 정리</title>
+<meta name="description" content="강의 자료 기반 시험 대비 요약 노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <button class="menu-btn" aria-label="메뉴" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html">3학년 2학기 시험 정리</a>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="검색 ( / )" aria-label="검색" autocomplete="off">
+  <button class="theme-btn" aria-label="테마 전환" title="테마 전환">&#9681;</button>
+</header>
+<div class="search-results" id="search-results" hidden></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="nav">
+<a class="nav-home" href="../index.html">홈</a>
+<div class="nav-section">
+<a class="nav-section-title" href="../embedded/index.html">임베디드 IoT 프로그래밍</a>
+<ul>
+<li><a href="../embedded/01-iot-opensource.html">1. IoT와 오픈소스</a></li>
+<li><a href="../embedded/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../embedded/03-linux.html">3. 리눅스 기초</a></li>
+<li><a href="../embedded/04-circuit.html">4. 전자회로 기초</a></li>
+<li><a href="../embedded/05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
+<li><a href="../embedded/06-flask.html">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="../embedded/07-external-led.html">7. 외부에서 LED 제어</a></li>
+<li><a href="../embedded/08-nodemcu.html">8. NodeMCU 활용</a></li>
+<li><a href="../embedded/98-code.html">코드 모음</a></li>
+<li><a href="../embedded/99-cheatsheet.html">실기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../hpc/index.html">고성능 컴퓨팅</a>
+<ul>
+<li><a href="../hpc/01-hpc-overview.html">1. HPC 개요</a></li>
+<li><a href="../hpc/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../hpc/03-gpgpu-parallel.html">3. GPGPU 및 병렬처리</a></li>
+<li><a href="../hpc/04-cuda-intro.html">4. CUDA 개요</a></li>
+<li><a href="../hpc/05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
+<li><a href="../hpc/06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
+<li><a href="../hpc/07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="../hpc/08-execution-model.html">8. CUDA 실행 모델</a></li>
+<li><a href="../hpc/09-matmul.html">9. CUDA 기반 행렬 곱셈</a></li>
+<li><a href="../hpc/10-memory-hierarchy.html">10. CUDA 메모리 계층</a></li>
+<li><a href="../hpc/11-shared-matmul.html">11. 공유 메모리 기반 행렬 곱셈</a></li>
+<li><a href="../hpc/12-memory-access.html">12. 메모리 접근 성능 최적화</a></li>
+<li><a href="../hpc/13-sync-stream.html">13. 동기화와 동시 실행</a></li>
+<li><a href="../hpc/14-cublas.html">14. cuBLAS 기반 행렬 곱셈</a></li>
+<li><a href="../hpc/97-practice.html">예상 문제</a></li>
+<li><a href="../hpc/98-code.html">코드 모음</a></li>
+<li><a href="../hpc/99-cheatsheet.html">CUDA 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../isw/index.html">지능형 소프트웨어</a>
+<ul>
+<li><a href="../isw/00-math-basics.html">0. 수학·용어 기초 (먼저 읽기)</a></li>
+<li><a href="../isw/00-glossary.html">📖 쉬운 용어사전 (173개)</a></li>
+<li><a href="../isw/01-course-overview.html">1. 과목 개요와 AI Agent 역사</a></li>
+<li><a href="../isw/02-embedding.html">2. 자연어 임베딩</a></li>
+<li><a href="../isw/03-transformer.html">3. Seq2Seq와 Transformer</a></li>
+<li><a href="../isw/04-llm-gpt.html">4. LLM과 GPT 시리즈</a></li>
+<li><a href="../isw/05-adaptation-tuning.html">5. Adaptation Tuning</a></li>
+<li><a href="../isw/06-prompt-engineering.html">6. Prompt Engineering</a></li>
+<li><a href="../isw/07-ai-agent.html">7. AI Agent의 개념과 분류</a></li>
+<li><a href="../isw/08-react-tool.html">8. ReAct와 Tool Use</a></li>
+<li><a href="../isw/09-agent-structure.html">9. LLM 기반 Agent의 구조</a></li>
+<li><a href="../isw/10-agent-practice.html">10. Agent의 실제 활용</a></li>
+<li><a href="../isw/11-cognitive-architecture.html">11. Cognitive Architecture와 CoALA</a></li>
+<li><a href="../isw/12-agent-architectures.html">12. AI Agent 아키텍처 분류</a></li>
+<li><a href="../isw/97-compare.html">헷갈리는 개념 총정리</a></li>
+<li><a href="../isw/98-exam-questions.html">예상 문제 (객관식·빈칸·서술 166문항)</a></li>
+<li><a href="../isw/99-cheatsheet.html">핵심 암기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../deep/index.html">심층학습</a>
+<ul>
+<li><a href="../deep/00-basics.html">0. 수학·기호부터 아주 쉽게</a></li>
+<li><a href="../deep/01-learning.html">1. AI·데이터·머신러닝의 기본</a></li>
+<li><a href="../deep/02-neural-network.html">2. 신경망과 행렬 계산</a></li>
+<li><a href="../deep/03-training.html">3. 손실 함수와 학습 방법</a></li>
+<li><a href="../deep/04-backprop.html">4. 오류 역전파를 한 줄씩</a></li>
+<li><a href="../deep/05-seq2seq-attention.html">5. Seq2Seq와 Attention</a></li>
+<li><a href="../deep/06-self-attention.html">6. Self-Attention과 Multi-head</a></li>
+<li><a href="../deep/07-transformer.html">7. Transformer 구조와 마스킹</a></li>
+<li><a href="../deep/97-compare.html">헷갈리는 개념과 함정 선지</a></li>
+<li><a href="../deep/98-exam.html">모의시험 (객관식 15·서술형 2)</a></li>
+<li><a href="../deep/99-cheatsheet.html">시험 직전 핵심 암기</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="index.html">언어와 사회</a>
+<ul>
+<li><a href="01-sociolinguistics.html">1. 사회언어학과 지금 시대의 대화</a></li>
+<li><a href="02-language-user.html">2. 언어 능력과 세대</a></li>
+<li><a href="03-language-instinct.html">3. 언어 본능 vs 언어 게임</a></li>
+<li><a href="04-social-change.html">4. 사회변화와 언어변화</a></li>
+<li><a href="05-language-culture.html">5. 언어와 문화, 언어와 사고</a></li>
+<li><a href="99-cheatsheet.html">중간 치트시트 + 연습문제</a></li>
+<li><a href="06-address-honorifics.html">6. 호칭과 높임법</a></li>
+<li><a href="07-variation-class-gender.html">7. 언어 변이 ① 사회계층과 성별</a></li>
+<li><a href="08-variation-age-power.html" class="active">8. 언어 변이 ② 연령, 힘, 아비투스</a></li>
+<li><a href="09-ai-era-language.html">9. AI 시대의 언어 능력자</a></li>
+<li><a href="98-final-cheatsheet.html">기말 치트시트 + 연습문제</a></li>
+</ul>
+</div>
+</nav></aside>
+  <main id="main" class="content">
+<h1 id="8-언어-변이-2-연령-힘-언어적-아비투스">8. 언어 변이 ② — 연령, 힘, 언어적 아비투스<a class="headerlink" href="#8-언어-변이-2-연령-힘-언어적-아비투스" title="Permanent link">#</a></h1>
+<p>12주차 「말하는 것을 보면 알아요 2」. <a href="07-variation-class-gender.html">7장</a>(사회계층·성별)에 이어 <strong>연령</strong>과 <strong>힘</strong>이 말을 어떻게 바꾸는지, 그리고 계층이 몸에 새겨 놓은 말버릇인 <strong>언어적 아비투스</strong>를 다룹니다.</p>
+<h3 id="생각열기-수업-첫-질문">생각열기 (수업 첫 질문)<a class="headerlink" href="#생각열기-수업-첫-질문" title="Permanent link">#</a></h3>
+<ol>
+<li>청년·장년·중년·노년의 연령대를 정해 보자</li>
+<li>각 연령대별 언어 사용 양상을 예를 들며 정리해 보자</li>
+<li>어릴 때 썼는데 지금은 안 쓰는 말은?</li>
+<li>이 나이쯤 됐으면 안 써야 할 것 같은데 여전히 쓰는 말은?</li>
+<li>누가 어떤 말을 하는 걸 듣고 ① 멋있어 보이거나 ② 그 반대로 보인 경험은?</li>
+<li>화법 멘토가 있나? 어떻게 말하는 어른이 되고 싶은가?</li>
+<li>영화·드라마 캐릭터의 특징을 잘 보여 준 언어 표현의 예는?</li>
+</ol>
+<hr />
+<h2 id="4-연령과-언어-변이">4. 연령과 언어 변이 ★★★<a class="headerlink" href="#4-연령과-언어-변이" title="Permanent link">#</a></h2>
+<p>(11주차 1~3절에 이어 번호가 4부터 시작합니다.)</p>
+<h3 id="연령과-언어-변이를-관련짓는-두-가지-차원">연령과 언어 변이를 관련짓는 두 가지 차원<a class="headerlink" href="#연령과-언어-변이를-관련짓는-두-가지-차원" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>차원</th>
+<th>무엇인가</th>
+<th>언어 변화인가?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(1) 세대별 언어 차이 (generational difference)</strong></td>
+<td><strong>기성세대와 신세대</strong> 간의 언어 차이</td>
+<td>⭕ <strong>언어 변화</strong>를 설명할 때 쓰는 개념</td>
+</tr>
+<tr>
+<td><strong>(2) 연령 단계별 언어 차이 (age-grading)</strong></td>
+<td>한 개인이 <strong>나이에 걸맞은 언어 형식</strong>(사회적 행동 양식)을 선택해서 생기는 현상, <strong>사회적 역할의 변화</strong> 때문</td>
+<td>❌ <strong>언어 변화와는 다른 문제</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>가장 나오기 좋은 구분입니다.
+- <strong>세대별 차이</strong> = 할아버지는 '도리깨', 손자는 '콤바인' → 말 자체가 <strong>바뀌어 가는 중</strong>
+- <strong>연령 단계별 차이</strong> = 같은 사람이 10대엔 '쌩까다', 40대엔 '자네' → 사람이 <strong>나이에 맞게 갈아입는 말</strong>. 사회 전체의 말이 바뀐 게 아님</p>
+</div>
+<hr />
+<h3 id="1-세대별-언어-차이">(1) 세대별 언어 차이<a class="headerlink" href="#1-세대별-언어-차이" title="Permanent link">#</a></h3>
+<ul>
+<li>기성세대와 신세대 간의 언어 차이는 <strong>언어 변화의 양상</strong>을 보여줌</li>
+<li><strong>진행 중인 언어 변화</strong>를 관찰하면 <strong>변화의 방향</strong>을 알 수 있음 (→ <a href="07-variation-class-gender.html">7장</a> 현장 시간 방법)</li>
+</ul>
+<h4 id="어휘-사용-양상의-변화">어휘 사용 양상의 변화<a class="headerlink" href="#어휘-사용-양상의-변화" title="Permanent link">#</a></h4>
+<p><strong>급격한 사회 변화와 산업화</strong> → 특정 어휘의 <strong>소멸</strong>과 새 어휘의 <strong>도입</strong></p>
+<table>
+<thead>
+<tr>
+<th>영역</th>
+<th>할아버지 세대 (다음 세대에서 소멸)</th>
+<th>신세대 (아들 세대)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>농기구</td>
+<td><strong>흑징이(극젱이), 쓰레(써레), 번지, 멍애(멍에)</strong></td>
+<td><strong>트랙터, 경운기, 콤바인</strong></td>
+</tr>
+<tr>
+<td>탈곡</td>
+<td><strong>개상, 자리개, 도리깨</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>가옥</td>
+<td><strong>두레박, 똬리, 아궁이, 부뚜막, 부지깽이, 살강, 시렁</strong></td>
+<td><strong>수도꼭지, 정수기, 물통, 가스레인지, 전자레인지, 싱크대</strong></td>
+</tr>
+<tr>
+<td>의생활</td>
+<td><strong>고쟁이, 잠방이, 두렁이, 미투리, 나막신</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>세대 간 어휘 이해 차이</strong>: 같은 사물·단위를 세대마다 다르게 이해함 — 예: <strong>'고등어 한 손'</strong></li>
+</ul>
+<h4 id="음운-및-문법-사용-양상의-변화-표준어와-방언의-대치">음운 및 문법 사용 양상의 변화 — 표준어와 방언의 대치<a class="headerlink" href="#음운-및-문법-사용-양상의-변화-표준어와-방언의-대치" title="Permanent link">#</a></h4>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>노년층 / 기성세대</th>
+<th>젊은층 / 신세대</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>경향</td>
+<td><strong>방언형</strong> 사용</td>
+<td><strong>교육과 매스컴</strong>의 영향으로 <strong>표준어형</strong></td>
+</tr>
+<tr>
+<td>예 (충북 방언)</td>
+<td>'스슥', '근네', '낭구', '<strong>핵교에 댕긴다</strong>'</td>
+<td>'조', '건너', '나무', '<strong>학교에 다닌다</strong>'</td>
+</tr>
+<tr>
+<td>진행 중인 변이</td>
+<td>아버지 세대 '꽃이' → <strong>[꼬치]</strong></td>
+<td>아들 세대 → <strong>[꼬시]</strong></td>
+</tr>
+</tbody>
+</table>
+<h4 id="음운-체계-변화-충주-방언-기준">음운 체계 변화 (충주 방언 기준)<a class="headerlink" href="#음운-체계-변화-충주-방언-기준" title="Permanent link">#</a></h4>
+<ul>
+<li><strong>음장, 모음 체계</strong>가 세대에 따라 <strong>변별력을 상실</strong></li>
+<li><strong>젊을수록</strong> 단모음 <strong>'외, 위'</strong> 와 <strong>'애, 에'</strong> 가 <strong>중화</strong>되어 구별이 사라짐</li>
+<li><strong>60세 미만</strong>은 대부분 <strong>음장(소리의 길이)의 변별적 기능 상실</strong></li>
+<li><strong>눈:</strong>(하늘에서 내리는) vs <strong>눈</strong>(보는) / <strong>밤:</strong>(먹는) vs <strong>밤</strong>(낮과 밤)</li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>숫자 하나: <strong>60세 미만</strong> = 음장 변별 기능 상실. 모음 중화 = <strong>외/위, 애/에</strong>.</p>
+</div>
+<hr />
+<h3 id="2-연령-단계별-언어-차이">(2) 연령 단계별 언어 차이<a class="headerlink" href="#2-연령-단계별-언어-차이" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>사회적 역할의 변화</strong>에 의한 것</li>
+<li>개인이 <strong>나이에 걸맞은 언어 형식</strong>을 선택해 사용해서 생기는 현상</li>
+<li><strong>언어 변화와는 다른 문제</strong></li>
+</ul>
+<h4 id="청소년층-언어의-특징">청소년층 언어의 특징 ★★<a class="headerlink" href="#청소년층-언어의-특징" title="Permanent link">#</a></h4>
+<ul>
+<li><strong>또래 집단과의 유대</strong>를 강조하려고 <strong>어른들과 다른 말</strong>을 쓰려 함 → <strong>끊임없이 새말</strong>을 만듦, 그렇게 만든 말은 <strong>생명이 짧음</strong></li>
+<li><strong>유행어, 비속어, 비표준형</strong>을 많이 씀 (<strong>또래 집단 영향력이 크기 때문</strong>)</li>
+<li>또래들이 쓰는 말을 안 쓰면? → <strong>또래 집단 정체성</strong>과 관련</li>
+<li><strong>미국 디트로이트 흑인 사회 조사</strong>: <strong>다중 부정</strong> 같은 비표준형 비율이 <strong>청소년층(특히 10~12세)</strong> 에서 높음 → 또래 집단의 영향, <strong>사회 규범에 눈뜨기 시작하는 시기</strong>와 관련</li>
+<li>예: '<strong>띵낀다</strong>'(빠진다), '<strong>쌩까다</strong>'(무시하다), '<strong>뻥까다</strong>'(거짓말하다), '<strong>쪽팔리다</strong>' — <strong>어감도 더 세고 강함</strong></li>
+</ul>
+<p><strong>1970~80년대 어린이·청소년의 말놀이</strong></p>
+<ul>
+<li>음절 사이에 소리를 끼워 넣거나 순서를 뒤집어 <strong>어른들이 못 알아듣고 따라 하지 못하는 말</strong>을 만들어 씀</li>
+<li>심리: <strong>욕구불만에 따른 반항 심리</strong> → 따지고 보면 <strong>지금의 신조어와 다 같은 심리</strong></li>
+</ul>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p><a href="04-social-change.html">4장 6절</a>의 <strong>은어·비어·속어를 쓰는 이유(반항 심리 / 수치심 은폐 / 유희)</strong> 와 같은 맥락입니다. 세대만 바뀌었을 뿐 청소년이 새말을 만드는 심리는 같다는 것이 교수님의 요지.</p>
+</div>
+<h4 id="중장년층-언어의-특징">중장년층 언어의 특징<a class="headerlink" href="#중장년층-언어의-특징" title="Permanent link">#</a></h4>
+<ul>
+<li>직장 등 사회 활동을 하며 <strong>사회 규범의 압력을 가장 많이</strong> 받음 → <strong>표준형을 가장 많이</strong> 씀 (<strong>30~55세가 정점</strong>)</li>
+<li><strong>나이에 맞는 어른 말투</strong>: '자네', '권 씨' 등</li>
+</ul>
+<h4 id="노년층-언어의-특징">노년층 언어의 특징<a class="headerlink" href="#노년층-언어의-특징" title="Permanent link">#</a></h4>
+<ul>
+<li>사회 활동이 줄면 <strong>사회적 압력에서 벗어나 다시 비표준형 사용 증가</strong></li>
+<li><strong>주변 또래 집단 및 사회 환경에 동화</strong>하려는 심리적 태도와 관련</li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>표준형 사용 그래프는 <strong>∩ 모양</strong>: 청소년(비표준↑) → 중장년(표준 최다, <strong>30~55세 정점</strong>) → 노년(비표준↑)</p>
+</div>
+<h4 id="호칭의-변화-연령-단계에-따른-사회적-역할-변화를-반영">호칭의 변화 — 연령 단계에 따른 사회적 역할 변화를 반영<a class="headerlink" href="#호칭의-변화-연령-단계에-따른-사회적-역할-변화를-반영" title="Permanent link">#</a></h4>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>변화</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>자라면서</td>
+<td>엄마, 아빠 → <strong>어머니, 아버지</strong></td>
+</tr>
+<tr>
+<td>결혼 전후</td>
+<td>누나 → <strong>누님</strong>, 오빠 → <strong>오라버니</strong></td>
+</tr>
+<tr>
+<td>자녀가 결혼·출산하면</td>
+<td>'큰애야, 작은애야' → 아이가 생기면 '<strong>아범아</strong>', 며느리를 '아가' → '<strong>어미야</strong>'</td>
+</tr>
+<tr>
+<td>배우자</td>
+<td>연인 시절 '<strong>자기</strong>' → 결혼 후 '<strong>여보</strong>' → 노년 '<strong>마누라</strong>', '<strong>영감</strong>'</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-힘과-언어-변이">5. 힘과 언어 변이 ★★★<a class="headerlink" href="#5-힘과-언어-변이" title="Permanent link">#</a></h2>
+<dl>
+<dt>힘 (power/status)</dt>
+<dd>언어는 사회 내 <strong>힘의 불균형을 반영하고 표현</strong>하는 중요한 수단</dd>
+</dl>
+<ul>
+<li>힘·권력의 불균형이 언어에 영향을 미칠 때, 그 불균형은 <strong>다른 사회적 요인(사회계층, 연령, 성, 민족성 등)</strong> 이 초래하는 경우가 많음</li>
+<li><strong>사회적 지위나 연령</strong>은 크든 작든 힘의 차이를 초래</li>
+<li><strong>성별에 의한 권력 차이</strong>도 많은 국가에서 관찰됨</li>
+<li>특정 <strong>민족 집단</strong>이 주류인지 비주류 소수 그룹인지도 그 집단 언어의 힘에 영향</li>
+<li><strong>지역 차별과 방언의 입지</strong></li>
+</ul>
+<h3 id="힘이-드러나는-두-차원">힘이 드러나는 두 차원<a class="headerlink" href="#힘이-드러나는-두-차원" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>차원</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>미시적</strong></td>
+<td><strong>어휘, 구문, 말투, 말씨</strong></td>
+</tr>
+<tr>
+<td><strong>거시적</strong></td>
+<td><strong>표준어, 공용어, 외국어 정책, 언어 교육</strong></td>
+</tr>
+</tbody>
+</table>
+<dl>
+<dt>표준어</dt>
+<dd>한 나라의 표준이 되는 말. 우리나라는 <strong>"교양 있는 사람들이 두루 쓰는 현대 서울말"</strong> 로 정함을 원칙으로 함 (<strong>표준어 규정 총칙 제1항</strong>)</dd>
+</dl>
+<ul>
+<li><strong>언어 계획 및 언어 정책</strong>은 <strong>현재 권력을 점유하고 있는 집단 위주</strong>로 결정됨 → 사회 구성 집단의 힘과 직접 관련</li>
+<li><strong>외국어 교육 정책</strong>도 수많은 외국어 중 <strong>정치적·경제적 효용성</strong>을 따져 소수를 고르는 것 → 언어의 힘과 밀접</li>
+<li>가장 힘이 강한 언어는? <strong>영어 공용화 정책, 영어 마을 조성, 제1·제2외국어</strong>, 해외에서의 <strong>한국어의 위상</strong></li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>"표준어는 교양 있는 사람들이 두루 쓰는 <strong>현대 서울말</strong>" — <strong>표준어 규정 총칙 제1항</strong>. 단답형 후보.
+표준어 규정 자체가 <strong>힘(거시적 차원)</strong> 의 예라는 점이 이 절의 포인트.</p>
+</div>
+<h3 id="권력-관계를-나타내는-언어-장치">권력 관계를 나타내는 언어 장치<a class="headerlink" href="#권력-관계를-나타내는-언어-장치" title="Permanent link">#</a></h3>
+<p><strong>존대/하대, 공적/비공식적 언어 사용</strong>이 권력 관계를 드러냄</p>
+<blockquote>
+<p>a. 이것 좀 해. / b. 김 선생, 이것 좀 해 줄 수 있어요?
+a. 헐~ / b. 정말 멋있는 연설이었습니다.</p>
+<p><strong>힘이 있다는 것 = 상대가 나에게 유리한 보상을 해 줄 수 있거나, 불리한 보복을 할 수 있는 상태</strong></p>
+</blockquote>
+<p>늦게 온 상대에게 하는 말 — 위로 갈수록 내가 힘이 셈, 아래로 갈수록 상대가 힘이 셈:</p>
+<blockquote>
+<p>a. 왜 이렇게 늦었어?
+b. 시간도 제대로 못 지키니? 지금이 몇 시니?
+c. 길이 많이 복잡하지요?
+d. 오시느라고 고생이 많으셨지요?
+e. 이렇게 어려운 걸음을 하시게 해서 송구스럽습니다.</p>
+</blockquote>
+<p>힘이 약한 쪽의 말은 <strong>길어지고, 돌려 말하고, 사과와 조건이 붙음</strong>:</p>
+<blockquote>
+<p>"너무 죄송해서 뭐라고 드릴 말씀이 없습니다." / "저어, 부담스러우실 거라고 생각은 되지만, 시간을 조금만 내주실 수 있으시다면 꼭 한번 다시 만나 뵙고 싶어요…"</p>
+<p>a. 저는 A안이 좋습니다. / b. 저는 A안이 <strong>좀 더</strong> 좋은 <strong>것 같습니다</strong>. ← 단정을 피하는 <strong>완화 표현</strong></p>
+</blockquote>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>힘의 차이는 <strong>높임법만이 아니라 말의 길이, 간접성, 완화 표현('좀', '~것 같다')</strong> 에서도 드러난다. 7장의 "여성은 간접 대화 행위·미완성형이 많다"와 연결되는 지점 — 성별 차이가 사실은 <strong>힘의 차이</strong>일 수 있다는 해석의 근거.</p>
+</div>
+<hr />
+<h2 id="6-언어적-아비투스">6. 언어적 아비투스 ★★★<a class="headerlink" href="#6-언어적-아비투스" title="Permanent link">#</a></h2>
+<dl>
+<dt>아비투스 (habitus)</dt>
+<dd>행위자들이 어떤 방식으로 행동하고 반응하게 만드는 <strong>성향들의 집합</strong>. <strong>무의식적 행동의 틀</strong></dd>
+<dt>언어적 아비투스 (L'habitus linguistique)</dt>
+<dd><strong>피에르 부르디외(Pierre Bourdieu)</strong> 가 제시한 개념. <strong>언어적 실천을 지배하는 특정한 성향 체계</strong></dd>
+</dl>
+<h3 id="언어적-아비투스의-특성">언어적 아비투스의 특성<a class="headerlink" href="#언어적-아비투스의-특성" title="Permanent link">#</a></h3>
+<ul>
+<li>개인이 <strong>특정한 사회적 조건</strong> 속에서 <strong>어린 시절부터 오랜 기간</strong>에 걸쳐 <strong>경험과 습관, 그리고 도식(schema)</strong> 을 통해 <strong>내면화</strong>한 것</li>
+<li><strong>언어의 생산과 이해의 체계</strong>: 어휘 선택, 발화, 동작, 발음 등</li>
+<li>우리가 언어에 대해 갖는 <strong>태도나 지각</strong>, 특정 요소에 대한 <strong>민감성</strong>, <strong>적절한 담론을 생성하는 능력</strong>, 언어 사용에 대한 <strong>보상이나 제재의 조건에 대한 감각</strong> 등을 망라 → <strong>언어적 실천의 근간</strong></li>
+<li><strong>언어적 아비투스의 뚜렷한 차이는 계급(계층)이 유발함</strong></li>
+</ul>
+<h3 id="계층별-언어적-아비투스">계층별 언어적 아비투스 ★★★<a class="headerlink" href="#계층별-언어적-아비투스" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>지배 계급 또는 상류층</th>
+<th>피지배 계급 또는 하류층</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>추상적 / 형식적</strong> 담론</td>
+<td><strong>거르는 것 없이 솔직한</strong> 담론</td>
+</tr>
+<tr>
+<td><strong>간접적인</strong> 표현</td>
+<td><strong>직설적인</strong> 표현</td>
+</tr>
+<tr>
+<td><strong>고상한 거리 두기</strong></td>
+<td><strong>속임수 없는</strong> 언행</td>
+</tr>
+<tr>
+<td><strong>예의 중시</strong></td>
+<td><strong>예의 굳이 안 차림</strong></td>
+</tr>
+<tr>
+<td><strong>감정 표현 자제</strong></td>
+<td><strong>있는 그대로 감정 표현</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>슬라이드 영화 예: <strong>〈언터처블: 1%의 우정〉</strong>(프랑스 상류층 장애인과 하층 출신 간병인), <strong>〈그린 북〉</strong>(교양 있는 흑인 피아니스트와 거친 백인 운전사) — 두 계층의 아비투스가 <strong>한 공간에서 부딪히는</strong> 이야기</li>
+<li>사극 속 <strong>임금이 거친 욕을 하는</strong> 장면, 한자로 적은 '우라질' 장면 이미지도 함께 제시 (슬라이드 이미지만, 설명 없음)</li>
+<li>12주차에 11주차의 <strong>'계층에 따른 통사적 복잡성'</strong>(높은 계층 = 명사화·관계사 구문 등 복잡한 언어, Cheshire 1982)을 다시 보여 주며 아비투스와 연결</li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>왼쪽/오른쪽 칸을 <strong>섞은 보기</strong>가 나오기 좋습니다. "상류층은 직설적 표현", "하류층은 고상한 거리 두기" → ❌
+키워드: <strong>부르디외 / 성향 체계 / 무의식적 행동의 틀 / 어린 시절부터 내면화 / 계급이 유발</strong></p>
+</div>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>아비투스는 <strong>의식적으로 고르는 전략이 아니라 몸에 밴 성향</strong>입니다. 같은 '계층과 언어'라도
+- <strong>과잉수정</strong> = 상류층을 <strong>의식</strong>해서 하는 행동 (7장)
+- <strong>숨은 위세</strong> = 유대감을 위한 언어 <strong>전략</strong> (7장)
+- <strong>언어적 아비투스</strong> = <strong>무의식적으로 내면화</strong>된 틀</p>
+<p>로 구별하세요.</p>
+</div>
+<h3 id="참고문헌">참고문헌<a class="headerlink" href="#참고문헌" title="Permanent link">#</a></h3>
+<ul>
+<li>강현석 외(2014), 『사회언어학: 언어와 사회 그리고 문화』, 글로벌콘텐츠</li>
+<li>고광식(2022), 「'언어적 아비투스'를 통한 영화 〈언터처블〉의 주인공들의 언어 행위 분석」, 『한국프랑스학논집』 118</li>
+<li>구현정·전영옥(2013), 『의사소통의 기법』, 박이정</li>
+<li>박경래(2004), 「연령과 언어 변이」 / 황선혜(2004), 「계층별 언어 변이」, 『새국어생활』 14-4</li>
+</ul>
+<hr />
+<h2 id="이-장-정리">이 장 정리<a class="headerlink" href="#이-장-정리" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>주제</th>
+<th>외울 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>연령 두 차원</td>
+<td><strong>세대별 차이</strong>(generational, <strong>언어 변화</strong>) vs <strong>연령 단계별 차이</strong>(age-grading, 사회적 역할, <strong>언어 변화 아님</strong>)</td>
+</tr>
+<tr>
+<td>세대별 어휘</td>
+<td>도리깨·써레·시렁·미투리 → 트랙터·콤바인·싱크대 / '고등어 한 손'</td>
+</tr>
+<tr>
+<td>세대별 음운</td>
+<td>방언형(낭구, 핵교에 댕긴다) → 표준어형(교육·매스컴) / 꽃이 [꼬치]→[꼬시]</td>
+</tr>
+<tr>
+<td>음운 체계</td>
+<td>외·위, 애·에 <strong>중화</strong> / <strong>60세 미만</strong> 음장 변별 상실(눈:/눈, 밤:/밤)</td>
+</tr>
+<tr>
+<td>청소년</td>
+<td>또래 유대 → 새말(생명 짧음), 비속어·비표준형. <strong>디트로이트 10~12세</strong> 다중 부정. 반항 심리</td>
+</tr>
+<tr>
+<td>중장년</td>
+<td>사회 규범 압력 최대 → 표준형 최다(<strong>30~55세 정점</strong>), '자네·권 씨'</td>
+</tr>
+<tr>
+<td>노년</td>
+<td>압력에서 벗어나 비표준형 ↑, 또래 동화</td>
+</tr>
+<tr>
+<td>호칭 변화</td>
+<td>엄마→어머니 / 오빠→오라버니 / 아범아·어미야 / 자기→여보→마누라·영감</td>
+</tr>
+<tr>
+<td>힘</td>
+<td>불균형은 <strong>다른 요인(계층·연령·성·민족성)</strong> 이 초래 / 미시(어휘·말투) vs 거시(표준어·정책·교육)</td>
+</tr>
+<tr>
+<td>표준어</td>
+<td>교양 있는 사람들이 두루 쓰는 <strong>현대 서울말</strong> (총칙 제1항)</td>
+</tr>
+<tr>
+<td>힘의 정의</td>
+<td>상대가 <strong>유리한 보상</strong>이나 <strong>불리한 보복</strong>을 할 수 있는 상태</td>
+</tr>
+<tr>
+<td>힘의 표지</td>
+<td>존대/하대, 공적/비공식, 길이·간접성·완화 표현</td>
+</tr>
+<tr>
+<td>아비투스</td>
+<td>성향들의 집합, <strong>무의식적 행동의 틀</strong></td>
+</tr>
+<tr>
+<td>언어적 아비투스</td>
+<td><strong>부르디외</strong>, 언어적 실천을 지배하는 성향 체계, 어린 시절부터 <strong>경험·습관·도식</strong>으로 내면화, <strong>계급이 차이 유발</strong></td>
+</tr>
+<tr>
+<td>상류 vs 하류</td>
+<td>추상·간접·거리 두기·예의·감정 자제 vs 솔직·직설·속임수 없음·예의 안 차림·감정 표현</td>
+</tr>
+</tbody>
+</table>
+  <footer class="page-footer"><code>content/lang/08-variation-age-power.md</code> 에서 생성됨</footer>
+  </main>
+  <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
+<ul>
+<li><a href="#생각열기-수업-첫-질문">생각열기 (수업 첫 질문)</a></li>
+<li><a href="#4-연령과-언어-변이">4. 연령과 언어 변이 ★★★</a><ul>
+<li><a href="#연령과-언어-변이를-관련짓는-두-가지-차원">연령과 언어 변이를 관련짓는 두 가지 차원</a></li>
+<li><a href="#1-세대별-언어-차이">(1) 세대별 언어 차이</a></li>
+<li><a href="#2-연령-단계별-언어-차이">(2) 연령 단계별 언어 차이</a></li>
+</ul>
+</li>
+<li><a href="#5-힘과-언어-변이">5. 힘과 언어 변이 ★★★</a><ul>
+<li><a href="#힘이-드러나는-두-차원">힘이 드러나는 두 차원</a></li>
+<li><a href="#권력-관계를-나타내는-언어-장치">권력 관계를 나타내는 언어 장치</a></li>
+</ul>
+</li>
+<li><a href="#6-언어적-아비투스">6. 언어적 아비투스 ★★★</a><ul>
+<li><a href="#언어적-아비투스의-특성">언어적 아비투스의 특성</a></li>
+<li><a href="#계층별-언어적-아비투스">계층별 언어적 아비투스 ★★★</a></li>
+<li><a href="#참고문헌">참고문헌</a></li>
+</ul>
+</li>
+<li><a href="#이-장-정리">이 장 정리</a></li>
+</ul>
+</div>
+</aside>
+</div>
+<script>window.SEARCH_INDEX_URL = "../search-index.json";</script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

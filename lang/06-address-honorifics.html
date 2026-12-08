@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. 호칭과 높임법 · 3학년 2학기 시험 정리</title>
+<meta name="description" content="강의 자료 기반 시험 대비 요약 노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <button class="menu-btn" aria-label="메뉴" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html">3학년 2학기 시험 정리</a>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="검색 ( / )" aria-label="검색" autocomplete="off">
+  <button class="theme-btn" aria-label="테마 전환" title="테마 전환">&#9681;</button>
+</header>
+<div class="search-results" id="search-results" hidden></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="nav">
+<a class="nav-home" href="../index.html">홈</a>
+<div class="nav-section">
+<a class="nav-section-title" href="../embedded/index.html">임베디드 IoT 프로그래밍</a>
+<ul>
+<li><a href="../embedded/01-iot-opensource.html">1. IoT와 오픈소스</a></li>
+<li><a href="../embedded/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../embedded/03-linux.html">3. 리눅스 기초</a></li>
+<li><a href="../embedded/04-circuit.html">4. 전자회로 기초</a></li>
+<li><a href="../embedded/05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
+<li><a href="../embedded/06-flask.html">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="../embedded/07-external-led.html">7. 외부에서 LED 제어</a></li>
+<li><a href="../embedded/08-nodemcu.html">8. NodeMCU 활용</a></li>
+<li><a href="../embedded/98-code.html">코드 모음</a></li>
+<li><a href="../embedded/99-cheatsheet.html">실기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../hpc/index.html">고성능 컴퓨팅</a>
+<ul>
+<li><a href="../hpc/01-hpc-overview.html">1. HPC 개요</a></li>
+<li><a href="../hpc/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../hpc/03-gpgpu-parallel.html">3. GPGPU 및 병렬처리</a></li>
+<li><a href="../hpc/04-cuda-intro.html">4. CUDA 개요</a></li>
+<li><a href="../hpc/05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
+<li><a href="../hpc/06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
+<li><a href="../hpc/07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="../hpc/08-execution-model.html">8. CUDA 실행 모델</a></li>
+<li><a href="../hpc/09-matmul.html">9. CUDA 기반 행렬 곱셈</a></li>
+<li><a href="../hpc/10-memory-hierarchy.html">10. CUDA 메모리 계층</a></li>
+<li><a href="../hpc/11-shared-matmul.html">11. 공유 메모리 기반 행렬 곱셈</a></li>
+<li><a href="../hpc/12-memory-access.html">12. 메모리 접근 성능 최적화</a></li>
+<li><a href="../hpc/13-sync-stream.html">13. 동기화와 동시 실행</a></li>
+<li><a href="../hpc/14-cublas.html">14. cuBLAS 기반 행렬 곱셈</a></li>
+<li><a href="../hpc/97-practice.html">예상 문제</a></li>
+<li><a href="../hpc/98-code.html">코드 모음</a></li>
+<li><a href="../hpc/99-cheatsheet.html">CUDA 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../isw/index.html">지능형 소프트웨어</a>
+<ul>
+<li><a href="../isw/00-math-basics.html">0. 수학·용어 기초 (먼저 읽기)</a></li>
+<li><a href="../isw/00-glossary.html">📖 쉬운 용어사전 (173개)</a></li>
+<li><a href="../isw/01-course-overview.html">1. 과목 개요와 AI Agent 역사</a></li>
+<li><a href="../isw/02-embedding.html">2. 자연어 임베딩</a></li>
+<li><a href="../isw/03-transformer.html">3. Seq2Seq와 Transformer</a></li>
+<li><a href="../isw/04-llm-gpt.html">4. LLM과 GPT 시리즈</a></li>
+<li><a href="../isw/05-adaptation-tuning.html">5. Adaptation Tuning</a></li>
+<li><a href="../isw/06-prompt-engineering.html">6. Prompt Engineering</a></li>
+<li><a href="../isw/07-ai-agent.html">7. AI Agent의 개념과 분류</a></li>
+<li><a href="../isw/08-react-tool.html">8. ReAct와 Tool Use</a></li>
+<li><a href="../isw/09-agent-structure.html">9. LLM 기반 Agent의 구조</a></li>
+<li><a href="../isw/10-agent-practice.html">10. Agent의 실제 활용</a></li>
+<li><a href="../isw/11-cognitive-architecture.html">11. Cognitive Architecture와 CoALA</a></li>
+<li><a href="../isw/12-agent-architectures.html">12. AI Agent 아키텍처 분류</a></li>
+<li><a href="../isw/97-compare.html">헷갈리는 개념 총정리</a></li>
+<li><a href="../isw/98-exam-questions.html">예상 문제 (객관식·빈칸·서술 166문항)</a></li>
+<li><a href="../isw/99-cheatsheet.html">핵심 암기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../deep/index.html">심층학습</a>
+<ul>
+<li><a href="../deep/00-basics.html">0. 수학·기호부터 아주 쉽게</a></li>
+<li><a href="../deep/01-learning.html">1. AI·데이터·머신러닝의 기본</a></li>
+<li><a href="../deep/02-neural-network.html">2. 신경망과 행렬 계산</a></li>
+<li><a href="../deep/03-training.html">3. 손실 함수와 학습 방법</a></li>
+<li><a href="../deep/04-backprop.html">4. 오류 역전파를 한 줄씩</a></li>
+<li><a href="../deep/05-seq2seq-attention.html">5. Seq2Seq와 Attention</a></li>
+<li><a href="../deep/06-self-attention.html">6. Self-Attention과 Multi-head</a></li>
+<li><a href="../deep/07-transformer.html">7. Transformer 구조와 마스킹</a></li>
+<li><a href="../deep/97-compare.html">헷갈리는 개념과 함정 선지</a></li>
+<li><a href="../deep/98-exam.html">모의시험 (객관식 15·서술형 2)</a></li>
+<li><a href="../deep/99-cheatsheet.html">시험 직전 핵심 암기</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="index.html">언어와 사회</a>
+<ul>
+<li><a href="01-sociolinguistics.html">1. 사회언어학과 지금 시대의 대화</a></li>
+<li><a href="02-language-user.html">2. 언어 능력과 세대</a></li>
+<li><a href="03-language-instinct.html">3. 언어 본능 vs 언어 게임</a></li>
+<li><a href="04-social-change.html">4. 사회변화와 언어변화</a></li>
+<li><a href="05-language-culture.html">5. 언어와 문화, 언어와 사고</a></li>
+<li><a href="99-cheatsheet.html">중간 치트시트 + 연습문제</a></li>
+<li><a href="06-address-honorifics.html" class="active">6. 호칭과 높임법</a></li>
+<li><a href="07-variation-class-gender.html">7. 언어 변이 ① 사회계층과 성별</a></li>
+<li><a href="08-variation-age-power.html">8. 언어 변이 ② 연령, 힘, 아비투스</a></li>
+<li><a href="09-ai-era-language.html">9. AI 시대의 언어 능력자</a></li>
+<li><a href="98-final-cheatsheet.html">기말 치트시트 + 연습문제</a></li>
+</ul>
+</div>
+</nav></aside>
+  <main id="main" class="content">
+<h1 id="6-호칭과-높임법">6. 호칭과 높임법<a class="headerlink" href="#6-호칭과-높임법" title="Permanent link">#</a></h1>
+<p>10주차 「"너나 잘하세요."」. <strong>상대를 어떻게 부르는가(호칭)</strong> 와 <strong>말끝을 어떻게 맺는가(높임법)</strong> 에 한국 사회의 관계·나이·성별 인식이 그대로 드러난다는 이야기입니다.</p>
+<p><strong>수업 목표</strong>
+- 호칭의 사회언어학적 의미를 이해한다
+- 높임법의 사회언어학적 의미를 이해한다
+- 호칭과 높임법을 통해 <strong>한국 사회의 특성</strong>을 이해한다</p>
+<blockquote>
+<p><strong>호칭어를 들으면 상대가 나를 어떻게 생각하는지가 드러난다.</strong></p>
+</blockquote>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p>제목 "너나 잘하세요."는 영화 대사로 유명한 문장입니다. <strong>'너'(낮추는 지칭어)와 '-세요'(높이는 어미)가 서로 맞지 않는</strong> 문장이라서, 한국어에서 호칭·지칭어와 높임법이 얼마나 단단히 묶여 있는지를 보여주는 예로 쓰였습니다 → 아래 1절 (10)</p>
+</div>
+<h3 id="생각열기-수업-첫-질문">생각열기 (수업 첫 질문)<a class="headerlink" href="#생각열기-수업-첫-질문" title="Permanent link">#</a></h3>
+<ol>
+<li>부장님 / 김 부장님 / 김철수 씨 / 김철수 님 / 철수 씨 / 철수 님 — 교수님 / 김 교수님 / 김철수 선생님 / 김샘 / 철수샘 — 선배님 / 선배 / 형 — 닉네임(이쑤신장군님 등)은 각각 어떤 관계와 정서를 만드는가?</li>
+<li>'과장님' 대신 '○○○님'처럼 부르는 <strong>직장 내 호칭 파괴 제도</strong>를 시행할 때 생길 문제점은?</li>
+<li><strong>수직적 직급 체계</strong>의 장점은? 그것이 조직의 경쟁력을 약화시킬 수 있다는 말은 무슨 뜻인가?</li>
+<li>한국에서 <strong>만 나이</strong> 사용이 정착되기 어려웠던 이유는?</li>
+<li>존댓말과 반말의 장단점은?</li>
+</ol>
+<hr />
+<h2 id="1-호칭-어떻게-부를-것인가">1. 호칭 — 어떻게 부를 것인가 ★★★<a class="headerlink" href="#1-호칭-어떻게-부를-것인가" title="Permanent link">#</a></h2>
+<p>슬라이드는 김춘수의 시 「꽃」(이름을 불러 주었을 때 비로소 '꽃'이 된다)으로 시작합니다. <strong>부르는 말이 관계를 만든다</strong>는 도입입니다.</p>
+<h3 id="1-공무원-호칭-알림-캠페인">(1) 공무원 호칭 알림 캠페인<a class="headerlink" href="#1-공무원-호칭-알림-캠페인" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>2021년 4월</strong>, 전국공무원노동조합 <strong>원주시지부</strong>가 만든 '공무원 호칭 알림 캠페인' 포스터</li>
+<li>민원인이 공무원을 <strong>'아가씨, 언니야, 이봐요, 저기요'</strong> 로 부르는 일이 많았음</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>호칭</th>
+<th>화자가 골랐을 이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>언니야</strong></td>
+<td><strong>거리감을 좁히고 친밀감</strong>을 부각시키려고</td>
+</tr>
+<tr>
+<td><strong>아가씨</strong></td>
+<td>그 공무원이 <strong>결혼하지 않은 젊은 여성</strong>으로 보여서</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p><strong>화자에게 낮출 의도가 없었더라도, 듣는 사람 입장에서는 낮추어 부르는 것으로 들릴 수 있다.</strong>
+→ 호칭의 의미는 <strong>화자의 의도가 아니라 청자가 받아들이는 방식</strong>에서도 결정된다.</p>
+</div>
+<h3 id="2-반대로-공무원이-민원인을-부를-때">(2) 반대로, 공무원이 민원인을 부를 때<a class="headerlink" href="#2-반대로-공무원이-민원인을-부를-때" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>성별에 따라 호칭어가 다름</strong></li>
+<li>남성 민원인 → <strong>'○○○ 씨', '○○○ 님', '선생님'</strong></li>
+<li>여성 민원인 → <strong>'아주머니'</strong>, 또는 <strong>호칭어 자체를 쓰지 않음</strong></li>
+<li>여성 민원인에게는 <strong>'선생님'을 쓰지 않는</strong> 문제점</li>
+<li><strong>'어머님', '아버님'</strong> = <strong>외모를 보고 연령대를 가늠</strong>해서 쓴 호칭</li>
+<li><strong>2005년 행정안전부</strong> 민원인 호칭 개선안 → 남녀 모두 <strong>'고객님'</strong></li>
+<li>그런데 '고객님'이 적절했을까? 민원인이 <strong>손님</strong>인가?</li>
+</ul>
+<h3 id="3-아줌마가-그렇게-기분-나쁜-말인가">(3) '아줌마'가 그렇게 기분 나쁜 말인가?<a class="headerlink" href="#3-아줌마가-그렇게-기분-나쁜-말인가" title="Permanent link">#</a></h3>
+<ul>
+<li>조선일보 기사(정상혁 2023, "화를 부르는 호칭 '아줌마'… 조심하라, 60대도 발끈한다")</li>
+<li>대신 쓰는 말: <strong>선생님, 사장님, 사모님, 이모님, 언니…</strong></li>
+<li>이름을 알면 <strong>'○○○ 씨'</strong> 도 존칭이지만, <strong>다소 무례할 수 있다는 인식</strong> 때문에 잘 안 씀</li>
+</ul>
+<p><strong>성별을 표시하던 호칭의 변화</strong> ★</p>
+<blockquote>
+<p><strong>양(孃)·군(君)·미스·미스터 → 씨 → 님</strong></p>
+</blockquote>
+<ul>
+<li><strong>1983년 조선일보</strong> 「여사원들 이름 불러 주세요」 — <strong>'김양'</strong> 같은 호칭엔 거부감, <strong>"'씨'자 붙여 주는 게 가장 좋다"</strong> (슬라이드 제목: 직장 내 호칭 문제)</li>
+<li>1988년 경향신문 기사도 같은 흐름</li>
+</ul>
+<h3 id="4-알바생은-뭐라고-불러야-할까">(4) 알바생은 뭐라고 불러야 할까? ★★<a class="headerlink" href="#4-알바생은-뭐라고-불러야-할까" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>2022년 10월 '알바천국'</strong> 조사 — MZ세대 아르바이트 직원 <strong>1,652명</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>가장 듣기 좋은 호칭</th>
+<th>비율</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>저기요</strong></td>
+<td><strong>36.3%</strong></td>
+</tr>
+<tr>
+<td>사장님</td>
+<td>22.3%</td>
+</tr>
+<tr>
+<td>선생님</td>
+<td>11.7%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>2020년 국립국어원</strong> 언어 예절 안내서 <strong>『우리, 뭐라고 부를까요?』</strong> 도 <strong>'저기요'</strong> 를 권장</li>
+<li>이유: <strong>사회적 관계를 직접 드러내지 않아</strong> 편하게 쓸 수 있는, <strong>가장 무난한 호칭</strong></li>
+</ul>
+<h3 id="5-국립국어원-2024년-국어-사용-실태-조사-젊은-여성-판매-직원을-부르는-말">(5) 국립국어원 2024년 국어 사용 실태 조사 — 젊은 여성 판매 직원을 부르는 말<a class="headerlink" href="#5-국립국어원-2024년-국어-사용-실태-조사-젊은-여성-판매-직원을-부르는-말" title="Permanent link">#</a></h3>
+<p>문화체육관광부 보도자료(2025.1.15). 전국 15~69세 3,000명 대상.</p>
+<table>
+<thead>
+<tr>
+<th>호칭</th>
+<th>비율</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>여기요(저기요)</strong></td>
+<td><strong>36.7%</strong></td>
+</tr>
+<tr>
+<td><strong>아가씨</strong></td>
+<td><strong>32.3%</strong></td>
+</tr>
+<tr>
+<td>사장님</td>
+<td>14.7%</td>
+</tr>
+<tr>
+<td>언니</td>
+<td>10.9%</td>
+</tr>
+<tr>
+<td>이모님</td>
+<td>5.1%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>나이가 어릴수록 '여기요(저기요)'</strong>, <strong>나이가 많을수록 '아가씨'</strong> (15~19세는 '여기요' 51.0%, 60~69세는 '아가씨' 56.3%)</li>
+<li>성별·연령에 구애받지 않는 <strong>중립적 표현을 선호하는 분위기</strong>가 젊은 세대에 반영된 것으로 분석</li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>숫자 두 개를 헷갈리지 말 것
+- <strong>알바천국 2022</strong>: 알바생이 듣기 좋은 호칭 1위 <strong>저기요 36.3%</strong>
+- <strong>국립국어원 2024 조사</strong>: 젊은 여성 판매 직원을 부르는 말 1위 <strong>여기요(저기요) 36.7%</strong>, 2위 아가씨 32.3%
+- 국립국어원 <strong>2020</strong> 안내서 『우리, 뭐라고 부를까요?』 → <strong>'저기요' 권장</strong></p>
+</div>
+<h3 id="6-직장-내-호칭-문제-성차별">(6) 직장 내 호칭 문제 — 성차별<a class="headerlink" href="#6-직장-내-호칭-문제-성차별" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>2023년 9월, 직장갑질119 + 아름다운재단</strong>, 직장인 <strong>1천 명</strong> 대상 '성차별적 괴롭힘 경험' 조사</li>
+<li>여성 노동자 <strong>45.1%</strong> 가 성차별적 편견에 바탕을 둔 혐오 표현을 경험</li>
+<li>부적절한 호칭을 들은 경험: <strong>여성 55.9% vs 남성 12.4%</strong> → 여성이 <strong>4.5배</strong></li>
+<li><strong>비정규직 여성</strong>은 <strong>60.3%</strong></li>
+</ul>
+<blockquote>
+<p>→ <strong>호칭어 사용 양상에도 우리 사회의 문제점이 반영되어 있다.</strong></p>
+</blockquote>
+<h3 id="7-호칭이-뭐라고-그렇게-난리야-호칭별-문제점">(7) '호칭이 뭐라고 그렇게 난리야!' — 호칭별 문제점 ★★<a class="headerlink" href="#7-호칭이-뭐라고-그렇게-난리야-호칭별-문제점" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>호칭</th>
+<th>기반</th>
+<th>문제</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>아가씨, 언니야</strong></td>
+<td>나이·성별</td>
+<td>관계를 <strong>'나이 많은 사람 – 나이 어린 여성'</strong> 으로 인식. <strong>직업적 정체성을, 그것도 자기 일터에서</strong> 인정받지 못한다는 느낌</td>
+</tr>
+<tr>
+<td><strong>아버님, 어머님</strong></td>
+<td><strong>나이와 성별</strong></td>
+<td>가족 호칭. 결혼·출산 여부를 멋대로 가정</td>
+</tr>
+<tr>
+<td><strong>어르신</strong></td>
+<td><strong>나이</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>학생</strong></td>
+<td><strong>나이</strong>(학교 다닐 나이)</td>
+<td>학교에 다니지 않는 청소년이라면?</td>
+</tr>
+<tr>
+<td><strong>사장님, 사모님</strong></td>
+<td><strong>칭호 격상 심리</strong></td>
+<td>만족? → <strong>호칭 인플레이션</strong></td>
+</tr>
+<tr>
+<td><strong>선생님</strong></td>
+<td>先生(<strong>먼저 태어남</strong>)</td>
+<td>어린이·청소년에게 쓰기엔 어색</td>
+</tr>
+</tbody>
+</table>
+<p><strong>'어머니'라 부르지 말아 달라</strong> (머니투데이 2021.3.20 기사 요지)</p>
+<ul>
+<li>백화점·병원 등에서 직원이 '어머니', '아버님'이라 부르는 데 불쾌하다는 고객 불만 증가 — 비혼일 수도, 아이가 없을 수도, 젊은 엄마라도 "내가 왜 이분 어머니지?"</li>
+<li>한 병원은 "내가 왜 아빠냐"는 항의 뒤 <strong>모든 환자를 '성함 + 님'으로 통일</strong>하도록 직원 교육</li>
+<li><strong>국립국어원 설명</strong>: 어머니·아버지·이모·삼촌은 <strong>가족끼리 쓰는 호칭</strong>이라 직원–손님 관계에 부적절. 순우리말 <strong>'손님'이 가장 적절</strong>, 더 예의를 갖추려면 <strong>'선생님'</strong></li>
+</ul>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>국립국어원 권장 정리
+- 직원 → 고객: <strong>'손님'</strong> (가장 적절), 더 높이려면 <strong>'선생님'</strong>
+- 손님 → 알바생 등: <strong>'저기요'</strong> (2020 안내서)</p>
+</div>
+<p><strong>호칭 인플레이션</strong> — 동아일보(1990) 기사. 호칭이 자꾸 높아지는 현상 → <strong>특정 호칭어를 독점하려는 집단의 욕망</strong>은 아닌지?</p>
+<h3 id="8-호칭이-정말-사소한-문제인가">(8) 호칭이 정말 사소한 문제인가 ★★★<a class="headerlink" href="#8-호칭이-정말-사소한-문제인가" title="Permanent link">#</a></h3>
+<ol>
+<li><strong>호칭어를 통해 관계 설정이 드러난다</strong> — 상대가 나를 어떻게 생각하고 있는지가 호칭으로 드러남</li>
+<li><strong>직장 내 호칭의 수직 구조</strong>
+   - 수직적 직급 체계 + 그것을 반영한 <strong>수직적 언어 사용</strong> → 조직 구성원의 관계를 <strong>수직적</strong>으로 만듦
+   - 직급이 높으면 '윗사람', 낮으면 '아랫사람' → <strong>직급의 위계를 사람의 위계로</strong> 생각하게 함 → <strong>조직의 경쟁력 약화</strong></li>
+<li><strong>CJ그룹, 2000년 1월 1일</strong> — 직급과 무관하게 <strong>인턴부터 회장까지 이름 뒤에 '님'</strong> 을 붙여 부르는 호칭 제도
+   - 시행 시점에 <strong>적지 않은 혼란</strong> — 왜? → 다음 절: <strong>호칭의 변화가 큰 변화일 수 있는 한국, 한국어</strong></li>
+</ol>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>"수직적 직급 체계가 경쟁력을 약화시킨다"의 논리 = <strong>직급의 위계 → 사람의 위계</strong>로 확장되기 때문. 직급 체계 자체가 아니라 <strong>그것을 반영한 언어</strong>가 관계를 굳힌다는 점이 포인트.</p>
+</div>
+<h3 id="9-2인칭-대명사로-보는-공손성의-구분-4가지">(9) 2인칭 대명사로 보는 공손성의 구분 4가지 ★★★<a class="headerlink" href="#9-2인칭-대명사로-보는-공손성의-구분-4가지" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>유형</th>
+<th>예</th>
+<th>비율</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① '너를 너라고 하기 어려운' 2인칭 대명사 사용 회피 유형</strong></td>
+<td><strong>한국어</strong> 등</td>
+<td><strong>3%</strong></td>
+</tr>
+<tr>
+<td>② 공손성에 따른 구분이 <strong>없는</strong> 유형</td>
+<td><strong>영어</strong> 등</td>
+<td><strong>66%</strong></td>
+</tr>
+<tr>
+<td>③ 2인칭 대명사가 <strong>두 가지</strong>로 구분되는 유형</td>
+<td><strong>불어</strong> 등</td>
+<td><strong>24%</strong></td>
+</tr>
+<tr>
+<td>④ 2인칭 대명사가 <strong>세 가지</strong>로 구분되는 유형</td>
+<td><strong>타갈로그어</strong> 등</td>
+<td><strong>7%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>유형 ①은 공손하게 대해야 하는 상대의 <strong>이름도 부르지 않음</strong> → 그래서 <strong>직함이 필요함</strong></li>
+</ul>
+<p><strong>대명사 호칭어 대우 등급 (이익섭 1994)</strong></p>
+<table>
+<thead>
+<tr>
+<th>청자 신분</th>
+<th>대우 등급</th>
+<th>대명사</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>상위</td>
+<td>가장 높임</td>
+<td><strong>어르신</strong> (귀하, 각하, 귀댁)</td>
+</tr>
+<tr>
+<td>동위</td>
+<td>많이 높임</td>
+<td><strong>댁</strong></td>
+</tr>
+<tr>
+<td>하위</td>
+<td>보통 높임 / 조금 높임 / (조금 낮춤) / 보통 낮춤</td>
+<td><strong>당신 / 자네 / (자기) / 너</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>한국어는 <strong>2인칭 대명사 회피형(3%)</strong> — 세계 언어 중 소수. 영어(구분 없음)가 <strong>66%로 가장 많음</strong>.
+그래서 한국어에선 <strong>직함</strong>(부장님, 교수님…)이 대명사 자리를 대신한다 → 직함 호칭을 없애는 '님' 제도가 큰 혼란을 부른 이유.</p>
+</div>
+<p>슬라이드 사진 예: 외국인 출연자가 <strong>"형이라고 부를게"</strong>, 아기가 <strong>"이모님~ 맘마 주세요"</strong> — 한국어에선 <strong>친족 호칭이 사회적 관계로 넓게 쓰인다</strong>는 장면.</p>
+<h3 id="10-너나-잘하세요-지칭어와-높임법의-불일치">(10) "너나 잘하세요." — 지칭어와 높임법의 불일치 ★★★<a class="headerlink" href="#10-너나-잘하세요-지칭어와-높임법의-불일치" title="Permanent link">#</a></h3>
+<ul>
+<li>'너'(지칭어, 낮춤) + '-세요'(높임 어미) → <strong>지칭어와 높임법이 일치하지 않는 표현</strong></li>
+<li><strong>한국어는 호칭어·지칭어에 따라 높임법이 결정된다</strong></li>
+<li>호칭어로 <strong>화자–청자 관계</strong>를 알 수 있음</li>
+<li>그 관계에 따라 <strong>말끝에 실현되는 상대 높임법</strong>이 정해짐</li>
+<li>즉 <strong>호칭어를 들으면 존댓말이 될지 반말이 될지 알게 됨</strong></li>
+</ul>
+<hr />
+<h2 id="2-호칭과-나이">2. 호칭과 나이 ★★★<a class="headerlink" href="#2-호칭과-나이" title="Permanent link">#</a></h2>
+<h3 id="나이가-중요한가">나이가 중요한가<a class="headerlink" href="#나이가-중요한가" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>적절한 호칭을 쓰려면 나이 정보가 중요</strong>한 한국</li>
+<li>호칭을 안정적으로 쓰려면 <strong>나이 차이가 일정하게 유지</strong>되어야 함</li>
+<li>왜? <strong>관계의 변화는 말의 변화를 가져올 수밖에 없기 때문</strong></li>
+<li>BBC Travel(2022.1) "Where asking someone's age isn't rude" — 한국에선 처음 만나면 <strong>몇 살이세요? 학번? 무슨 띠? 몇 년생? 빠른 몇 년?</strong></li>
+</ul>
+<h3 id="세는-나이k-나이">세는 나이(K-나이)<a class="headerlink" href="#세는-나이k-나이" title="Permanent link">#</a></h3>
+<ul>
+<li>원래 <strong>한자문화권 공통</strong> 나이 셈법</li>
+<li><strong>중국</strong>: 50~70년대 <strong>문화대혁명 이후 양력</strong>을 받아들이며 <strong>만 나이</strong>로 / <strong>일본, 베트남</strong>도 만 나이</li>
+<li>한국은 나이 먹는 시점이 <strong>음력 1월 1일 → 양력 1월 1일</strong>로 바뀌었을 뿐, <strong>세는 나이 따로, 만 나이 따로</strong></li>
+<li>한국식 나이 셈법에 대한 불만 <strong>국민청원 100건 돌파</strong></li>
+</ul>
+<h3 id="만-나이-통일법">'만 나이 통일법'<a class="headerlink" href="#만-나이-통일법" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>2022년 9월 법제처 조사</strong>(국민신문고 국민생각함, 6,394명 참여): <strong>81.6% 찬성</strong></li>
+<li>찬성 이유: ① 다양한 나이 계산법으로 인한 <strong>혼란·불편 해소</strong> ② <strong>서열 문화 타파</strong> 기대 ③ <strong>국제 기준</strong>과 통일 ④ <strong>체감 나이 하향</strong></li>
+<li>시행 후 만 나이 사용 의향 <strong>86.2%</strong></li>
+<li><strong>2023년 6월 28일</strong> '만 나이 통일' 법률 시행</li>
+<li><strong>그러나 이미 1962년 1월 1일에 시행된 법</strong>이었고, 신·구 조문 대비표를 보면 <strong>실질적으로 바뀐 내용이 거의 없음</strong></li>
+<li>두 번째 '만 나이 통일법' 통과 이후에도 일상에선 여전히 세는 나이</li>
+</ul>
+<h3 id="왜-안-바뀌나">왜 안 바뀌나? ★★★<a class="headerlink" href="#왜-안-바뀌나" title="Permanent link">#</a></h3>
+<blockquote>
+<p><strong>K-나이 시스템이 계속 유지되는 이유</strong>: <strong>안정적인 말하기</strong>를 위해서는, <strong>생일마다 바뀌는 나이</strong>보다 <strong>해가 바뀔 때 다 같이 바뀌는 나이</strong>가 더 좋다고 생각하기 때문.</p>
+</blockquote>
+<p>(생일 기준이면 1년 중 몇 달은 동갑이 되었다가 다시 형·동생이 되는 일이 생김 → 호칭과 높임법이 흔들림)</p>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>만 나이가 안 정착된 이유를 "법이 없어서"라고 하면 ❌. 법은 <strong>1962년부터 있었다.</strong>
+핵심은 <strong>호칭·높임법이 나이에 묶여 있는 한국어의 구조</strong> — 서술형 근거로도 좋습니다.</p>
+</div>
+<h3 id="나이-문제는-초등학교-취학-기준일도-바꾸었다">나이 문제는 초등학교 취학 기준일도 바꾸었다<a class="headerlink" href="#나이-문제는-초등학교-취학-기준일도-바꾸었다" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>시기</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1962~2008년</strong></td>
+<td>기준일 <strong>3월 1일</strong> — 2월에 6세가 된 아동이 취학 대상 → <strong>1~2월생은 이전 연도 출생 아동과 함께 입학</strong> ('빠른 년생')</td>
+</tr>
+<tr>
+<td>1970~1990년대</td>
+<td>취학 대상보다 1~3개월 늦은 <strong>3~5월생을 편법으로 조기 입학</strong>시키는 일까지 성행</td>
+</tr>
+<tr>
+<td>1990년대 후반</td>
+<td><strong>집단 따돌림이 초등학교로 확산</strong> → 1~2월생 부모들이 학교생활 부적응을 우려해 <strong>입학을 일부러 늦춤</strong> → 2000년대 중반 <strong>입학 유예 비율 50% 초과</strong></td>
+</tr>
+<tr>
+<td><strong>2006.12.29</strong></td>
+<td>취학 기준일을 <strong>취학 전년도 12월 31일</strong>로 바꾸는 초·중등교육법 개정안 발의</td>
+</tr>
+<tr>
+<td><strong>2008.5.27</strong></td>
+<td>시행령 개정 → <strong>2009년 입학생부터 '빠른 년생'은 원칙적으로 취학 통지 대상에서 제외</strong></td>
+</tr>
+</tbody>
+</table>
+<p>→ 결국 <strong>'1월 1일 기준'</strong> 으로 바뀜. 나이(학년) 서열이 꼬이는 것을 사회가 그만큼 불편해했다는 증거.</p>
+<h3 id="제발-이름-좀-불러-달라던-시대를-지나">제발 이름 좀 불러 달라던 시대를 지나…<a class="headerlink" href="#제발-이름-좀-불러-달라던-시대를-지나" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>1983년</strong>: 여사원들이 "<strong>이름 불러 주세요</strong>"('김양' 말고)</li>
+<li><strong>2022년 조선일보</strong> 「"원래 이름 대신 예명 불러 주세요"」 — 초등학생들이 <strong>예명(藝名)</strong> 을 지어 서로 부르고, 시험지에까지 적기도</li>
+<li>→ <strong>멀티페르소나</strong>? (<a href="04-social-change.html">4장 3절</a>의 다중적 자아정체성과 연결)</li>
+</ul>
+<hr />
+<h2 id="3-높임법">3. 높임법 ★★★<a class="headerlink" href="#3-높임법" title="Permanent link">#</a></h2>
+<h3 id="반말의-비극">'반말의 비극'<a class="headerlink" href="#반말의-비극" title="Permanent link">#</a></h3>
+<p>문화일보(2021.7.22) 「"날 깔봤다"… 우발적 살인 이유는 대부분 '반말'이었다」 요지</p>
+<ul>
+<li>미국 정신의학자 <strong>제임스 길리건</strong>이 <strong>35년</strong>간 살인범에게 범행 동기를 물었을 때 가장 많이 나온 답: <strong>"그가 나를 깔봤다(He disrespected me)."</strong></li>
+<li>한국언론진흥재단 '빅카인즈'로 10년치 사건 기사 분석 → 우발적 살인의 상당수가 <strong>"반말을 했다"</strong> 는 이유</li>
+<li>무시당했다는 <strong>모멸감·수치심</strong> → 적개심 → 범행. 뿌리 깊은 <strong>'하대 문화'</strong>, 갑질</li>
+<li>김석호 교수(서울대 사회학과): 타인에게 경어를 쓰는 등 <strong>'존중의 시민성'</strong> 이 형성되면 반말의 비극이 반복되지 않을 수 있다</li>
+</ul>
+<h3 id="문법적-높임법">문법적 높임법<a class="headerlink" href="#문법적-높임법" title="Permanent link">#</a></h3>
+<p><strong>① 청자 높임법(상대 높임법)</strong> — 말을 <strong>듣는 사람</strong>을 높이거나 낮춤. 종결어미로 실현.</p>
+<blockquote>
+<p>a. 김민수 씨, 거래처에 전화했<strong>어요</strong>? / b. 전화했<strong>습니까</strong>? / c. 전화했<strong>어</strong>?</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>등급</th>
+<th>서술</th>
+<th>의문</th>
+<th>명령</th>
+<th>청유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>+높임 +격식</strong> (하십시오체)</td>
+<td>-습니다</td>
+<td>-습니까</td>
+<td>-(으)십시오</td>
+<td>-(으)ㅂ시다</td>
+</tr>
+<tr>
+<td><strong>+높임 −격식</strong> (해요체)</td>
+<td>-어요/-지요</td>
+<td>-어요/-지요</td>
+<td>-어요/-지요</td>
+<td>-어요/-지요</td>
+</tr>
+<tr>
+<td><strong>−높임 −격식</strong> (해체)</td>
+<td>-어/-지</td>
+<td>-어/-지</td>
+<td>-어/-지</td>
+<td>-어/-지</td>
+</tr>
+<tr>
+<td><strong>−높임 +격식</strong> (해라체)</td>
+<td>-다</td>
+<td>-느냐/-니</td>
+<td>-(으)라/-어라</td>
+<td>-자</td>
+</tr>
+</tbody>
+</table>
+<p>(괄호 속 '○○체' 이름은 이해를 돕기 위한 보충. 슬라이드는 <strong>±높임, ±격식</strong> 두 기준으로 나눔.)</p>
+<p><strong>② 주체 높임법</strong> — 문장의 <strong>주어(행위자)</strong> 를 높임. 선어말어미 <strong>'-시-'</strong>.</p>
+<blockquote>
+<p>a. 그 사람, 노래도 잘하더라. / b. 그분은 노래도 잘하<strong>시</strong>더라.</p>
+</blockquote>
+<p>같은 '박 과장'이라도 <strong>누가 누구에게 말하느냐</strong>에 따라 '-시-'를 붙이기도 하고 빼기도 함:</p>
+<blockquote>
+<p>김민기 씨, 박 과장 어디 <strong>갔어요</strong>? / 김민기 씨, 박 과장 어디 <strong>가셨어요</strong>? / 사장님, 박 부장님 어디 <strong>가셨습니까</strong>? / 김민기 씨, 박동수 씨 어디 <strong>갔어요</strong>?</p>
+</blockquote>
+<p>→ 주체 높임 여부가 <strong>화자·청자·주체 세 사람의 관계</strong>에 따라 달라진다.</p>
+<h3 id="어휘적-높임법">어휘적 높임법<a class="headerlink" href="#어휘적-높임법" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>주체 높임</strong> (명사)</td>
+<td>밥 → <strong>진지</strong>, 말 → <strong>말씀</strong>, 술 → <strong>약주</strong></td>
+</tr>
+<tr>
+<td><strong>주체 높임</strong> (동사)</td>
+<td>먹다 → <strong>잡수시다</strong>, 자다 → <strong>주무시다</strong>, 죽다 → <strong>돌아가시다</strong></td>
+</tr>
+<tr>
+<td><strong>주체 높임</strong> (형용사 등)</td>
+<td>아프다 → <strong>편찮으시다</strong>, 있다 → <strong>계시다</strong></td>
+</tr>
+<tr>
+<td><strong>객체 높임</strong></td>
+<td>데리다 → <strong>모시다</strong>, 보다 → <strong>뵙다</strong>, 주다 → <strong>드리다/올리다/바치다</strong>, 묻다 → <strong>여쭙다</strong>, 말하다 → <strong>말씀드리다</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>이 장미를 너에게 <strong>줄게</strong>. vs. 이 장미를 선생님께 <strong>드립니다</strong>. ← 객체(받는 사람) 높임</p>
+</blockquote>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>높임법 세 갈래: <strong>청자(상대) 높임</strong>(종결어미) / <strong>주체 높임</strong>('-시-', 계시다·잡수시다) / <strong>객체 높임</strong>(드리다·여쭙다·뵙다·모시다)
+'계시다·주무시다' = <strong>주체</strong>, '드리다·여쭙다·뵙다' = <strong>객체</strong> — 바꿔 넣은 보기가 나오기 좋습니다.</p>
+</div>
+<h3 id="높임말과-반말을-쓴다는-것은-14주차-복습에서-정리">높임말과 반말을 쓴다는 것은? ★★★ (14주차 복습에서 정리)<a class="headerlink" href="#높임말과-반말을-쓴다는-것은-14주차-복습에서-정리" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>상대를 어떻게 보는가</th>
+<th>효과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>높임말</strong></td>
+<td>상대를 <strong>지위가 높은 사람</strong>으로 간주</td>
+<td><strong>거리감</strong> 형성</td>
+</tr>
+<tr>
+<td><strong>반말</strong></td>
+<td>상대를 <strong>동등하거나 지위가 낮은 사람</strong>으로 간주</td>
+<td><strong>친밀감</strong> 형성</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>슬라이드 예: tvN 「알쓸신잡」 출연자들의 높임말/반말 장면, <strong>간호사가 환자에게 반말하는 이유</strong> (온라인 글)</li>
+</ul>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>반말 = 무조건 무례 ❌. 반말은 <strong>친밀감</strong>을 만드는 기능도 있다. 문제는 <strong>관계가 합의되지 않았을 때</strong>(상대는 거리를 원하는데 반말을 쓸 때) 생긴다 → '반말의 비극'.</p>
+</div>
+<h3 id="참고문헌">참고문헌<a class="headerlink" href="#참고문헌" title="Permanent link">#</a></h3>
+<ul>
+<li>구현정·전영옥(2013), 『의사소통의 기법』, 박이정</li>
+<li>신지영(2024), 『신지영 교수의 언어 감수성 수업』, 인플루엔셜</li>
+</ul>
+<hr />
+<h2 id="이-장-정리">이 장 정리<a class="headerlink" href="#이-장-정리" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>주제</th>
+<th>외울 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>공무원 호칭 캠페인</td>
+<td><strong>2021.4</strong> 전국공무원노조 원주시지부. 아가씨(미혼 젊은 여성으로 봄)·언니야(친밀감) — 의도 없어도 <strong>청자는 낮춤으로 들음</strong></td>
+</tr>
+<tr>
+<td>공무원→민원인</td>
+<td>남성: 씨·님·선생님 / 여성: 아주머니·호칭 생략. <strong>2005 행정안전부 '고객님'</strong></td>
+</tr>
+<tr>
+<td>성별 표시 호칭</td>
+<td><strong>양·군·미스·미스터 → 씨 → 님</strong> (1983 "여사원들 이름 불러 주세요")</td>
+</tr>
+<tr>
+<td>알바 호칭</td>
+<td><strong>알바천국 2022</strong>: 저기요 36.3 / 사장님 22.3 / 선생님 11.7. <strong>국립국어원 2020</strong> 『우리, 뭐라고 부를까요?』 '저기요' 권장</td>
+</tr>
+<tr>
+<td>국어 사용 실태 2024</td>
+<td>여기요 36.7 / 아가씨 32.3. 젊을수록 여기요, 나이 많을수록 아가씨</td>
+</tr>
+<tr>
+<td>직장 성차별 호칭</td>
+<td><strong>2023.9</strong> 직장갑질119·아름다운재단: 여 55.9 vs 남 12.4 → <strong>4.5배</strong>, 비정규직 여성 60.3</td>
+</tr>
+<tr>
+<td>호칭 기반</td>
+<td>어머님·아버님(나이+성별) / 어르신·학생(나이) / 사장님(<strong>칭호 격상 → 호칭 인플레이션</strong>) / 선생님(先生)</td>
+</tr>
+<tr>
+<td>국립국어원 권장</td>
+<td>직원→고객 <strong>'손님'</strong>, 더 예의 <strong>'선생님'</strong></td>
+</tr>
+<tr>
+<td>직장 수직 호칭</td>
+<td>직급 위계 → <strong>사람의 위계</strong> → 경쟁력 약화. <strong>CJ 2000.1.1 '님'</strong> 제도</td>
+</tr>
+<tr>
+<td>2인칭 대명사 4유형</td>
+<td><strong>회피형 한국어 3%</strong> / 구분 없음 영어 66% / 2구분 불어 24% / 3구분 타갈로그어 7%</td>
+</tr>
+<tr>
+<td>너나 잘하세요</td>
+<td>지칭어-높임법 <strong>불일치</strong>. 한국어는 <strong>호칭어가 높임법을 결정</strong></td>
+</tr>
+<tr>
+<td>K-나이 유지 이유</td>
+<td>호칭 안정 → 나이 차이 일정해야 → <strong>해 바뀔 때 다 같이</strong> 먹는 나이가 편함</td>
+</tr>
+<tr>
+<td>만 나이 법</td>
+<td>2022 법제처 81.6% 찬성 / <strong>2023.6.28</strong> 시행 / 그러나 <strong>1962.1.1</strong> 이미 시행, 바뀐 것 거의 없음</td>
+</tr>
+<tr>
+<td>취학 기준일</td>
+<td>1962~2008 3월 1일 → 2009 입학생부터 <strong>1월 1일 기준</strong>(빠른 년생 폐지)</td>
+</tr>
+<tr>
+<td>반말의 비극</td>
+<td>길리건 "He disrespected me", 존중의 시민성</td>
+</tr>
+<tr>
+<td>높임법</td>
+<td>청자(종결어미, ±높임·±격식) / 주체('-시-') / 객체(드리다·여쭙다·뵙다·모시다)</td>
+</tr>
+<tr>
+<td>높임말 vs 반말</td>
+<td>높임말 = 지위 높게, <strong>거리감</strong> / 반말 = 동등·낮게, <strong>친밀감</strong></td>
+</tr>
+</tbody>
+</table>
+  <footer class="page-footer"><code>content/lang/06-address-honorifics.md</code> 에서 생성됨</footer>
+  </main>
+  <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
+<ul>
+<li><a href="#생각열기-수업-첫-질문">생각열기 (수업 첫 질문)</a></li>
+<li><a href="#1-호칭-어떻게-부를-것인가">1. 호칭 — 어떻게 부를 것인가 ★★★</a><ul>
+<li><a href="#1-공무원-호칭-알림-캠페인">(1) 공무원 호칭 알림 캠페인</a></li>
+<li><a href="#2-반대로-공무원이-민원인을-부를-때">(2) 반대로, 공무원이 민원인을 부를 때</a></li>
+<li><a href="#3-아줌마가-그렇게-기분-나쁜-말인가">(3) '아줌마'가 그렇게 기분 나쁜 말인가?</a></li>
+<li><a href="#4-알바생은-뭐라고-불러야-할까">(4) 알바생은 뭐라고 불러야 할까? ★★</a></li>
+<li><a href="#5-국립국어원-2024년-국어-사용-실태-조사-젊은-여성-판매-직원을-부르는-말">(5) 국립국어원 2024년 국어 사용 실태 조사 — 젊은 여성 판매 직원을 부르는 말</a></li>
+<li><a href="#6-직장-내-호칭-문제-성차별">(6) 직장 내 호칭 문제 — 성차별</a></li>
+<li><a href="#7-호칭이-뭐라고-그렇게-난리야-호칭별-문제점">(7) '호칭이 뭐라고 그렇게 난리야!' — 호칭별 문제점 ★★</a></li>
+<li><a href="#8-호칭이-정말-사소한-문제인가">(8) 호칭이 정말 사소한 문제인가 ★★★</a></li>
+<li><a href="#9-2인칭-대명사로-보는-공손성의-구분-4가지">(9) 2인칭 대명사로 보는 공손성의 구분 4가지 ★★★</a></li>
+<li><a href="#10-너나-잘하세요-지칭어와-높임법의-불일치">(10) "너나 잘하세요." — 지칭어와 높임법의 불일치 ★★★</a></li>
+</ul>
+</li>
+<li><a href="#2-호칭과-나이">2. 호칭과 나이 ★★★</a><ul>
+<li><a href="#나이가-중요한가">나이가 중요한가</a></li>
+<li><a href="#세는-나이k-나이">세는 나이(K-나이)</a></li>
+<li><a href="#만-나이-통일법">'만 나이 통일법'</a></li>
+<li><a href="#왜-안-바뀌나">왜 안 바뀌나? ★★★</a></li>
+<li><a href="#나이-문제는-초등학교-취학-기준일도-바꾸었다">나이 문제는 초등학교 취학 기준일도 바꾸었다</a></li>
+<li><a href="#제발-이름-좀-불러-달라던-시대를-지나">제발 이름 좀 불러 달라던 시대를 지나…</a></li>
+</ul>
+</li>
+<li><a href="#3-높임법">3. 높임법 ★★★</a><ul>
+<li><a href="#반말의-비극">'반말의 비극'</a></li>
+<li><a href="#문법적-높임법">문법적 높임법</a></li>
+<li><a href="#어휘적-높임법">어휘적 높임법</a></li>
+<li><a href="#높임말과-반말을-쓴다는-것은-14주차-복습에서-정리">높임말과 반말을 쓴다는 것은? ★★★ (14주차 복습에서 정리)</a></li>
+<li><a href="#참고문헌">참고문헌</a></li>
+</ul>
+</li>
+<li><a href="#이-장-정리">이 장 정리</a></li>
+</ul>
+</div>
+</aside>
+</div>
+<script>window.SEARCH_INDEX_URL = "../search-index.json";</script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

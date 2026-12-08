@@ -96,7 +96,12 @@
         { "file": "lang/03-language-instinct.md",  "title": "3. 언어 본능 vs 언어 게임" },
         { "file": "lang/04-social-change.md",      "title": "4. 사회변화와 언어변화" },
         { "file": "lang/05-language-culture.md",   "title": "5. 언어와 문화, 언어와 사고" },
-        { "file": "lang/99-cheatsheet.md",         "title": "핵심 암기 치트시트 + 연습문제" }
+        { "file": "lang/99-cheatsheet.md",         "title": "중간 치트시트 + 연습문제" },
+        { "file": "lang/06-address-honorifics.md", "title": "6. 호칭과 높임법" },
+        { "file": "lang/07-variation-class-gender.md", "title": "7. 언어 변이 ① 사회계층과 성별" },
+        { "file": "lang/08-variation-age-power.md", "title": "8. 언어 변이 ② 연령, 힘, 아비투스" },
+        { "file": "lang/09-ai-era-language.md",    "title": "9. AI 시대의 언어 능력자" },
+        { "file": "lang/98-final-cheatsheet.md",   "title": "기말 치트시트 + 연습문제" }
       ]
     }
   ]

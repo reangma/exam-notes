@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. 언어 변이 ① — 사회계층과 성별 · 3학년 2학기 시험 정리</title>
+<meta name="description" content="강의 자료 기반 시험 대비 요약 노트">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>&#128218;</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <button class="menu-btn" aria-label="메뉴" aria-expanded="false">&#9776;</button>
+  <a class="brand" href="../index.html">3학년 2학기 시험 정리</a>
+  <div class="spacer"></div>
+  <input type="search" id="search" placeholder="검색 ( / )" aria-label="검색" autocomplete="off">
+  <button class="theme-btn" aria-label="테마 전환" title="테마 전환">&#9681;</button>
+</header>
+<div class="search-results" id="search-results" hidden></div>
+<div class="layout">
+  <aside class="sidebar"><nav class="nav">
+<a class="nav-home" href="../index.html">홈</a>
+<div class="nav-section">
+<a class="nav-section-title" href="../embedded/index.html">임베디드 IoT 프로그래밍</a>
+<ul>
+<li><a href="../embedded/01-iot-opensource.html">1. IoT와 오픈소스</a></li>
+<li><a href="../embedded/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../embedded/03-linux.html">3. 리눅스 기초</a></li>
+<li><a href="../embedded/04-circuit.html">4. 전자회로 기초</a></li>
+<li><a href="../embedded/05-gpio-sensor.html">5. GPIO 및 센서 활용</a></li>
+<li><a href="../embedded/06-flask.html">6. Flask를 활용한 센서 제어</a></li>
+<li><a href="../embedded/07-external-led.html">7. 외부에서 LED 제어</a></li>
+<li><a href="../embedded/08-nodemcu.html">8. NodeMCU 활용</a></li>
+<li><a href="../embedded/98-code.html">코드 모음</a></li>
+<li><a href="../embedded/99-cheatsheet.html">실기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../hpc/index.html">고성능 컴퓨팅</a>
+<ul>
+<li><a href="../hpc/01-hpc-overview.html">1. HPC 개요</a></li>
+<li><a href="../hpc/02-dev-env.html">2. 개발 환경 구축</a></li>
+<li><a href="../hpc/03-gpgpu-parallel.html">3. GPGPU 및 병렬처리</a></li>
+<li><a href="../hpc/04-cuda-intro.html">4. CUDA 개요</a></li>
+<li><a href="../hpc/05-cuda-flow.html">5. CUDA 프로그램의 기본 흐름</a></li>
+<li><a href="../hpc/06-cuda-thread-hierarchy.html">6. CUDA 스레드 계층</a></li>
+<li><a href="../hpc/07-cuda-thread-indexing.html">7. 스레드 레이아웃과 인덱싱</a></li>
+<li><a href="../hpc/08-execution-model.html">8. CUDA 실행 모델</a></li>
+<li><a href="../hpc/09-matmul.html">9. CUDA 기반 행렬 곱셈</a></li>
+<li><a href="../hpc/10-memory-hierarchy.html">10. CUDA 메모리 계층</a></li>
+<li><a href="../hpc/11-shared-matmul.html">11. 공유 메모리 기반 행렬 곱셈</a></li>
+<li><a href="../hpc/12-memory-access.html">12. 메모리 접근 성능 최적화</a></li>
+<li><a href="../hpc/13-sync-stream.html">13. 동기화와 동시 실행</a></li>
+<li><a href="../hpc/14-cublas.html">14. cuBLAS 기반 행렬 곱셈</a></li>
+<li><a href="../hpc/97-practice.html">예상 문제</a></li>
+<li><a href="../hpc/98-code.html">코드 모음</a></li>
+<li><a href="../hpc/99-cheatsheet.html">CUDA 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../isw/index.html">지능형 소프트웨어</a>
+<ul>
+<li><a href="../isw/00-math-basics.html">0. 수학·용어 기초 (먼저 읽기)</a></li>
+<li><a href="../isw/00-glossary.html">📖 쉬운 용어사전 (173개)</a></li>
+<li><a href="../isw/01-course-overview.html">1. 과목 개요와 AI Agent 역사</a></li>
+<li><a href="../isw/02-embedding.html">2. 자연어 임베딩</a></li>
+<li><a href="../isw/03-transformer.html">3. Seq2Seq와 Transformer</a></li>
+<li><a href="../isw/04-llm-gpt.html">4. LLM과 GPT 시리즈</a></li>
+<li><a href="../isw/05-adaptation-tuning.html">5. Adaptation Tuning</a></li>
+<li><a href="../isw/06-prompt-engineering.html">6. Prompt Engineering</a></li>
+<li><a href="../isw/07-ai-agent.html">7. AI Agent의 개념과 분류</a></li>
+<li><a href="../isw/08-react-tool.html">8. ReAct와 Tool Use</a></li>
+<li><a href="../isw/09-agent-structure.html">9. LLM 기반 Agent의 구조</a></li>
+<li><a href="../isw/10-agent-practice.html">10. Agent의 실제 활용</a></li>
+<li><a href="../isw/11-cognitive-architecture.html">11. Cognitive Architecture와 CoALA</a></li>
+<li><a href="../isw/12-agent-architectures.html">12. AI Agent 아키텍처 분류</a></li>
+<li><a href="../isw/97-compare.html">헷갈리는 개념 총정리</a></li>
+<li><a href="../isw/98-exam-questions.html">예상 문제 (객관식·빈칸·서술 166문항)</a></li>
+<li><a href="../isw/99-cheatsheet.html">핵심 암기 치트시트</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="../deep/index.html">심층학습</a>
+<ul>
+<li><a href="../deep/00-basics.html">0. 수학·기호부터 아주 쉽게</a></li>
+<li><a href="../deep/01-learning.html">1. AI·데이터·머신러닝의 기본</a></li>
+<li><a href="../deep/02-neural-network.html">2. 신경망과 행렬 계산</a></li>
+<li><a href="../deep/03-training.html">3. 손실 함수와 학습 방법</a></li>
+<li><a href="../deep/04-backprop.html">4. 오류 역전파를 한 줄씩</a></li>
+<li><a href="../deep/05-seq2seq-attention.html">5. Seq2Seq와 Attention</a></li>
+<li><a href="../deep/06-self-attention.html">6. Self-Attention과 Multi-head</a></li>
+<li><a href="../deep/07-transformer.html">7. Transformer 구조와 마스킹</a></li>
+<li><a href="../deep/97-compare.html">헷갈리는 개념과 함정 선지</a></li>
+<li><a href="../deep/98-exam.html">모의시험 (객관식 15·서술형 2)</a></li>
+<li><a href="../deep/99-cheatsheet.html">시험 직전 핵심 암기</a></li>
+</ul>
+</div>
+<div class="nav-section">
+<a class="nav-section-title" href="index.html">언어와 사회</a>
+<ul>
+<li><a href="01-sociolinguistics.html">1. 사회언어학과 지금 시대의 대화</a></li>
+<li><a href="02-language-user.html">2. 언어 능력과 세대</a></li>
+<li><a href="03-language-instinct.html">3. 언어 본능 vs 언어 게임</a></li>
+<li><a href="04-social-change.html">4. 사회변화와 언어변화</a></li>
+<li><a href="05-language-culture.html">5. 언어와 문화, 언어와 사고</a></li>
+<li><a href="99-cheatsheet.html">중간 치트시트 + 연습문제</a></li>
+<li><a href="06-address-honorifics.html">6. 호칭과 높임법</a></li>
+<li><a href="07-variation-class-gender.html" class="active">7. 언어 변이 ① 사회계층과 성별</a></li>
+<li><a href="08-variation-age-power.html">8. 언어 변이 ② 연령, 힘, 아비투스</a></li>
+<li><a href="09-ai-era-language.html">9. AI 시대의 언어 능력자</a></li>
+<li><a href="98-final-cheatsheet.html">기말 치트시트 + 연습문제</a></li>
+</ul>
+</div>
+</nav></aside>
+  <main id="main" class="content">
+<h1 id="7-언어-변이-1-사회계층과-성별">7. 언어 변이 ① — 사회계층과 성별<a class="headerlink" href="#7-언어-변이-1-사회계층과-성별" title="Permanent link">#</a></h1>
+<p>11주차 「말하는 것을 보면 알아요 1」 — <em>당신이 어떤 사람인지</em>. 같은 한국어를 써도 <strong>사회계층과 성별</strong>에 따라 말이 달라지고, 그 차이로 <strong>화자의 사회적 배경과 태도</strong>가 드러난다는 이야기입니다. 연령·힘·아비투스는 <a href="08-variation-age-power.html">8장</a>에서 이어집니다.</p>
+<p><strong>수업 목표</strong> (11·12주 공통)
+- 언어 변이를 일으키는 <strong>사회적 요인</strong>에 대해 이해한다
+- 언어가 <strong>사회 구성원으로서의 태도</strong>를 드러낼 수 있음을 이해한다
+- 나의 언어는 나의 <strong>정체성</strong>을 어떻게 드러내고 있는지 생각해 본다</p>
+<div class="callout callout-note">
+<p class="callout-title">참고</p>
+<p><a href="01-sociolinguistics.html">1장 2절</a>에서 본 <strong>언어 변이 요인 5가지(사회계층·성·연령·민족성·힘)</strong> 를 기말 범위에서 하나씩 깊게 다룬 것이 11~12주입니다. 중간고사 내용과 이어서 외우세요.</p>
+</div>
+<hr />
+<h2 id="1-언어-변이의-원인으로서의-사회적-요인">1. 언어 변이의 원인으로서의 사회적 요인 ★★★<a class="headerlink" href="#1-언어-변이의-원인으로서의-사회적-요인" title="Permanent link">#</a></h2>
+<dl>
+<dt>사회적 요인</dt>
+<dd>개인이 나고 자라며 생활하는 <strong>환경을 구성하는 모든 요인</strong></dd>
+</dl>
+<ul>
+<li>언어는 인간의 삶과 사회의 다양한 문화를 반영함</li>
+<li><strong>언어의 기능 — 정보 전달 외에도…</strong>
+  1. <strong>자기 정체성 표현</strong> 수단
+  2. <strong>사회적 소속감</strong>을 통한 <strong>생존 전략</strong>
+  3. 사람들 사이의 <strong>관계 형성</strong></li>
+<li>사회언어학은 <strong>언어 변이를 언어 외적인 요인</strong>에 의한 것으로 분석함</li>
+</ul>
+<p><strong>언어 변이의 사회적 요인</strong></p>
+<ul>
+<li><strong>사회계층</strong>(사회적 배경) — <strong>같은 지역에 살아도</strong> 사회계층이 다르면 언어 차이가 나타남</li>
+<li><strong>성별</strong></li>
+<li><strong>연령</strong></li>
+<li><strong>종교, 인종, 교육, 직업, 사회적 지위, 그리고 사회적 네트워크</strong> 등</li>
+</ul>
+<blockquote>
+<p><strong>언어를 통해 화자의 사회적 배경과 사회 구성원으로서의 태도가 드러난다.</strong></p>
+</blockquote>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>"언어의 기능에는 정보 전달 외에도 ___" → <strong>자기 정체성 표현 / 사회적 소속감을 통한 생존 전략 / 관계 형성</strong> (3개)</p>
+</div>
+<h3 id="12주차-도입에서-다시-정리한-요인별-한-줄">12주차 도입에서 다시 정리한 요인별 한 줄<a class="headerlink" href="#12주차-도입에서-다시-정리한-요인별-한-줄" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>요인</th>
+<th>한 줄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(1) <strong>사회계층</strong></td>
+<td>언어 변이에 <strong>가장 큰 영향</strong>을 미치는 요인 중 하나. 사회적 지위·직업·소득·교육 수준이 <strong>사회경제적 계층</strong>을 형성하며 언어 차이를 만듦</td>
+</tr>
+<tr>
+<td>(2) <strong>성(gender)</strong></td>
+<td><strong>생물학적 성</strong>과 <strong>사회적 성(gender role)</strong> 모두 중요한 영향</td>
+</tr>
+<tr>
+<td>(3) <strong>연령</strong></td>
+<td><strong>어린 연령 집단이 언어 변화를 주도</strong>, 새로운 언어 형태 사용에 적극적</td>
+</tr>
+<tr>
+<td>(5) <strong>힘(power/status)</strong></td>
+<td>사회 내 <strong>힘의 불균형</strong>을 반영·표현. 존대/하대, 공적/비공식 언어가 권력 관계를 나타내는 장치. <strong>언어 정책·언어 교육</strong>이 힘의 불균형을 낳기도 함</td>
+</tr>
+</tbody>
+</table>
+<h3 id="언어-변이에-대한-사회언어학적-분석">언어 변이에 대한 사회언어학적 분석<a class="headerlink" href="#언어-변이에-대한-사회언어학적-분석" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>사회적 맥락 속</strong>에서 보이는 언어의 모습, 언어가 <strong>사회적 의미를 전달하는 방식</strong>을 연구</li>
+<li><strong>계량적(quantitative) 분석</strong>으로 언어 변이와 사회적 요인의 관련성을 입증</li>
+</ul>
+<dl>
+<dt>현장 시간 방법 (apparent-time method)</dt>
+<dd><strong>한 시기에</strong> 둘 또는 그 이상의 <strong>연령 집단을 조사·비교</strong>하여 <strong>언어 변화의 양상과 방향</strong>을 알아보는 연구 방법. <strong>세대 차이를 통한 언어 변화</strong>를 관찰하는 주요 기제</dd>
+</dl>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>현장 시간 방법 = 수십 년을 기다려 같은 사람을 다시 조사하는 게 <strong>아니라</strong>, <strong>지금 한 번에</strong> 노년·중년·청년을 비교해서 "변화가 진행 중"임을 추정하는 방법. '실제 시간(real-time)'과 헷갈리지 말 것.</p>
+</div>
+<hr />
+<h2 id="2-사회계층과-언어-변이">2. 사회계층과 언어 변이 ★★★<a class="headerlink" href="#2-사회계층과-언어-변이" title="Permanent link">#</a></h2>
+<p>슬라이드 도입: 영화 <strong>〈My Fair Lady〉(1964)</strong>, <strong>〈Pretty Woman〉(1990)</strong> — 하층 출신 여성이 <strong>말씨를 바꾸며</strong> 상류 사회에 들어가는 이야기 = 말이 곧 계층의 표지.</p>
+<h3 id="사회계층">사회계층<a class="headerlink" href="#사회계층" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>형성 요인</strong>: 성, 연령, 계급, 인종, 민족, 직업 등</li>
+<li><strong>특징</strong>
+  1. <strong>위계적 내부 구조</strong>
+  2. <strong>힘(power)에 의해 결정</strong>됨
+  3. <strong>구성원들은 이 차이를 수용</strong>함</li>
+<li>사회계층은 <strong>음성, 어휘, 형태, 통사, 담화 등 모든 단계</strong>의 언어 변이에 영향을 줌</li>
+</ul>
+<p><strong>인종과 언어 차이 — 미국 흑인 영어(African American English, AAE)</strong></p>
+<ul>
+<li><strong>자음군 발음의 간소화</strong></li>
+<li>모음 다음 또는 모음 사이 <strong>'r' 발음의 누락</strong></li>
+<li><strong>be의 생략</strong></li>
+<li><strong>복수 부정</strong>(이중 부정)</li>
+</ul>
+<h3 id="계층에-따른-통사적-복잡성">계층에 따른 통사적 복잡성<a class="headerlink" href="#계층에-따른-통사적-복잡성" title="Permanent link">#</a></h3>
+<ul>
+<li>일반적으로 <strong>계층이 높을수록 통사적으로 복잡한</strong> 언어를 씀</li>
+<li>격식체 대화에서 높은 계층일수록 <strong>명사화, 관계사 구문</strong>을 더 많이 씀</li>
+<li><strong>Cheshire(1982)</strong>: 청소년의 비표준어 사용은 <strong>가정의 사회계층보다 또래 집단 문화의 수용 정도</strong>(싸움, 욕, 학습 태도 등)와 더 관련 있음. <strong>모범생이 불량 학생보다 표준어 발음을 더 잘 씀</strong></li>
+</ul>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>청소년 비표준어의 주된 원인 = <strong>가정의 계층</strong> ❌ → <strong>또래 집단 문화</strong> ⭕ (Cheshire 1982)</p>
+</div>
+<h3 id="언어-공동체">언어 공동체<a class="headerlink" href="#언어-공동체" title="Permanent link">#</a></h3>
+<dl>
+<dt>언어 공동체 (speech community)</dt>
+<dd>하나의 언어와 그 목록, 변이형들을 <strong>공유하는 사람들의 집단</strong>. 언어 사용에 대한 <strong>지식과 규범을 나누는 관계망</strong>. 언어 공동체 안에서도 지역 특성이나 사회계층에 따른 변이가 생김</dd>
+</dl>
+<ul>
+<li>언어는 화자가 속한 <strong>집단의 동질성</strong>을 반영하고, <strong>타 집단에게 자신의 정체성</strong>을 보여줌</li>
+<li>언어 변이 연구 = 언어가 계층에 따라 어떤 형태를 가지며, <strong>누가 어떤 목적으로 변이형을 선택하는지</strong> 밝히는 것</li>
+<li><strong>변이형에 대한 사회적 태도 역시 변화함</strong></li>
+</ul>
+<h3 id="우리말에서의-계층에-따른-언어-변이">우리말에서의 계층에 따른 언어 변이 ★★<a class="headerlink" href="#우리말에서의-계층에-따른-언어-변이" title="Permanent link">#</a></h3>
+<ul>
+<li>연구 분야: 언어 태도, 성별 특성, 대우법 체계, 호칭 체계 등</li>
+<li><strong>조선 시대 신분 제도</strong>의 언어 특성이 현재의 <strong>경어법</strong>과 관련 있어 보임</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>현상</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>경음화</strong></td>
+<td>'좁다'를 <strong>'쫍다'</strong> 로 발음 → <strong>중류층</strong>에서 가장 많이, <strong>20대 이하</strong>에서 두드러짐</td>
+</tr>
+<tr>
+<td><strong>'ㄹ' 첨가</strong></td>
+<td>'갈려구', '몰르지' → <strong>상류 계층 &lt; 하류 계층</strong></td>
+</tr>
+<tr>
+<td><strong>외국어 혼용</strong></td>
+<td>'레저', '리더' 등 → <strong>중류층</strong>에서 더 빈번. <strong>사회적 신분 상승에 대한 기대감</strong>으로 해석</td>
+</tr>
+<tr>
+<td><strong>호칭 변이</strong></td>
+<td><strong>1990년대</strong>를 지나며 여대생이 남자 선배를 부르는 말이 <strong>'형'·'오빠' → '선배'</strong> 로. <strong>친족 호칭어에서 벗어나</strong> 사회적 교류·<strong>공적인 상황을 반영</strong>하는 변이형</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<p>계층 짝 맞추기
+- 경음화('쫍다') = <strong>중류층</strong>, 20대 이하
+- 'ㄹ' 첨가 = <strong>하류층</strong>이 더 많음
+- 외국어 혼용 = <strong>중류층</strong>, <strong>신분 상승 기대</strong></p>
+</div>
+<h3 id="영어권-사회의-계층적-언어-변이">영어권 사회의 계층적 언어 변이<a class="headerlink" href="#영어권-사회의-계층적-언어-변이" title="Permanent link">#</a></h3>
+<ul>
+<li>계층 분류 척도: <strong>사회경제적 지위, 직업, 수입, 교육 정도, 거주 지역</strong> 등</li>
+<li><strong>표준어의 개념도 사회적 인식에 바탕을 둔 자의적인 것</strong></li>
+<li><strong>영국 표준 발음(RP, Received Pronunciation, 용인된 발음)</strong>: 20세기 영국 <strong>상류 특권층</strong>의 발음이 <strong>BBC</strong>를 통해 보급 → <strong>지역 특색이 없는 사회계층적 변이형</strong>이 됨</li>
+</ul>
+<h3 id="labov1972의-뉴욕-연구">Labov(1972)의 뉴욕 연구 ★★★<a class="headerlink" href="#labov1972의-뉴욕-연구" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>'r' 발음</strong>: <strong>상류층이 주 고객인 백화점</strong> 직원일수록 더 많이 사용</li>
+<li><strong>여성 &gt; 남성, 백인 &gt; 흑인</strong>. <strong>사회계층이 낮을수록 'r'을 잘 발음하지 않는</strong> 경향</li>
+<li>모음 뒤 'r' 발음이 <strong>뉴욕에서는 상류층의 권위</strong>를 나타내지만, <strong>영국·호주·뉴질랜드 영어에서는 'r'을 적게 할수록 지위가 높음</strong> → <strong>변이형을 쓰는 방식이 자의적</strong>임을 보여줌</li>
+<li>높은 계층이 낮은 계층보다 <strong>표준 발음</strong>을 더 많이 씀</li>
+<li><strong>격식체에서는 모든 계층이 표준 발음을 더</strong> 쓰지만, <strong>하류층 화자가 비격식체 발음을 가장 많이</strong> 씀</li>
+<li><strong>사회계층이 높을수록 비표준 발음을 더 부정적으로</strong> 평가</li>
+<li>→ 목소리만 듣고 계층·인종을 판단하는 <strong>보이스 프로파일링</strong>으로 이어질 수 있음</li>
+</ul>
+<div class="callout callout-important">
+<p class="callout-title">중요</p>
+<p>'r' 발음 = 높은 지위 → <strong>뉴욕에서만</strong> ⭕. 영국·호주·뉴질랜드는 <strong>반대</strong>. "r 발음은 어디서나 높은 지위의 표지" ❌ → <strong>자의성</strong>이 핵심.</p>
+</div>
+<h3 id="사회계층에-따른-언어-변이의-사회언어학적-해석">사회계층에 따른 언어 변이의 사회언어학적 해석 ★★★<a class="headerlink" href="#사회계층에-따른-언어-변이의-사회언어학적-해석" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>개념</th>
+<th>정의</th>
+<th>해석</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>과잉수정 (hypercorrection)</strong></td>
+<td><strong>중류층</strong> 화자가 <strong>상류층을 의식</strong>해 발음을 <strong>지나치게 정확하게</strong> 하려는 현상</td>
+<td><strong>신분 상승 욕구</strong> 또는 자신의 <strong>불안정한 문법 능력이 드러날까 하는 불안</strong></td>
+</tr>
+<tr>
+<td><strong>숨은 위세 (covert prestige)</strong></td>
+<td>일부러 비표준형을 쓰는 것</td>
+<td><strong>외부인에 대한 반감</strong>과 <strong>자기들만의 유대감</strong>을 드러내는 언어 전략</td>
+</tr>
+<tr>
+<td><strong>언어 변이를 이끄는 중류층</strong></td>
+<td>중류층에서 <strong>새 변이형의 도입과 확산</strong>이 잘 일어남</td>
+<td>새 변이형에 <strong>가장 유연하게 열려 있는 역동적 그룹</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<ul>
+<li><strong>과잉수정</strong> = 중류층, 상류층 의식, "너무 정확하게"</li>
+<li><strong>숨은 위세</strong> = 비표준형으로 <strong>유대감</strong> (드러난 위세 = 표준형의 공식적 권위와 대비)</li>
+<li>변이를 <strong>이끄는</strong> 계층 = <strong>중류층</strong> (상류층 ❌)</li>
+</ul>
+</div>
+<hr />
+<h2 id="3-성별과-언어-변이">3. 성별과 언어 변이 ★★★<a class="headerlink" href="#3-성별과-언어-변이" title="Permanent link">#</a></h2>
+<h3 id="1-남성과-여성의-음성적-특징">(1) 남성과 여성의 음성적 특징<a class="headerlink" href="#1-남성과-여성의-음성적-특징" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>기본 주파수</th>
+<th>느낌</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>여성</strong></td>
+<td><strong>약 220Hz</strong></td>
+<td>가늘고 맑게</td>
+</tr>
+<tr>
+<td><strong>남성</strong></td>
+<td><strong>약 120Hz</strong></td>
+<td>굵고 탁하게</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>여성이 남성보다 <strong>억양 기복이 심하고 상승 어조</strong>가 많음</li>
+</ul>
+<h3 id="2-발음-및-규범-선호-경향">(2) 발음 및 규범 선호 경향<a class="headerlink" href="#2-발음-및-규범-선호-경향" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>여성</strong>은 일반적으로 남성보다 <strong>더 정확하고 좋은 발음</strong>을 선호</li>
+<li>사회학자들은 이를 <strong>사회적 지위를 높이기 위한 의도적인 '반란'</strong> 으로 해석</li>
+<li><strong>사회적 지위 확보가 어려웠던 상황</strong>에서 <strong>잘 보이려는 행위</strong>가 언어로 나타난 것</li>
+<li><strong>남성</strong>은 굳이 표준 발음을 하려 하지 않음 → 사회학자들은 이를 <strong>'숨은 위세'</strong> 라고 함</li>
+<li>남성이 방언을 지키는 것 = <strong>이미 확보한 전통적 이권을 유지</strong>하려는 의도, 여성들의 표준 발음 사용(반란)에 대한 <strong>반발</strong>로 해석하기도</li>
+</ul>
+<h3 id="3-여성의-유아어적-요소">(3) 여성의 유아어적 요소<a class="headerlink" href="#3-여성의-유아어적-요소" title="Permanent link">#</a></h3>
+<ul>
+<li><strong>경음(된소리)</strong> 사용: '<strong>쪼끔</strong> 따른 것'</li>
+<li><strong>'ㄹ' 첨가</strong>: '<strong>요걸로</strong>', '<strong>그럴라구</strong>'</li>
+<li>→ <strong>귀엽고 어리게 보이고 싶은 욕망</strong>, 상대방과의 <strong>친근감</strong>을 나타내려는 심리</li>
+</ul>
+<h3 id="4-성별에-따른-문법적-특징-특정-범주형식의-사용-빈도에-따른-성선호적-차이">(4) 성별에 따른 문법적 특징 — 특정 범주·형식의 <strong>사용 빈도에 따른 성선호적 차이</strong><a class="headerlink" href="#4-성별에-따른-문법적-특징-특정-범주형식의-사용-빈도에-따른-성선호적-차이" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>남성</th>
+<th>여성</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>서술문</strong> 선호</td>
+<td><strong>의문문</strong>을 더 많이 씀</td>
+</tr>
+<tr>
+<td><strong>단정·선언</strong> 같은 자기주장이 강한 표현</td>
+<td>주장할 때도 <strong>질문 형식을 빌린 간접 대화 행위</strong></td>
+</tr>
+<tr>
+<td>요구할 때 <strong>직접적인 명령문</strong></td>
+<td><strong>미완성형 문장</strong> 빈도가 높음 (자신감이 부족한 느낌)</td>
+</tr>
+<tr>
+<td>격식체 <strong>'-습니다'</strong>, '이제 오<strong>냐</strong>?'</td>
+<td>비격식체 <strong>'-어요'</strong>, '이제 오<strong>니</strong>?'</td>
+</tr>
+</tbody>
+</table>
+<h3 id="5-성별에-따른-어휘적-특징-여성-쪽-경향">(5) 성별에 따른 어휘적 특징 (여성 쪽 경향)<a class="headerlink" href="#5-성별에-따른-어휘적-특징-여성-쪽-경향" title="Permanent link">#</a></h3>
+<table>
+<thead>
+<tr>
+<th>특징</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>축약된 형태</strong>의 어휘</td>
+<td>'그치?', '근데', '-죠' (유아어 사용 심리와 관련)</td>
+</tr>
+<tr>
+<td><strong>작고 귀여운 어감</strong>의 어휘</td>
+<td>'요것, 고것, 조것' (유아어 사용 심리)</td>
+</tr>
+<tr>
+<td><strong>감탄사</strong> 많이</td>
+<td>'어머나, 어머, 어쩜, 아이참, 흥, 피'</td>
+</tr>
+<tr>
+<td><strong>부사</strong>, 특히 <strong>'너무'</strong> 빈도 높음</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>공감과 관심 표현</strong></td>
+<td>'그래서?', '그러게 말이야', '저런', '어머나, 정말이야?'</td>
+</tr>
+<tr>
+<td><strong>은어·비어·속어·금기어</strong>를 <strong>덜</strong> 씀</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>➜ <strong>남성어는 무표적(unmarked), 여성어는 유표적(marked)</strong>
+여성어에서 두드러지는 특성들이 상대적으로 남성어에서는 부족하게 나타남 — 즉 남성어가 '기본값'처럼 취급되고 여성어가 '표시된 것'으로 다뤄짐.</p>
+</blockquote>
+<div class="callout callout-exam">
+<p class="callout-title">시험 포인트</p>
+<ul>
+<li>여성의 정확한 발음 = 지위를 높이려는 <strong>'반란'</strong> / 남성의 비표준 발음 = <strong>'숨은 위세'</strong></li>
+<li>유아어적 요소 = <strong>경음('쪼끔') + 'ㄹ' 첨가('요걸로')</strong></li>
+<li><strong>남성어 = 무표적(unmarked)</strong>, <strong>여성어 = 유표적(marked)</strong> — 거꾸로 쓴 보기 주의</li>
+</ul>
+</div>
+<div class="callout callout-warning">
+<p class="callout-title">주의</p>
+<p>이 내용은 <strong>경향성(빈도의 차이)</strong> 에 대한 연구 결과입니다. "여성은 반드시 ~한다"처럼 <strong>단정하는 보기는 틀린 보기</strong>일 가능성이 큽니다. 슬라이드도 "~하는 경향", "사용 빈도가 높음"이라고 표현했습니다.</p>
+</div>
+<hr />
+<h3 id="생각해-봅시다-수업-토의-질문">생각해 봅시다 (수업 토의 질문)<a class="headerlink" href="#생각해-봅시다-수업-토의-질문" title="Permanent link">#</a></h3>
+<ol>
+<li>같은 한국어를 쓰는데도 <strong>그 사람이 쓴 말 때문에</strong> 나와 다른 사람이라고 느낀 경험은?</li>
+<li>상대를 고려하거나 <strong>어떻게 보이고 싶어서</strong> 일부러 다르게 말한 경험은?</li>
+<li><strong>교육 수준</strong>에 따라 언어 사용이 달라지는 예는?</li>
+<li><strong>경제적 수준</strong>에 따라 언어 사용이 달라지는 예는?</li>
+<li>남성과 여성의 언어 표현이 다르다고 느낀 예는?</li>
+<li>단어·억양·말투의 차이를 만드는 사회적 요인에는 무엇이 있을까?</li>
+</ol>
+<h3 id="참고문헌">참고문헌<a class="headerlink" href="#참고문헌" title="Permanent link">#</a></h3>
+<ul>
+<li>구현정·전영옥(2013), 『의사소통의 기법』, 박이정</li>
+<li>박경래(2004), 「연령과 언어 변이」, 『새국어생활』 14-4, 국립국어원</li>
+<li>황선혜(2004), 「계층별 언어 변이」, 『새국어생활』 14-4, 국립국어원</li>
+</ul>
+<hr />
+<h2 id="이-장-정리">이 장 정리<a class="headerlink" href="#이-장-정리" title="Permanent link">#</a></h2>
+<table>
+<thead>
+<tr>
+<th>주제</th>
+<th>외울 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>사회적 요인</td>
+<td>개인이 나고 자라며 생활하는 <strong>환경을 구성하는 모든 요인</strong></td>
+</tr>
+<tr>
+<td>언어의 기능(정보 전달 외)</td>
+<td><strong>정체성 표현 / 소속감을 통한 생존 전략 / 관계 형성</strong></td>
+</tr>
+<tr>
+<td>변이 요인</td>
+<td>사회계층·성별·연령 + 종교·인종·교육·직업·지위·<strong>사회적 네트워크</strong></td>
+</tr>
+<tr>
+<td>연구 방법</td>
+<td><strong>계량적 분석</strong>, <strong>현장 시간 방법</strong>(한 시기에 여러 연령 집단 비교)</td>
+</tr>
+<tr>
+<td>사회계층 특징</td>
+<td><strong>위계적 내부 구조 / 힘에 의해 결정 / 구성원이 수용</strong></td>
+</tr>
+<tr>
+<td>AAE</td>
+<td>자음군 간소화, r 누락, be 생략, 복수 부정</td>
+</tr>
+<tr>
+<td>통사 복잡성</td>
+<td>계층 ↑ → 명사화·관계사 ↑ / <strong>Cheshire 1982</strong> 또래 집단 &gt; 가정 계층</td>
+</tr>
+<tr>
+<td>언어 공동체</td>
+<td>언어와 변이형, <strong>지식·규범을 공유</strong>하는 관계망</td>
+</tr>
+<tr>
+<td>우리말</td>
+<td>경음화(<strong>중류층</strong>, 20대↓) / ㄹ첨가(<strong>하류층</strong>↑) / 외국어 혼용(<strong>중류층</strong>, 신분 상승 기대) / 형·오빠 → <strong>선배</strong>(1990s)</td>
+</tr>
+<tr>
+<td>RP</td>
+<td>상류층 발음이 <strong>BBC</strong>로 보급 → 지역색 없는 계층 변이형</td>
+</tr>
+<tr>
+<td>Labov 1972</td>
+<td>뉴욕 <strong>백화점 'r'</strong>. 여&gt;남, 백&gt;흑. 영국·호주·뉴질랜드는 반대 → <strong>자의성</strong></td>
+</tr>
+<tr>
+<td>해석 3</td>
+<td><strong>과잉수정</strong>(중류층, 신분 상승·불안) / <strong>숨은 위세</strong>(반감·유대) / <strong>중류층이 변이 주도</strong></td>
+</tr>
+<tr>
+<td>음성</td>
+<td>여 <strong>220Hz</strong> / 남 <strong>120Hz</strong>, 여성 상승 어조</td>
+</tr>
+<tr>
+<td>발음</td>
+<td>여성 정확 = <strong>반란</strong> / 남성 비표준 = <strong>숨은 위세</strong>(전통적 이권 유지)</td>
+</tr>
+<tr>
+<td>유아어</td>
+<td>경음(쪼끔), ㄹ첨가(요걸로·그럴라구)</td>
+</tr>
+<tr>
+<td>문법</td>
+<td>남: 서술·단정·명령 / 여: 의문·간접·미완성·'-어요'</td>
+</tr>
+<tr>
+<td>어휘</td>
+<td>여: 축약·요것·감탄사·'너무'·공감 표현↑, 비속어↓</td>
+</tr>
+<tr>
+<td>결론</td>
+<td><strong>남성어 무표적 / 여성어 유표적</strong></td>
+</tr>
+</tbody>
+</table>
+  <footer class="page-footer"><code>content/lang/07-variation-class-gender.md</code> 에서 생성됨</footer>
+  </main>
+  <aside class="toc-rail"><div class="toc-title">목차</div><div class="toc">
+<ul>
+<li><a href="#1-언어-변이의-원인으로서의-사회적-요인">1. 언어 변이의 원인으로서의 사회적 요인 ★★★</a><ul>
+<li><a href="#12주차-도입에서-다시-정리한-요인별-한-줄">12주차 도입에서 다시 정리한 요인별 한 줄</a></li>
+<li><a href="#언어-변이에-대한-사회언어학적-분석">언어 변이에 대한 사회언어학적 분석</a></li>
+</ul>
+</li>
+<li><a href="#2-사회계층과-언어-변이">2. 사회계층과 언어 변이 ★★★</a><ul>
+<li><a href="#사회계층">사회계층</a></li>
+<li><a href="#계층에-따른-통사적-복잡성">계층에 따른 통사적 복잡성</a></li>
+<li><a href="#언어-공동체">언어 공동체</a></li>
+<li><a href="#우리말에서의-계층에-따른-언어-변이">우리말에서의 계층에 따른 언어 변이 ★★</a></li>
+<li><a href="#영어권-사회의-계층적-언어-변이">영어권 사회의 계층적 언어 변이</a></li>
+<li><a href="#labov1972의-뉴욕-연구">Labov(1972)의 뉴욕 연구 ★★★</a></li>
+<li><a href="#사회계층에-따른-언어-변이의-사회언어학적-해석">사회계층에 따른 언어 변이의 사회언어학적 해석 ★★★</a></li>
+</ul>
+</li>
+<li><a href="#3-성별과-언어-변이">3. 성별과 언어 변이 ★★★</a><ul>
+<li><a href="#1-남성과-여성의-음성적-특징">(1) 남성과 여성의 음성적 특징</a></li>
+<li><a href="#2-발음-및-규범-선호-경향">(2) 발음 및 규범 선호 경향</a></li>
+<li><a href="#3-여성의-유아어적-요소">(3) 여성의 유아어적 요소</a></li>
+<li><a href="#4-성별에-따른-문법적-특징-특정-범주형식의-사용-빈도에-따른-성선호적-차이">(4) 성별에 따른 문법적 특징 — 특정 범주·형식의 사용 빈도에 따른 성선호적 차이</a></li>
+<li><a href="#5-성별에-따른-어휘적-특징-여성-쪽-경향">(5) 성별에 따른 어휘적 특징 (여성 쪽 경향)</a></li>
+<li><a href="#생각해-봅시다-수업-토의-질문">생각해 봅시다 (수업 토의 질문)</a></li>
+<li><a href="#참고문헌">참고문헌</a></li>
+</ul>
+</li>
+<li><a href="#이-장-정리">이 장 정리</a></li>
+</ul>
+</div>
+</aside>
+</div>
+<script>window.SEARCH_INDEX_URL = "../search-index.json";</script>
+<script src="../assets/app.js"></script>
+</body>
+</html>
